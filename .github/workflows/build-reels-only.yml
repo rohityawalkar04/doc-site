@@ -1,0 +1,101 @@
+name: Build reels only
+
+# Manual render workflow. This intentionally has no publishing credentials,
+# no publish command, no ledger write, and no schedule trigger.
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Number of reels to build (1-5)"
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+        default: "1"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-reels-only
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Render reels (no upload)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: pipeline
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+
+      - name: Install dependencies
+        run: pip install --quiet -r requirements.txt
+
+      - name: Restore Piper voice cache
+        uses: actions/cache@v4
+        with:
+          path: pipeline/assets/piper
+          key: piper-en_US-ryan-high-v1
+
+      - name: Restore generated illustration cache
+        uses: actions/cache/restore@v4
+        with:
+          path: pipeline/assets/cache/ai
+          key: build-ai-${{ hashFiles('pipeline/config/topics.yaml') }}-${{ github.run_id }}
+          restore-keys: |
+            build-ai-${{ hashFiles('pipeline/config/topics.yaml') }}-
+            build-ai-
+
+      - name: Build reels only
+        env:
+          AI_BACKEND: cloudflare
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          # --build-only is a hard no-publish path in cloud_run.py:
+          # it skips YouTube credential preflight, does not call publish(),
+          # and does not update the published ledger.
+          PYTHONPATH=src python -u scripts/cloud_run.py \
+            --count "${{ inputs.count }}" \
+            --build-only
+
+      - name: Save generated illustration cache
+        if: always() && hashFiles('pipeline/assets/cache/ai/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: pipeline/assets/cache/ai
+          key: build-ai-${{ hashFiles('pipeline/config/topics.yaml') }}-${{ github.run_id }}
+
+      - name: Upload rendered reels for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gita-and-grit-reels-${{ github.run_number }}
+          path: |
+            pipeline/out/*.mp4
+            pipeline/out/*.json
+          if-no-files-found: ignore
+          retention-days: 14
