@@ -287,3 +287,589 @@ themes:
     ctas:
       - "Send the question you have been drafting for a week"
       - "Ask today, and stop paying for silence with your time"
+
+  - id: one-thing-at-a-time
+    angle: >-
+      Multitasking is switching with a cost attached to every switch. One finished
+      thing beats five started things, and the switching is what makes the day feel
+      wasted.
+    hashtags:
+      - "#focus"
+      - "#discipline"
+      - "#deepwork"
+      - "#motivation"
+      - "#mindset"
+    titles:
+      - "One thing finished beats five things started"
+      - "You are not busy, you are switching"
+      - "The cost of the tab you keep reopening"
+      - "Finish one thing before you touch the next"
+      - "Multitasking is a tax you pay in attention"
+    hooks:
+      - "You did seven things today and finished none of them"
+      - "The next tab is not a break, it is a switch"
+    tensions:
+      - "Every switch leaves a residue that makes the next start slower"
+      - "Busy feels like progress and leaves you nothing to show"
+    steps:
+      - "Write the one thing that would make today count"
+      - "Close every window that is not part of that thing"
+      - "Put the phone in another room, not on the desk"
+      - "Work in one block and let the messages wait"
+      - "When you drift, note the drift and return without judging"
+      - "Stop at a point you can explain to yourself tomorrow"
+      - "Leave the next step written down where you sit"
+      - "Count finished things, not hours spent looking busy"
+      - "Repeat the same single block at the same hour tomorrow"
+    payoffs:
+      - "One finished thing changes the day more than ten started ones"
+      - "Focus stops being a mood and becomes a habit"
+    ctas:
+      - "Pick the one thing now and close everything else"
+      - "Finish it badly today, then finish it better tomorrow"
+
+  - id: protect-the-first-hour
+    angle: >-
+      The first hour sets the tone the rest of the day argues with. Give it to
+      someone else and you spend the remaining hours catching up.
+    hashtags:
+      - "#morning"
+      - "#habits"
+      - "#focus"
+      - "#discipline"
+      - "#motivation"
+    titles:
+      - "Your first hour is being spent by somebody else"
+      - "Protect the hour before the world wakes"
+      - "The day is decided before the messages start"
+      - "What you do first teaches the day what matters"
+      - "Give the morning away and you chase the afternoon"
+    hooks:
+      - "You opened your phone before you opened your eyes properly"
+      - "The first hour was never yours, and you never noticed"
+    tensions:
+      - "The inbox is somebody else's list of priorities for you"
+      - "A slow start is not rest, it is borrowed time with interest"
+    steps:
+      - "Decide tonight what tomorrow's first hour is for"
+      - "Leave the phone outside the room before you sleep"
+      - "Wake and move before you read a single word"
+      - "Sit with the silence long enough to hear your own plan"
+      - "Do the work you would avoid doing later"
+      - "Delay the messages until one thing is finished"
+      - "Keep the hour the same on the days nobody watches"
+      - "Treat a broken morning as a lesson, not a verdict"
+      - "Protect the hour even when the day will be chaotic"
+    payoffs:
+      - "The day stops happening to you and starts answering to you"
+      - "One quiet hour removes the urgency from the other fifteen"
+    ctas:
+      - "Decide tonight what the first hour is for"
+      - "Give tomorrow's first hour to yourself, and watch the week change"
+
+  - id: say-the-hard-sentence
+    angle: >-
+      Most conflict is a sentence avoided for weeks. The sentence is short, the
+      avoidance is long, and the avoidance is what costs the relationship.
+    hashtags:
+      - "#communication"
+      - "#courage"
+      - "#relationships"
+      - "#mindset"
+      - "#motivation"
+    titles:
+      - "The sentence you are avoiding is shorter than the silence"
+      - "Say the difficult thing while it is still small"
+      - "Silence is a decision with a long invoice"
+      - "You are not keeping the peace, you are keeping the distance"
+      - "The conversation you fear is usually minutes long"
+    hooks:
+      - "You have rehearsed the sentence a hundred times and never said it"
+      - "The silence is costing more than the sentence ever would"
+    tensions:
+      - "Unspoken things do not disappear, they get a louder voice later"
+      - "Keeping the peace by silence teaches people to guess"
+    steps:
+      - "Write the sentence you have been avoiding in plain words"
+      - "Cut it down until it fits in one breath"
+      - "Remove the accusation and keep the honest part"
+      - "Say it early, before the story hardens into certainty"
+      - "Lead with what you want, not with what they did"
+      - "Let the silence after it sit without filling it"
+      - "Ask one question and listen to the whole answer"
+      - "Agree on one thing you will both do differently"
+      - "Thank them for hearing it, even if nothing changes"
+    payoffs:
+      - "One honest sentence ends a month of quiet resentment"
+      - "The relationship survives the sentence and dies in the silence"
+    ctas:
+      - "Say the sentence tonight, before you rehearse it again"
+      - "Pick the person, pick the sentence, and stop waiting"
+
+  - id: train-the-boring-rep
+    angle: >-
+      Skill is built in the boring middle, where nothing feels like progress. The
+      people who stay are not more talented, they stopped needing it to be exciting.
+    hashtags:
+      - "#practice"
+      - "#discipline"
+      - "#skills"
+      - "#motivation"
+      - "#growth"
+    titles:
+      - "Skill is built in the part nobody films"
+      - "The boring rep is the one that counts"
+      - "You quit in the unremarkable middle"
+      - "Talent is what remains after the dull practice"
+      - "Progress hides inside repetition you cannot feel"
+    hooks:
+      - "You stopped on the day that looked exactly like yesterday"
+      - "The rep you skipped was the one that would have changed it"
+    tensions:
+      - "Improvement is invisible for weeks and then appears all at once"
+      - "Waiting to feel inspired is a schedule you do not control"
+    steps:
+      - "Choose the smallest rep you could do on a bad day"
+      - "Do it at the same time so it stops needing a decision"
+      - "Make the rep so easy that skipping feels ridiculous"
+      - "Track the count, not the feeling of improvement"
+      - "Finish the rep even when it goes badly"
+      - "Stop before you are exhausted, so tomorrow stays possible"
+      - "Review what broke once a week and adjust one thing"
+      - "Keep the same rep for longer than feels interesting"
+      - "Let the numbers carry you when motivation does not"
+    payoffs:
+      - "The boring rep becomes the reason you are trusted"
+      - "Consistency turns a skill into something you can rely on"
+    ctas:
+      - "Do the smallest rep tonight, badly and without ceremony"
+      - "Choose the rep you can repeat tomorrow and start"
+
+  - id: input-without-output
+    angle: >-
+      Consuming feels like progress because it is pleasant. Nothing you watched
+      changes you until something comes out of your hands.
+    hashtags:
+      - "#learning"
+      - "#creativity"
+      - "#focus"
+      - "#motivation"
+      - "#habits"
+    titles:
+      - "You are full of input and empty of output"
+      - "Watching is not the same as learning"
+      - "The course was never the work"
+      - "Nothing you consume changes you until you make something"
+      - "You are collecting and calling it progress"
+    hooks:
+      - "You have watched enough tutorials to start three careers"
+      - "The notes are beautiful and nothing has come out of them"
+    tensions:
+      - "Consuming is comfortable because it can never fail"
+      - "More input feels like momentum while the output stays at zero"
+    steps:
+      - "Pick one thing you already know enough to try"
+      - "Close the tabs that promise preparation you do not need"
+      - "Build the smallest version before you feel ready"
+      - "Write the thing down badly and keep it"
+      - "Show it to one person who will be honest"
+      - "Fix the one weakness they named, then stop polishing"
+      - "Ship the next version before you consume anything else"
+      - "Keep a list of what you made, not what you watched"
+      - "Let the work teach you what the next input should be"
+    payoffs:
+      - "The first bad version teaches more than a year of watching"
+      - "Output turns learning into something you own"
+    ctas:
+      - "Make the smallest version tonight, before you learn anything else"
+      - "Close the tutorial and write the first bad draft"
+
+  - id: rest-is-part-of-the-work
+    angle: >-
+      Rest is not the reward for finishing, it is the condition that makes the next
+      block possible. Treated as a reward it never arrives.
+    hashtags:
+      - "#rest"
+      - "#burnout"
+      - "#habits"
+      - "#discipline"
+      - "#motivation"
+    titles:
+      - "Rest is part of the work, not a reward for it"
+      - "You are not tired of working, you are tired of not resting"
+      - "The crash is scheduled by the calendar you ignored"
+      - "Sleep is the cheapest performance tool you own"
+      - "Recovery is what makes the next block possible"
+    hooks:
+      - "You are planning to rest when the work is finished"
+      - "The work is never finished, and so you never rest"
+    tensions:
+      - "Grinding through exhaustion feels virtuous and produces your worst work"
+      - "Rest taken as failure never happens, only collapse does"
+    steps:
+      - "Decide the hours you work and the hours you do not"
+      - "Put rest in the calendar as something that cannot move"
+      - "Stop at the hour you set, even on a good day"
+      - "Take a real break, not a screen between two tasks"
+      - "Walk without a podcast and let your mind wander"
+      - "Sleep at the same time, especially when the week is heavy"
+      - "Protect one day a week that has no output at all"
+      - "Notice which tiredness is sleep and which is avoidance"
+      - "Return to work rested and prove the difference in an hour"
+    payoffs:
+      - "Rest stops being something you earn and becomes something you keep"
+      - "The work gets better when it stops being endless"
+    ctas:
+      - "Book the rest before you book the work"
+      - "Stop tonight at the hour you decided, and mean it"
+
+  - id: measure-effort-not-outcome
+    angle: >-
+      You control the reps and not the result, so judging yourself by the result is
+      a habit that guarantees you feel behind.
+    hashtags:
+      - "#mindset"
+      - "#discipline"
+      - "#goals"
+      - "#motivation"
+      - "#progress"
+    titles:
+      - "Measure the reps, not the applause"
+      - "You are grading yourself on something you do not control"
+      - "The outcome is a rumour, the effort is a fact"
+      - "Score the day by what you did, not what came back"
+      - "Results lag effort and you quit in the lag"
+    hooks:
+      - "You did the work and then judged the day by the numbers"
+      - "The result arrived late and you had already decided you failed"
+    tensions:
+      - "Outcomes arrive with a delay, so the work feels pointless first"
+      - "Judging by results makes you abandon things one week too early"
+    steps:
+      - "Write down the one action you can fully control"
+      - "Define the day as done when the action happened"
+      - "Record it plainly, without praising or punishing yourself"
+      - "Ignore the result for a fixed stretch of repetitions"
+      - "When a result arrives, ask what caused it before celebrating"
+      - "Keep the streak visible where you cannot avoid it"
+      - "Change the method when the reps are honest and the result is not"
+      - "Never change the method in the middle of a bad week"
+      - "Review once a month, with the record in front of you"
+    payoffs:
+      - "You stop being whipsawed by a result you could not control"
+      - "The habit survives the bad weeks that used to end it"
+    ctas:
+      - "Define tonight's win as the action, not the result"
+      - "Write the rep you control and do it before you sleep"
+
+  - id: boundaries-without-apology
+    angle: >-
+      A boundary is a sentence about what you will do, not a request for permission.
+      Explained at length it sounds like a negotiation, and it gets treated as one.
+    hashtags:
+      - "#boundaries"
+      - "#courage"
+      - "#communication"
+      - "#mindset"
+      - "#motivation"
+    titles:
+      - "A boundary is not a request, it is a statement"
+      - "Stop apologising for the sentence you already decided"
+      - "You are explaining yourself into a negotiation"
+      - "The long explanation is why nobody believes the boundary"
+      - "No is a complete sentence and a kind one"
+    hooks:
+      - "You said yes and then spent a week resenting it"
+      - "The apology arrived before the sentence was even finished"
+    tensions:
+      - "An explained boundary sounds negotiable and gets negotiated"
+      - "Agreeing to avoid discomfort costs you the hours you needed"
+    steps:
+      - "Decide what you will not do before the request arrives"
+      - "Write the sentence once and keep it short"
+      - "Say it without the apology and without the story"
+      - "Let the other person be disappointed without rescuing them"
+      - "Offer what you can do, only if you mean to do it"
+      - "Repeat the same sentence instead of adding reasons"
+      - "Expect one push and prepare for it in advance"
+      - "Notice the guilt and let it pass through without acting"
+      - "Keep the boundary on a day when it is inconvenient"
+    payoffs:
+      - "The people who matter will adjust and the rest will leave"
+      - "Saying no early protects the yes you actually wanted"
+    ctas:
+      - "Write the boundary tonight in one short sentence"
+      - "Say it tomorrow without the apology attached"
+
+  - id: close-the-open-loop
+    angle: >-
+      Every unfinished thing takes rent from your attention, even when you are not
+      working on it. Closing loops is cheaper than remembering them.
+    hashtags:
+      - "#focus"
+      - "#productivity"
+      - "#discipline"
+      - "#mindset"
+      - "#motivation"
+    titles:
+      - "Every unfinished thing is charging you rent"
+      - "The small open loops are the loudest"
+      - "Write it down and the loop stops humming"
+      - "You are carrying tabs in your head"
+      - "Closing loops is cheaper than remembering them"
+    hooks:
+      - "You remembered the small task at the worst possible moment"
+      - "The thing you forgot is louder than the thing you are doing"
+    tensions:
+      - "An open loop keeps waking you up for something worth minutes"
+      - "Remembering feels like keeping control and costs the whole day"
+    steps:
+      - "Write every open thing down in one list, unfiltered"
+      - "Mark the ones that take less than a few breaths"
+      - "Do those immediately, before the list grows again"
+      - "Decide one next action for each item that remains"
+      - "Put the real ones on a calendar, not on your mind"
+      - "Delete the ones you will never do, deliberately"
+      - "Tell the person waiting, even when there is nothing new"
+      - "Close the day by looking at the list once"
+      - "Keep one list, in one place, that you always trust"
+    payoffs:
+      - "The background noise in your head gets quieter within a day"
+      - "Trusting the list frees attention you did not know you had"
+    ctas:
+      - "Empty the open loops onto paper right now"
+      - "Do the smallest one before you do anything else"
+
+  - id: sit-with-the-discomfort
+    angle: >-
+      Most avoidance is a reaction to a feeling that lasts minutes. Staying with it
+      is the whole skill, and it is trainable.
+    hashtags:
+      - "#discipline"
+      - "#mindset"
+      - "#courage"
+      - "#motivation"
+      - "#growth"
+    titles:
+      - "The discomfort lasts minutes and the avoidance lasts days"
+      - "You are not stuck, you are unwilling to feel this"
+      - "Stay in the room for one more minute"
+      - "The feeling is not a signal to stop"
+      - "Boredom, fear and effort all pass if you let them"
+    hooks:
+      - "You stopped because of a feeling that would have passed"
+      - "The discomfort was smaller than the story you built around it"
+    tensions:
+      - "Avoidance removes the feeling now and adds the weight later"
+      - "The mind treats discomfort as danger and offers an exit"
+    steps:
+      - "Name the feeling in plain words when it arrives"
+      - "Notice where it sits in your body without fixing it"
+      - "Set a small timer and agree to stay until it rings"
+      - "Keep doing the task while the feeling is still there"
+      - "Breathe out slowly and let the wave complete"
+      - "Resist the urge to check something for relief"
+      - "Notice that it passed without you doing anything"
+      - "Return to the task and record that it passed"
+      - "Repeat with a slightly longer stretch next time"
+    payoffs:
+      - "Discomfort stops being an instruction and becomes weather"
+      - "Doing the hard thing gets cheaper each time you stay"
+    ctas:
+      - "Stay one more minute tonight, and count it"
+      - "Choose the discomfort you want, instead of the one you avoid"
+
+  - id: skill-before-tool
+    angle: >-
+      Tools change faster than judgement. The person with judgement can use any
+      tool, and the person with only a tool is replaced by the next one.
+    hashtags:
+      - "#skills"
+      - "#learning"
+      - "#career"
+      - "#mindset"
+      - "#motivation"
+    titles:
+      - "Learn the skill, not the button"
+      - "The tool will change and the judgement will not"
+      - "You are collecting tools and skipping the craft"
+      - "Judgement is the part that transfers"
+      - "The shortcut is why you cannot explain your work"
+    hooks:
+      - "You can use the tool and cannot explain the decision"
+      - "The workflow broke and you had nothing underneath it"
+    tensions:
+      - "Tools feel like progress because they are easy to acquire"
+      - "A dependency on one tool makes your value fragile"
+    steps:
+      - "Ask what problem the tool is actually solving"
+      - "Do the task by hand once, slowly and badly"
+      - "Write down the steps you used and why"
+      - "Learn the theory behind the shortcut you rely on"
+      - "Break the process on purpose and watch what fails"
+      - "Explain your decision to someone with no context"
+      - "Compare two tools and name the real trade-off"
+      - "Practise the manual version occasionally to stay sharp"
+      - "Teach the underlying idea, not the menu"
+    payoffs:
+      - "You become the person who can learn the next tool quickly"
+      - "Your value stops depending on software somebody else controls"
+    ctas:
+      - "Do one task by hand this week and keep the notes"
+      - "Ask what the tool is really solving before you learn it"
+
+  - id: keep-private-promises
+    angle: >-
+      Self-trust is built in private, in the promises nobody witnesses. Every kept
+      one is evidence, and every broken one is evidence against you.
+    hashtags:
+      - "#selftrust"
+      - "#discipline"
+      - "#habits"
+      - "#mindset"
+      - "#motivation"
+    titles:
+      - "Self-trust is built where nobody is watching"
+      - "You keep your promises to everyone except yourself"
+      - "The private promise is the one that counts"
+      - "Stop making promises you plan to renegotiate"
+      - "Confidence is a record, not a feeling"
+    hooks:
+      - "You told yourself you would and then quietly cancelled"
+      - "Nobody saw it, and you both know it happened"
+    tensions:
+      - "A promise made to yourself is easy to break and expensive to break"
+      - "Each quiet cancellation teaches you not to believe your own plans"
+    steps:
+      - "Make one promise small enough to keep on a bad day"
+      - "Write it where you will see it without looking"
+      - "Decide what counts as keeping it, precisely"
+      - "Keep it even when nobody would notice"
+      - "When you miss, record why instead of explaining it away"
+      - "Make the next promise smaller, not the excuse better"
+      - "Keep the same one for longer than feels necessary"
+      - "Notice how the evidence starts to accumulate"
+      - "Let your word to yourself mean what your word to others means"
+    payoffs:
+      - "You start believing your own plans and stop needing motivation"
+      - "Confidence becomes a record of kept promises"
+    ctas:
+      - "Make one private promise tonight and keep it tomorrow"
+      - "Choose the smallest promise you cannot talk your way out of"
+
+  - id: start-the-week-deliberately
+    angle: >-
+      A week shaped by whoever reaches you first is a week you did not choose. Ten
+      deliberate minutes on the first day change the other six.
+    hashtags:
+      - "#planning"
+      - "#focus"
+      - "#discipline"
+      - "#motivation"
+      - "#habits"
+    titles:
+      - "The week is being planned by whoever messages you first"
+      - "Ten minutes on the first day save the other six"
+      - "You are reacting to a week you never designed"
+      - "Decide the week before it decides you"
+      - "The empty calendar gets filled by other people"
+    hooks:
+      - "The week started and you were already behind"
+      - "You opened your calendar and found somebody else's plans"
+    tensions:
+      - "Unplanned time is not free time, it is consumed by default"
+      - "Reacting all week feels productive and leaves nothing finished"
+    steps:
+      - "Block one hour to plan before the week begins"
+      - "Choose the three things that would make the week count"
+      - "Put those things in the calendar first, at real times"
+      - "Decide which meetings you will decline in advance"
+      - "Leave space for the interruptions that always arrive"
+      - "Pick the one thing you will not do this week"
+      - "Write the first action for each of the three things"
+      - "Check the plan again on the middle day and adjust once"
+      - "Close the week by naming what actually happened"
+    payoffs:
+      - "The week stops being a series of emergencies"
+      - "Three finished things beat a full calendar of motion"
+    ctas:
+      - "Spend ten minutes tonight choosing the week's three things"
+      - "Put them in the calendar before anything else lands"
+
+  - id: quiet-competence
+    angle: >-
+      Announcing the plan feels like progress and spends the energy the plan needed.
+      The people who finish are usually the ones who said nothing first.
+    hashtags:
+      - "#humility"
+      - "#discipline"
+      - "#focus"
+      - "#mindset"
+      - "#motivation"
+    titles:
+      - "Announcing the plan is not the same as doing it"
+      - "Say less and finish more"
+      - "The quiet ones are already working"
+      - "Telling people feels like progress and spends it"
+      - "Let the work introduce you"
+    hooks:
+      - "You told everyone the plan and then stopped feeling like doing it"
+      - "The announcement gave you the reward before the work"
+    tensions:
+      - "Praise for the intention removes some of the need to act"
+      - "Talking about the work feels like a rehearsal that never ends"
+    steps:
+      - "Keep the next step to yourself until it is done"
+      - "Write the plan down instead of describing it out loud"
+      - "Tell one person who will ask about the result, not the idea"
+      - "Finish the first version before you describe it anywhere"
+      - "Notice the urge to announce and let it pass"
+      - "Let the work speak before you add your commentary"
+      - "Answer questions about it only after it exists"
+      - "Keep a private record of what you actually completed"
+      - "Let being underestimated be an advantage, not an insult"
+    payoffs:
+      - "The energy stays with the work instead of the announcement"
+      - "People start trusting your results more than your plans"
+    ctas:
+      - "Keep tonight's plan private and do the first step"
+      - "Finish the thing before you describe the thing"
+
+  - id: refuse-the-urgent
+    angle: >-
+      Urgency is a feeling somebody else can create in you. What matters rarely
+      arrives shouting, and what shouts is rarely what matters.
+    hashtags:
+      - "#priorities"
+      - "#focus"
+      - "#boundaries"
+      - "#discipline"
+      - "#motivation"
+    titles:
+      - "What shouts is rarely what matters"
+      - "Urgency is a feeling other people can install"
+      - "You answered the loud thing and lost the day"
+      - "Not everything urgent deserves your afternoon"
+      - "The important thing waited while you fought fires"
+    hooks:
+      - "You spent the day on things that were urgent yesterday too"
+      - "The message sounded like an emergency and it was not one"
+    tensions:
+      - "Somebody else's poor planning arrives as your emergency"
+      - "Answering instantly teaches people that everything is urgent"
+    steps:
+      - "Decide what matters before the messages arrive"
+      - "Ask what happens if this waits until tomorrow"
+      - "Reply later than feels comfortable, once, with a time"
+      - "Put the important thing in the calendar before the urgent one"
+      - "Name the emergency out loud and check whose it is"
+      - "Protect one block a day that no request can enter"
+      - "Let people wait without adding an apology"
+      - "Finish the important thing before opening the inbox"
+      - "Review which fires were real and which were noise"
+    payoffs:
+      - "The important work stops being pushed to a day that never comes"
+      - "People learn your attention is deliberate and stop testing it"
+    ctas:
+      - "Decide what matters tonight, before anyone asks"
+      - "Do the important thing first tomorrow and reply after"
