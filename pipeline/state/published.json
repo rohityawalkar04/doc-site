@@ -354,10 +354,16 @@
       "published_at": "2026-11-26",
       "title": "Readiness arrives after the first attempt",
       "video_id": "qLQnR04pwSQ"
+    },
+    {
+      "topic_id": "you-are-waiting-to-be-chosen",
+      "published_at": "2026-12-01",
+      "title": "You are waiting to be chosen",
+      "video_id": "wNUHwjGvgfo"
     }
   ],
   "last_published": {
-    "reel": "2026-11-26",
+    "reel": "2026-12-01",
     "video": "2026-11-25"
   }
 }
