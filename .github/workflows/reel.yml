@@ -3,14 +3,23 @@ name: reel
 # Build one reel, publish it, then the next, then the next - and stop dead at the
 # first failure. No half-finished state, no retrying into a broken condition.
 #
-# Runs every evening inside the 19:00-20:00 IST posting window.
+# Runs once a day at 19:07 IST (13:37 UTC), inside the 19:00-20:00 IST posting
+# window, and builds up to DAILY_COUNT reels in one pass - one at a time, stopping
+# dead at the first failure. 19:07 rather than 19:00 because GitHub's scheduler is
+# worst at the top of the hour and can drop runs under load.
 
 on:
+  schedule:
+    # 13:37 UTC = 19:07 IST. One trigger only: the 19:37 IST fallback was removed
+    # when the run started publishing a batch, because a second batch 30 minutes
+    # later would be a second set of uploads rather than a retry. A night that
+    # fails now waits for the next day, or for a person to dispatch a run.
+    - cron: "37 13 * * *"      # 19:07 IST
   workflow_dispatch:
     inputs:
       count:
-        description: "how many reels; 0 = keep going until something fails"
-        default: "0"
+        description: "how many reels; 0 = drain the whole queue"
+        default: "5"
       mode:
         description: "publish, or rehearse without uploading"
         type: choice
@@ -152,16 +161,14 @@ jobs:
           AI_BACKEND: cloudflare
           PYTHONUNBUFFERED: "1"
         run: |
-          # --once-per-day is a scheduler guard, not a publishing guard. It exists so
-          # the 19:37 IST fallback cron cannot publish a second time after the 19:07
-          # one succeeded. A workflow_dispatch is a person asking for a reel and must
-          # be answered - on 19 Nov a manual `count: 1` run exited with "already
-          # published on 2026-11-19; nothing to do" because this flag was passed for
-          # every trigger.
+          # 5 reels a day, one at a time. --once-per-day was removed on 2026-12-02:
+          # it capped a scheduled run at the day's FIRST publish, which made a batch
+          # impossible. The duplicate protection it provided came from the 19:37 IST
+          # fallback cron, and that cron is gone, so there is nothing left for the
+          # flag to guard against. `count: 0` still drains the whole queue on demand.
           PYTHONPATH=src python -u scripts/cloud_run.py \
-            --count "${{ github.event.inputs.count || '0' }}" \
+            --count "${{ github.event.inputs.count || '5' }}" \
             --record \
-            ${{ github.event_name == 'schedule' && '--once-per-day' || '' }} \
             ${{ github.event.inputs.mode == 'dry-run' && '--dry-run' || '' }}
 
       - name: Report illustration cache
