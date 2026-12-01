@@ -223,7 +223,7 @@ def _normalise(raw: dict, topic: dict, cfg) -> dict:
         hashtags = [h if h.startswith("#") else f"#{h}" for h in (topic.get("hashtags") or [])]
         hashtags = [re.sub(r"[^#\w]", "", h) for h in hashtags if h.strip("#")]
     if len(hashtags) < 5:
-        hashtags += ["#shorts", "#motivation", "#hindumythology", "#wisdom"]
+        hashtags += ["#shorts", "#motivation", "#mindset", "#wisdom"]
 
     return {
         "title": _clean_text(raw.get("title")) or topic["title"],
@@ -268,7 +268,7 @@ def _from_beats(topic: dict) -> dict:
         # Per-topic tags must survive: a Ramayana reel and a Greek one do not
         # share a search audience, so a global default is actively wrong.
         "hashtags": topic.get("hashtags") or [
-            "#shorts", "#motivation", "#hindumythology", "#wisdom", "#mindset",
+            "#shorts", "#motivation", "#wisdom", "#mindset",
         ],
         "cta": "",
         "scenes": scenes,
