@@ -19,7 +19,7 @@ on:
     inputs:
       count:
         description: "how many reels; 0 = drain the whole queue"
-        default: "5"
+        default: "6"
       mode:
         description: "publish, or rehearse without uploading"
         type: choice
@@ -161,13 +161,13 @@ jobs:
           AI_BACKEND: cloudflare
           PYTHONUNBUFFERED: "1"
         run: |
-          # 5 reels a day, one at a time. --once-per-day was removed on 2026-12-02:
+          # 6 reels a day, one at a time. --once-per-day was removed on 2026-12-02:
           # it capped a scheduled run at the day's FIRST publish, which made a batch
           # impossible. The duplicate protection it provided came from the 19:37 IST
           # fallback cron, and that cron is gone, so there is nothing left for the
           # flag to guard against. `count: 0` still drains the whole queue on demand.
           PYTHONPATH=src python -u scripts/cloud_run.py \
-            --count "${{ github.event.inputs.count || '5' }}" \
+            --count "${{ github.event.inputs.count || '6' }}" \
             --record \
             ${{ github.event.inputs.mode == 'dry-run' && '--dry-run' || '' }}
 
