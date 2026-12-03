@@ -22,12 +22,16 @@ on:
           - publish
           - dry-run
         default: publish
+  # Independent fallback trigger; does not depend on GitHub cron.
+  repository_dispatch:
+    types: [scheduled-video]
 
 permissions:
   contents: write              # commit the ledger after each publish
 
 concurrency:
-  group: pipeline
+  # Same lock as reel.yml because both workflows write the same ledger/channel.
+  group: gitaandgrit-publisher
   cancel-in-progress: false
 
 jobs:
