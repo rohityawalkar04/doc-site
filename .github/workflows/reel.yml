@@ -169,9 +169,9 @@ jobs:
           # fallback cron, and that cron is gone, so there is nothing left for the
           # flag to guard against. `count: 0` still drains the whole queue on demand.
           PYTHONPATH=src python -u scripts/cloud_run.py \
-            --count "${{ github.event.inputs.count || '6' }}" \
+            --count "${{ github.event.client_payload.count || github.event.inputs.count || '6' }}" \
             --record \
-            ${{ github.event.inputs.mode == 'dry-run' && '--dry-run' || '' }}
+            ${{ (github.event.client_payload.mode || github.event.inputs.mode) == 'dry-run' && '--dry-run' || '' }}
 
       - name: Report illustration cache
         shell: bash
