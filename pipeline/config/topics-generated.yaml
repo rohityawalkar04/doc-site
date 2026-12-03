@@ -610,6 +610,7 @@ topics:
   - n: Book the rest before you book the work
     v: a knob turned a quarter way
   theme: rest-is-part-of-the-work
+<<<<<<< HEAD
 - id: measure-the-reps-not-the-applause
   title: Measure the reps, not the applause
   angle: You control the reps and not the result, so judging yourself by the result is a habit that guarantees
@@ -648,3 +649,43 @@ topics:
   - n: Write the rep you control and do it before you sleep
     v: a hand pushing a window open
   theme: measure-effort-not-outcome
+=======
+- id: a-boundary-is-not-a-request-it-is-a-statement
+  title: A boundary is not a request, it is a statement
+  angle: A boundary is a sentence about what you will do, not a request for permission. Explained at length
+    it sounds like a negotiation, and it gets treated as one.
+  hashtags:
+  - '#boundaries'
+  - '#courage'
+  - '#communication'
+  - '#mindset'
+  - '#motivation'
+  beats:
+  - n: The apology arrived before the sentence was even finished
+    v: a packed suitcase left beside a door
+  - n: An explained boundary sounds negotiable and gets negotiated
+    v: a bridge with one plank missing
+  - n: Decide what you will not do before the request arrives
+    v: a small plant in a plain pot
+  - n: Write the sentence once and keep it short
+    v: a hand holding an open door
+  - n: Say it without the apology and without the story
+    v: a hand opening a small notebook
+  - n: Let the other person be disappointed without rescuing them
+    v: a hand setting a cup down on a desk
+  - n: Offer what you can do, only if you mean to do it
+    v: a pencil drawing a single straight line
+  - n: Repeat the same sentence instead of adding reasons
+    v: a shoe placed at the edge of a path
+  - n: Expect one push and prepare for it in advance
+    v: a small lamp switched on in a dark room
+  - n: Notice the guilt and let it pass through without acting
+    v: a hand turning a page of a book
+  - n: Keep the boundary on a day when it is inconvenient
+    v: a short ladder leaning against a wall
+  - n: Saying no early protects the yes you actually wanted
+    v: a single coin resting on an open palm
+  - n: Write the boundary tonight in one short sentence
+    v: a hand reaching for a door handle
+  theme: boundaries-without-apology
+>>>>>>> 99f81da (chore: record published reel [skip ci])
