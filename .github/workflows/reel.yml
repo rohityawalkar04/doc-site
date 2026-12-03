@@ -171,6 +171,7 @@ jobs:
           PYTHONPATH=src python -u scripts/cloud_run.py \
             --count "${{ github.event.client_payload.count || github.event.inputs.count || '6' }}" \
             --record \
+            ${{ (github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && '--once-per-day' || '' }} \
             ${{ (github.event.client_payload.mode || github.event.inputs.mode) == 'dry-run' && '--dry-run' || '' }}
 
       - name: Report illustration cache
