@@ -10,11 +10,12 @@ name: reel
 
 on:
   schedule:
-    # 13:37 UTC = 19:07 IST. One trigger only: the 19:37 IST fallback was removed
-    # when the run started publishing a batch, because a second batch 30 minutes
-    # later would be a second set of uploads rather than a retry. A night that
-    # fails now waits for the next day, or for a person to dispatch a run.
+    # Primary daily trigger. GitHub scheduled events can be delayed or dropped.
     - cron: "37 13 * * *"      # 19:07 IST
+  # Independent fallback: an external scheduler can POST repository_dispatch
+  # even when GitHub's cron scheduler is unavailable.
+  repository_dispatch:
+    types: [scheduled-reel]
   workflow_dispatch:
     inputs:
       count:
@@ -32,7 +33,8 @@ permissions:
   contents: write              # commit the ledger after each publish
 
 concurrency:
-  group: reel
+  # One lock shared with video.yml: the ledger and channel are shared resources.
+  group: gitaandgrit-publisher
   cancel-in-progress: false
 
 jobs:
