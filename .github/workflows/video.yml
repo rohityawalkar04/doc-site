@@ -22,12 +22,16 @@ on:
           - publish
           - dry-run
         default: publish
+  # Independent fallback trigger; does not depend on GitHub cron.
+  repository_dispatch:
+    types: [scheduled-video]
 
 permissions:
   contents: write              # commit the ledger after each publish
 
 concurrency:
-  group: pipeline
+  # Same lock as reel.yml because both workflows write the same ledger/channel.
+  group: gitaandgrit-publisher
   cancel-in-progress: false
 
 jobs:
@@ -164,10 +168,10 @@ jobs:
           # every trigger.
           PYTHONPATH=src python -u scripts/cloud_run.py \
             --format video \
-            --count "${{ github.event.inputs.count || '1' }}" \
+            --count "${{ github.event.client_payload.count || github.event.inputs.count || '1' }}" \
             --record \
-            ${{ github.event_name == 'schedule' && '--once-per-day' || '' }} \
-            ${{ github.event.inputs.mode == 'dry-run' && '--dry-run' || '' }}
+            ${{ (github.event_name == 'schedule' || github.event_name == 'repository_dispatch') && '--once-per-day' || '' }} \
+            ${{ (github.event.client_payload.mode || github.event.inputs.mode) == 'dry-run' && '--dry-run' || '' }}
 
       - name: Report illustration cache
         shell: bash
