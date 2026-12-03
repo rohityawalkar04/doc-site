@@ -402,10 +402,16 @@
       "published_at": "2026-12-01",
       "title": "Skill is built in the part nobody films",
       "video_id": "DHZydA1Kzwk"
+    },
+    {
+      "topic_id": "you-are-full-of-input-and-empty-of-output",
+      "published_at": "2026-12-03",
+      "title": "You are full of input and empty of output",
+      "video_id": "httYR87ulto"
     }
   ],
   "last_published": {
-    "reel": "2026-12-01",
+    "reel": "2026-12-03",
     "video": "2026-11-25"
   }
 }

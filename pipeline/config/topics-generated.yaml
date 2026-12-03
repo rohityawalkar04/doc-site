@@ -534,3 +534,41 @@ topics:
   - n: Do the smallest rep tonight, badly and without ceremony
     v: a hand lifting a telephone
   theme: train-the-boring-rep
+- id: you-are-full-of-input-and-empty-of-output
+  title: You are full of input and empty of output
+  angle: Consuming feels like progress because it is pleasant. Nothing you watched changes you until something
+    comes out of your hands.
+  hashtags:
+  - '#learning'
+  - '#creativity'
+  - '#focus'
+  - '#motivation'
+  - '#habits'
+  beats:
+  - n: You have watched enough tutorials to start three careers
+    v: a single empty chair beside a desk
+  - n: More input feels like momentum while the output stays at zero
+    v: a stack of papers leaning sideways
+  - n: Pick one thing you already know enough to try
+    v: a stamped envelope on a table
+  - n: Close the tabs that promise preparation you do not need
+    v: a person standing up from a chair
+  - n: Build the smallest version before you feel ready
+    v: a hand pointing at a single word
+  - n: Write the thing down badly and keep it
+    v: a small plant in a plain pot
+  - n: Show it to one person who will be honest
+    v: a hand holding an open door
+  - n: Fix the one weakness they named, then stop polishing
+    v: a hand opening a small notebook
+  - n: Ship the next version before you consume anything else
+    v: a hand setting a cup down on a desk
+  - n: Keep a list of what you made, not what you watched
+    v: a pencil drawing a single straight line
+  - n: Let the work teach you what the next input should be
+    v: a shoe placed at the edge of a path
+  - n: The first bad version teaches more than a year of watching
+    v: a cup of tea beside a finished page
+  - n: Close the tutorial and write the first bad draft
+    v: a footprint in fresh snow
+  theme: input-without-output
