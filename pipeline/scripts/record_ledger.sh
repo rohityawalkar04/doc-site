@@ -1,25 +1,10 @@
 #!/usr/bin/env bash
-# Commit and push state/published.json. Run after EVERY upload, not once per batch.
-#
-# Incident, 16-17 Nov: a run uploaded six reels, then made a single push at the
-# end. actions/checkout leaves a detached HEAD for schedule and workflow_dispatch
-# runs, a bare `git push` fails there, the ledger never landed - and the next
-# night's run, reading the same stale ledger, uploaded the same three topics
-# again. One failed push cost six duplicate uploads (three pairs, ~3,600 views
-# split across copies).
-#
-# Two properties this script exists to give the caller:
-#   * per reel  - one lost push costs one duplicate, not a night's batch
-#   * fail closed - a non-zero exit tells the caller to STOP uploading, because
-#     carrying on is exactly how the batch above grew
-#
-# Usage:
-#   scripts/record_ledger.sh              commit + push, exit 1 if the push loses
-#   BRANCH=main scripts/record_ledger.sh   override the target branch
-set -uo pipefail
+# Commit and push state/published.json after every successful upload.
+# Fail closed: never commit or push an invalid ledger or an unresolved rebase.
+set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT" || { echo "record_ledger: cannot cd to $ROOT" >&2; exit 1; }
+cd "$ROOT"
 
 BRANCH="${BRANCH:-main}"
 IDENT=(-c user.name=reelforge-bot -c user.email=reelforge-bot@users.noreply.github.com)
@@ -29,39 +14,59 @@ if [ ! -f state/published.json ]; then
   exit 1
 fi
 
-git add state/ 2>/dev/null || true
-# A topic composed at runtime is written by the build, so it travels with the
-# ledger: the ledger says it published, this file says what it said. Only that
-# one path is added - never config/ as a whole, which would sweep unrelated
-# working changes into the bot's commit. Without this line the composed topic is
-# written on the runner and thrown away with the workspace, so the channel's
-# script history is a ledger entry with a title and nothing else.
+# Validate before staging/committing. This prevents merge-conflict markers or a
+# partial write from ever becoming the published source of truth.
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+path = Path("state/published.json")
+try:
+    data = json.loads(path.read_text())
+except (OSError, json.JSONDecodeError) as exc:
+    raise SystemExit(f"record_ledger: refusing invalid state/published.json: {exc}")
+if not isinstance(data, dict) or not isinstance(data.get("published"), list):
+    raise SystemExit("record_ledger: ledger must be an object with a published array")
+seen = set()
+for index, entry in enumerate(data["published"]):
+    if not isinstance(entry, dict) or not entry.get("topic_id"):
+        raise SystemExit(f"record_ledger: invalid published entry at index {index}")
+    topic_id = str(entry["topic_id"])
+    if topic_id in seen:
+        raise SystemExit(f"record_ledger: duplicate topic_id {topic_id!r}")
+    seen.add(topic_id)
+print(f"  ledger valid: {len(seen)} entries")
+PY
+
+git add state/
 if [ -f config/topics-generated.yaml ]; then
-  git add config/topics-generated.yaml 2>/dev/null || true
+  git add config/topics-generated.yaml
 fi
+
 if git diff --cached --quiet; then
   echo "  ledger unchanged"
   exit 0
 fi
 
-if ! git "${IDENT[@]}" commit -q -m "chore: record published reel [skip ci]"; then
-  echo "record_ledger: commit failed" >&2
-  exit 1
-fi
+git "${IDENT[@]}" commit -q -m "chore: record published reel [skip ci]"
 
-# HEAD:$BRANCH works on a detached HEAD. Plain `git push` does not, and that is
-# the difference between a recorded reel and a duplicate one.
+# Reconcile with the latest main before each push. If another writer changed
+# the same ledger, abort the rebase and stop; never continue with conflict text.
 for attempt in 1 2 3; do
   if git push origin "HEAD:${BRANCH}" >/dev/null 2>&1; then
     echo "  ledger pushed (attempt $attempt)"
     exit 0
   fi
-  echo "  push attempt $attempt failed; rebasing on origin/${BRANCH}" >&2
-  git pull --rebase --autostash origin "$BRANCH" >/dev/null 2>&1 || true
-  sleep $((attempt * 5))
+
+  echo "  push attempt $attempt failed; fetching origin/${BRANCH}" >&2
+  git fetch origin "${BRANCH}"
+  if ! git rebase "origin/${BRANCH}"; then
+    echo "record_ledger: rebase conflict; aborting and refusing to push" >&2
+    git rebase --abort || true
+    exit 1
+  fi
+  sleep $((attempt * 2))
 done
 
 echo "record_ledger: ledger NOT recorded after 3 attempts." >&2
-echo "  Add the topic_id to state/published.json by hand before the next run," >&2
-echo "  or that run will upload it again." >&2
 exit 1
