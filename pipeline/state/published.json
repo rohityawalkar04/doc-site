@@ -426,10 +426,16 @@
       "published_at": "2026-12-03",
       "title": "A boundary is not a request, it is a statement",
       "video_id": "qSTQhlNZ2Bs"
+    },
+    {
+      "topic_id": "every-unfinished-thing-is-charging-you-rent",
+      "published_at": "2026-12-04",
+      "title": "Every unfinished thing is charging you rent",
+      "video_id": "rZi3BnILm4E"
     }
   ],
   "last_published": {
-    "reel": "2026-12-03",
+    "reel": "2026-12-04",
     "video": "2026-11-25"
   }
 }
