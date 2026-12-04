@@ -610,7 +610,6 @@ topics:
   - n: Book the rest before you book the work
     v: a knob turned a quarter way
   theme: rest-is-part-of-the-work
-<<<<<<< HEAD
 - id: measure-the-reps-not-the-applause
   title: Measure the reps, not the applause
   angle: You control the reps and not the result, so judging yourself by the result is a habit that guarantees
@@ -649,7 +648,6 @@ topics:
   - n: Write the rep you control and do it before you sleep
     v: a hand pushing a window open
   theme: measure-effort-not-outcome
-=======
 - id: a-boundary-is-not-a-request-it-is-a-statement
   title: A boundary is not a request, it is a statement
   angle: A boundary is a sentence about what you will do, not a request for permission. Explained at length
@@ -688,4 +686,3 @@ topics:
   - n: Write the boundary tonight in one short sentence
     v: a hand reaching for a door handle
   theme: boundaries-without-apology
->>>>>>> 99f81da (chore: record published reel [skip ci])
