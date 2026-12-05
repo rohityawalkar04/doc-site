@@ -13,8 +13,8 @@ from reelforge import visuals
 class ImageFailClosedTests(unittest.TestCase):
     def test_blank_image_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "blank.jpg"
-            Image.new("RGB", (1024, 1024), "black").save(path, quality=100)
+            path = Path(tmp) / "blank.bmp"
+            Image.new("RGB", (1024, 1024), "black").save(path, format="BMP")
             valid, reason = visuals._valid_ai_image(path)
             self.assertFalse(valid)
             self.assertIn("flat/blank", reason)
