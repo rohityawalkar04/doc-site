@@ -517,6 +517,58 @@ def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None =
     return dest
 
 
+def _valid_ai_image(path: Path) -> tuple[bool, str]:
+    """Decode and sanity-check an AI image before it can enter the cache or a reel."""
+    if not path.is_file() or path.stat().st_size <= 5000:
+        return False, "missing or too-small image payload"
+    try:
+        from PIL import Image, ImageStat
+
+        with Image.open(path) as probe:
+            probe.verify()
+        with Image.open(path) as source:
+            if source.width < 256 or source.height < 256:
+                return False, f"image too small: {source.width}x{source.height}"
+            sample = source.convert("RGB").resize((64, 64))
+            spread = max(ImageStat.Stat(sample).stddev)
+            if spread < 1.0:
+                return False, "image is effectively a flat/blank frame"
+    except Exception as exc:  # noqa: BLE001 - malformed provider payload
+        return False, f"image decode failed: {type(exc).__name__}: {str(exc)[:120]}"
+    return True, "image decoded and passed visual sanity checks"
+
+
+def prepare_ai_image(cfg, query: str, index: int, *, reel: str) -> tuple[Path, str]:
+    """Generate or reuse one verified AI still. Never substitute gradients or another scene."""
+    seed = image_seed(reel, query, index)
+    dest = image_path(reel, seed)
+    if dest.exists():
+        valid, reason = _valid_ai_image(dest)
+        if valid:
+            print(f"    [AI cache HIT] {dest.name} ({dest.stat().st_size:,} bytes)")
+            return dest, f"ai:{seed:08x}"
+        print(f"    ! invalid cached illustration {dest.name}: {reason}; regenerating")
+        dest.unlink(missing_ok=True)
+
+    image = generate_image(cfg, query, seed, dest)
+    if image is None:
+        raise RuntimeError(
+            f"no verified AI illustration for scene {index + 1}: {query!r}; "
+            "all configured image providers failed. Refusing to render or publish."
+        )
+    valid, reason = _valid_ai_image(image)
+    if not valid:
+        image.unlink(missing_ok=True)
+        raise RuntimeError(f"AI illustration failed validation for scene {index + 1}: {reason}")
+    return image, f"ai:{seed:08x}"
+
+
+def render_prepared_image(cfg, image: Path, seconds: float, out: Path, index: int) -> Path:
+    """Animate a previously verified still after voice duration is known."""
+    motion = MOTIONS[index % len(MOTIONS)] if cfg.get("visuals.animate", True) else "in"
+    return from_image(cfg, image, seconds, out, motion)
+
+
 def generate_image(cfg, query: str, seed: int, dest: Path) -> Path | None:
     """Generate one illustration into the caller's cache slot for this reel.
 
@@ -524,13 +576,13 @@ def generate_image(cfg, query: str, seed: int, dest: Path) -> Path | None:
     existing file is a rebuild of *this* reel and is reused. The cache never spans
     reels: see `image_seed`.
     """
-    if dest.exists() and dest.stat().st_size > 5000:
-        print(f"    [AI cache HIT] {dest.name} ({dest.stat().st_size:,} bytes)")
-        return dest
-
     if dest.exists():
-        # A prior interrupted download must not be mistaken for a valid cache entry.
-        dest.unlink()
+        valid, reason = _valid_ai_image(dest)
+        if valid:
+            print(f"    [AI cache HIT] {dest.name} ({dest.stat().st_size:,} bytes)")
+            return dest
+        print(f"    ! invalid AI cache entry {dest.name}: {reason}; removing")
+        dest.unlink(missing_ok=True)
     print(f"    [AI cache MISS] {dest.name}; requesting a new illustration")
     prompt = build_prompt(cfg, query)
 
@@ -552,7 +604,11 @@ def generate_image(cfg, query: str, seed: int, dest: Path) -> Path | None:
             print(f"    ! {e}")
             continue
         if img is not None:
-            return img
+            valid, reason = _valid_ai_image(img)
+            if valid:
+                return img
+            print(f"    ! { _backend_name(gen) } returned an unusable image: {reason}")
+            Path(img).unlink(missing_ok=True)
     return None
 
 
@@ -576,46 +632,9 @@ def for_scene(cfg, store, index: int, seconds: float, query: str, out: Path,
     motion = MOTIONS[index % len(MOTIONS)] if animate else "in"
 
     if provider in ("ai_cartoon", "ai"):
-        # Seed from reel + query + position: a distinct image per scene, stable
-        # across rebuilds of *this* reel, and never shared with another reel.
-        # `reel` is keyword-only and required so a new caller cannot silently
-        # reintroduce the channel-wide pool.
-        seed = image_seed(reel, query, index)
-        dest = image_path(reel, seed)
-        if dest.exists() and dest.stat().st_size > 5000:
-            img = dest
-            visual_id = f"ai:{seed:08x}"
-            print(f"    [AI cache HIT] {dest.name} ({dest.stat().st_size:,} bytes)")
-        elif os.environ.get("AI_CACHE_ONLY", "").strip() == "1":
-            img = None
-            visual_id = ""
-        else:
-            img = generate_image(cfg, query, seed, dest)
-            visual_id = f"ai:{seed:08x}" if img is not None else ""
-
-        if img is None:
-            # Quota gone, or nothing generated. Borrow from THIS REEL's earlier
-            # scenes only: `image_path` prefixes every file with the reel id, so
-            # the alternative - borrowing whatever is in the shared directory -
-            # would put another reel's pictures in this one, which is exactly the
-            # duplicate that made three reels look identical.
-            own = [
-                p for p in sorted(_ai_cache().glob(f"{reel}--*.jpg"))
-                if p != dest and p.is_file() and p.stat().st_size > 5000
-                and p.name not in used
-            ]
-            if own:
-                img = own[index % len(own)]
-                used.add(img.name)
-                visual_id = f"ai-cache-fallback:{img.stem}"
-                print(f"    [AI cache FALLBACK] {img.name} (same reel) for {dest.name}")
-            else:
-                print(f"    [AI cache EMPTY] no image from this reel for {dest.name}; using procedural")
-
-        if img is not None:
-            store.bump_visual(visual_id)
-            return from_image(cfg, img, seconds, out, motion), visual_id
-        print("    ! AI illustration unavailable; using procedural")
+        image, visual_id = prepare_ai_image(cfg, query, index, reel=reel)
+        store.bump_visual(visual_id)
+        return render_prepared_image(cfg, image, seconds, out, index), visual_id
 
     if provider == "pexels":
         key = os.environ.get("PEXELS_API_KEY", "").strip()
