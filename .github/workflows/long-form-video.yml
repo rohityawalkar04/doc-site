@@ -7,7 +7,7 @@ on:
         description: "Upload the generated MP4 to the Gita & Grit YouTube channel"
         type: boolean
         required: true
-        default: false
+        default: true
       privacy_status:
         description: "YouTube visibility (only used when publish is enabled)"
         type: choice
