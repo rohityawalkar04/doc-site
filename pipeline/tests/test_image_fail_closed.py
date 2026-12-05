@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from reelforge import visuals
+from reelforge import ledger, visuals
 
 
 class ImageFailClosedTests(unittest.TestCase):
@@ -35,6 +36,20 @@ class ImageFailClosedTests(unittest.TestCase):
                     visuals.prepare_ai_image(
                         cfg, "a subject in a room", 0, reel="safety-test"
                     )
+
+    def test_publish_ledger_persists_slot_and_exact_utc_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "published.json"
+            with patch.object(ledger, "_path", return_value=path):
+                ledger.add(
+                    "slot-test",
+                    title="Slot test",
+                    schedule_slot_ist="02:00",
+                )
+                entry = ledger.entries()[0]
+            self.assertEqual(entry["schedule_slot_ist"], "02:00")
+            self.assertTrue(entry["published_at_utc"])
+            self.assertRegex(entry["published_at_utc"], r"Z$|\\+00:00$")
 
     def test_health_probe_does_not_mark_procedural_fallback_healthy(self):
         def unavailable(_cfg, _prompt, _seed, _dest):
