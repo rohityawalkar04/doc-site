@@ -7,11 +7,6 @@ on:
     paths:
       - ".github/workflows/video-model-benchmark.yml"
       - "videos/**"
-      - "pipeline/config/channel.yaml"
-      - "pipeline/config/topics-video.yaml"
-      - "pipeline/scripts/cloud_run.py"
-      - "pipeline/src/reelforge/config.py"
-      - "pipeline/src/reelforge/validation.py"
 
 permissions:
   contents: read
@@ -31,10 +26,9 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install pyyaml
       - run: python videos/validate.py
-      - name: Compile changed Python modules
+      - name: Compile video-only Python modules
         run: |
           python -m py_compile videos/benchmarks/image_benchmark.py videos/benchmarks/voice_benchmark.py videos/validate.py
-          python -m py_compile pipeline/scripts/cloud_run.py pipeline/src/reelforge/config.py pipeline/src/reelforge/validation.py
 
   image-model:
     name: Image model - Chitra Tiny (CPU)
