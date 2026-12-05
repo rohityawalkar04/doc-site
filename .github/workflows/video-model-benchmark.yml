@@ -32,7 +32,7 @@ jobs:
           python -m unittest discover -s videos/tests -v
       - name: Compile video-only Python modules
         run: |
-          python -m py_compile videos/benchmarks/image_benchmark.py videos/benchmarks/voice_benchmark.py videos/validate.py
+          python -m py_compile videos/benchmarks/image_benchmark.py videos/benchmarks/voice_benchmark.py videos/benchmarks/macos_ltx_motion_benchmark.py videos/validate.py
 
   image-model:
     name: Image model - Chitra Tiny (CPU)
