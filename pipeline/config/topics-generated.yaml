@@ -914,3 +914,41 @@ topics:
   - n: Keep tonight's plan private and do the first step
     v: a knob turned a quarter way
   theme: quiet-competence
+- id: what-shouts-is-rarely-what-matters
+  title: What shouts is rarely what matters
+  angle: Urgency is a feeling somebody else can create in you. What matters rarely arrives shouting, and
+    what shouts is rarely what matters.
+  hashtags:
+  - '#priorities'
+  - '#focus'
+  - '#boundaries'
+  - '#discipline'
+  - '#motivation'
+  beats:
+  - n: You spent the day on things that were urgent yesterday too
+    v: an unlit candle on a plain table
+  - n: Answering instantly teaches people that everything is urgent
+    v: a figure carrying a wide box alone
+  - n: Decide what matters before the messages arrive
+    v: a hand turning a page of a book
+  - n: Ask what happens if this waits until tomorrow
+    v: a short ladder leaning against a wall
+  - n: Reply later than feels comfortable, once, with a time
+    v: a single key laid on a table
+  - n: Put the important thing in the calendar before the urgent one
+    v: a hand placing one block on top of another
+  - n: Name the emergency out loud and check whose it is
+    v: a footbridge over a narrow stream
+  - n: Protect one block a day that no request can enter
+    v: a hand writing a short note
+  - n: Let people wait without adding an apology
+    v: a kitchen timer on a plain counter
+  - n: Finish the important thing before opening the inbox
+    v: a hand closing a laptop slowly
+  - n: Review which fires were real and which were noise
+    v: a stamped envelope on a table
+  - n: The important work stops being pushed to a day that never comes
+    v: a figure walking downhill, unhurried
+  - n: Do the important thing first tomorrow and reply after
+    v: a hand pushing a window open
+  theme: refuse-the-urgent
