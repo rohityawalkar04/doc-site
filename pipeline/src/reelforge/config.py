@@ -91,14 +91,11 @@ def load_topics(fmt: str = "reel") -> list[dict]:
     because a YAML round-trip through a writer would strip the comments out of
     the hand-curated one, and in this project those comments are the memory.
 
-    A format with a longer script has its own queue: a 30-beat video topic and a
-    13-beat reel are not interchangeable, and mixing them would make the format
-    depend on queue order.
+    This package is reel-only. Long-form video topics are owned by videos/.
     """
-    files = {
-        "reel": ("topics.yaml", "topics-generated.yaml"),
-        "video": ("topics-video.yaml",),
-    }.get(fmt, (f"topics-{fmt}.yaml",))
+    if fmt != "reel":
+        raise ValueError(f"unsupported Reels topic format: {fmt!r}")
+    files = ("topics.yaml", "topics-generated.yaml")
     topics: list[dict] = []
     for name in files:
         f = ROOT / "config" / name
