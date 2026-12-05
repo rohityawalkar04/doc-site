@@ -15,7 +15,11 @@ on:
     paths:
       - "pipeline/config/**"
       - "pipeline/src/reelforge/validation.py"
+      - "pipeline/src/reelforge/visuals.py"
+      - "pipeline/src/reelforge/health.py"
+      - "pipeline/src/reelforge/pipeline.py"
       - "pipeline/scripts/cloud_run.py"
+      - "pipeline/tests/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -34,7 +38,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install YAML validator
-        run: python -m pip install --disable-pip-version-check "PyYAML>=6.0"
+        run: python -m pip install --disable-pip-version-check "PyYAML>=6.0" "Pillow>=10.0"
       - name: Validate all configuration and workflow YAML
         env:
           PYTHONPATH: src
