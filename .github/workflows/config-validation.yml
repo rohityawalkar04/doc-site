@@ -5,7 +5,11 @@ on:
     paths:
       - "pipeline/config/**"
       - "pipeline/src/reelforge/validation.py"
+      - "pipeline/src/reelforge/visuals.py"
+      - "pipeline/src/reelforge/health.py"
+      - "pipeline/src/reelforge/pipeline.py"
       - "pipeline/scripts/cloud_run.py"
+      - "pipeline/tests/**"
       - ".github/workflows/**"
   pull_request:
     paths:
@@ -37,3 +41,5 @@ jobs:
         run: |
           python -m reelforge.validation
           python -m reelforge.topics --check
+          python -m compileall -q src scripts tests
+          python -m unittest discover -s tests -v
