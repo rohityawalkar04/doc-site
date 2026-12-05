@@ -65,6 +65,13 @@ jobs:
       - name: Install Python dependencies
         run: pip install --quiet -r requirements.txt
 
+      - name: Validate configuration and topic bank
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m reelforge.validation
+          python -m reelforge.topics --check
+
       - name: Verify dependencies and imports
         env:
           PYTHONPATH: src
