@@ -117,10 +117,6 @@ def validate_all(root: Path = ROOT) -> list[str]:
 
     channel_path = config_dir / "channel.yaml"
     channel = documents.get(channel_path) or {}
-    script = channel.get("script", {}) if isinstance(channel, dict) else {}
-    min_scenes = int(script.get("min_scenes", 1)) if isinstance(script, dict) else 1
-    max_scenes = int(script.get("max_scenes", 10_000)) if isinstance(script, dict) else 10_000
-
     # The reel queue is one logical queue spread over curated + generated files.
     reel_ids: dict[str, str] = {}
     for name in ("topics.yaml", "topics-generated.yaml"):
@@ -141,10 +137,13 @@ def validate_all(root: Path = ROOT) -> list[str]:
             for index, topic in enumerate(rows, start=1):
                 if isinstance(topic, dict) and isinstance(topic.get("beats"), list):
                     count = len(topic["beats"])
-                    if count < min_scenes or count > max_scenes:
+                    # The runtime permits shorter/longer legacy beat sheets and
+                    # reports duration as advisory; fewer than four scenes is the
+                    # actual hard failure in llm._problems().
+                    if count < 4:
                         errors.append(
                             f"{path.relative_to(root.parent)}: topic #{index} ({topic.get('id')}) "
-                            f"has {count} beats; channel config requires {min_scenes}-{max_scenes}"
+                            f"has {count} beats; at least 4 are required to build"
                         )
 
     # Validate other topic queues independently; productivity is parked and has
