@@ -716,9 +716,14 @@ def probe(cfg, tmp: Path) -> list[tuple[str, bool, str]]:
         except Exception as e:  # noqa: BLE001 - the message is the check
             results.append((name, False, f"{type(e).__name__}: {str(e)[:120]}"))
             continue
-        if img is not None and img.exists() and img.stat().st_size > 5000:
-            results.append((name, True, f"{img.stat().st_size // 1024} KB in {took:.1f}s"))
-            break
+        if img is not None:
+            valid, reason = _valid_ai_image(img)
+            if valid:
+                results.append((name, True, f"{img.stat().st_size // 1024} KB; decoded and verified in {took:.1f}s"))
+                break
+            results.append((name, False, f"unusable image: {reason} ({took:.1f}s)"))
+            Path(img).unlink(missing_ok=True)
+            continue
         results.append((name, False, f"{_backend_hint(gen, cfg)} ({took:.1f}s)"))
     # No procedural success marker here: if every image provider fails,
     # health must fail and the pipeline must not spend voice/render/publish resources.
