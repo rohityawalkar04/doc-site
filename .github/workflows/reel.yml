@@ -3,9 +3,9 @@ name: reel
 # Build one reel, publish it, then the next, then the next - and stop dead at the
 # first failure. No half-finished state, no retrying into a broken condition.
 #
-# Six independent daily slots, four hours apart, in IST. Each scheduled run
-# builds and publishes exactly ONE reel. The workflow is serialised so delayed
-# runs cannot overlap and resource checks run before any build.
+# A 15-minute watchdog checks six daily IST slots against the persistent ledger.
+# Each invocation publishes at most ONE reel; missed slots are recovered safely.
+# The workflow is serialised so delayed runs cannot overlap.
 
 on:
   schedule:
