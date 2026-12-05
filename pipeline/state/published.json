@@ -444,10 +444,16 @@
       "published_at": "2026-12-04",
       "title": "Learn the skill, not the button",
       "video_id": "FtzORCmO5VI"
+    },
+    {
+      "topic_id": "self-trust-is-built-where-nobody-is-watching",
+      "published_at": "2026-12-05",
+      "title": "Self-trust is built where nobody is watching",
+      "video_id": "J2u5OVEWK60"
     }
   ],
   "last_published": {
-    "reel": "2026-12-04",
+    "reel": "2026-12-05",
     "video": "2026-11-25"
   }
 }
