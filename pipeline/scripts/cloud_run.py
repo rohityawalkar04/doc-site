@@ -328,7 +328,10 @@ def main() -> int:
                 isinstance(r, dict) and r.get("live_title") for r in result.values()
             )
             if live_skip and not ledger.is_published(str(topic["id"])):
-                ledger.add(str(topic["id"]), title=topic["title"], fmt=args.format)
+                ledger.add(
+                    str(topic["id"]), title=topic["title"], fmt=args.format,
+                    schedule_slot_ist=meta.get("schedule_slot_ist"),
+                )
                 print("  channel already had this title - recorded it so the "
                       "rotation moves on", flush=True)
 
