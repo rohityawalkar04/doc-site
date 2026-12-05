@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 VIDEO_TOPIC = ROOT / "config" / "topics.yaml"
 
