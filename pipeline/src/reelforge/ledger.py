@@ -159,9 +159,24 @@ def completed_schedule_slots() -> set[str]:
             if e.get("schedule_slot_ist")}
 
 
+def initialize_schedule(now: datetime | None = None) -> bool:
+    """Persist a rollout baseline so legacy publishes are not mistaken for missed slots."""
+    data = _read()
+    if data.get("schedule_initialized_at"):
+        return False
+    current = now.astimezone(IST) if now else datetime.now(IST)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=IST)
+    data["schedule_initialized_at"] = current.isoformat(timespec="seconds")
+    p = _path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, indent=2) + "\\n")
+    return True
+
+
 def next_due_schedule_slot(now: datetime | None = None,
                            recovery_hours: int = 24) -> str | None:
-    """Oldest unprocessed IST slot due within the recovery window.
+    """Oldest unprocessed IST slot due since rollout and within the recovery window.
 
     Key format is YYYY-MM-DD HH:MM. Return one slot per invocation so repeated
     watchdog runs drain a backlog without reprocessing completed slots.
@@ -169,7 +184,12 @@ def next_due_schedule_slot(now: datetime | None = None,
     current = now.astimezone(IST) if now else datetime.now(IST)
     if current.tzinfo is None:
         current = current.replace(tzinfo=IST)
-    earliest = current - timedelta(hours=recovery_hours)
+    data = _read()
+    baseline_raw = data.get("schedule_initialized_at")
+    if not baseline_raw:
+        return None
+    baseline = datetime.fromisoformat(str(baseline_raw)).astimezone(IST)
+    earliest = max(current - timedelta(hours=recovery_hours), baseline)
     completed = completed_schedule_slots()
     candidates: list[tuple[datetime, str]] = []
     day = earliest.date()
