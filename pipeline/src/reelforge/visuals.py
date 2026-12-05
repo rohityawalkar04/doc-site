@@ -720,10 +720,8 @@ def probe(cfg, tmp: Path) -> list[tuple[str, bool, str]]:
             results.append((name, True, f"{img.stat().st_size // 1024} KB in {took:.1f}s"))
             break
         results.append((name, False, f"{_backend_hint(gen, cfg)} ({took:.1f}s)"))
-    # ffmpeg procedural visuals are the final deterministic fallback.
-    if not any(ok for _, ok, _ in results):
-        results.append(("procedural fallback", True,
-                        "AI providers unavailable; simpler ffmpeg visuals will be used"))
+    # No procedural success marker here: if every image provider fails,
+    # health must fail and the pipeline must not spend voice/render/publish resources.
     try:
         dest.unlink()
     except OSError:
