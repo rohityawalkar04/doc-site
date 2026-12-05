@@ -146,8 +146,9 @@ def main() -> int:
                     help="when the queue is empty, fail the run instead of composing a "
                          "topic from config/topic-bank.yaml. Use this when you want the "
                          "red run as the reminder that the queue needs writing")
-    ap.add_argument("--format", default="reel", choices=["reel"],
-                    help="Reels pipeline is vertical-only; long-form videos use videos/")
+    ap.add_argument("--format", default="reel", choices=["reel", "video"],
+                    help="which build to produce: a 50s vertical reel, or a 16:9 "
+                         "long-form video from config/topics-video.yaml")
     args = ap.parse_args()
 
     # Configuration is an input to every downstream operation. Validate it
