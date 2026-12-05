@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from reelforge import ledger, visuals
+from reelforge import health, ledger, visuals
 
 
 class ImageFailClosedTests(unittest.TestCase):
@@ -35,6 +35,19 @@ class ImageFailClosedTests(unittest.TestCase):
                     visuals.prepare_ai_image(
                         cfg, "a subject in a room", 0, reel="safety-test"
                     )
+
+    def test_health_skips_voice_probe_when_image_probe_fails(self):
+        cfg = {"captions.enabled": False, "visuals.provider": "ai_cartoon"}
+        failed_image = health.Check("images", "provider", False, "quota exhausted")
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(
+                health, "_timed",
+                side_effect=lambda group, label, _fn: health.Check(group, label, True, "ok"),
+            ), patch.object(health, "_image_checks", return_value=[failed_image]), \
+                 patch.object(health, "_voice_check") as voice_probe:
+                checks = health.check(cfg, tmp=Path(tmp))
+            voice_probe.assert_not_called()
+            self.assertTrue(any(not item.ok for item in checks))
 
     def test_publish_ledger_persists_slot_and_exact_utc_time(self):
         with tempfile.TemporaryDirectory() as tmp:
