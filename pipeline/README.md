@@ -273,19 +273,34 @@ Re-running a publish is safe: each platform is recorded in `publications`, and
 an already-published platform is skipped rather than posted twice. A platform
 that fails does not stop the others — the summary reports which succeeded.
 
-To make it fully unattended, `scripts/schedule.sh install 09:00` runs
-`reelforge run --count 1 --publish` daily: generate, then publish to all three.
+## Scheduling (single source of truth)
 
-## Scheduling
+GitHub Actions is the **only supported unattended scheduler**. The reel workflow
+publishes one reel per slot, in Indian Standard Time (IST), four hours apart:
+
+| Slot (IST) | GitHub cron (UTC) |
+|---|---|
+| 02:00 | `30 20 * * *` (previous UTC day) |
+| 06:00 | `30 0 * * *` |
+| 10:00 | `30 4 * * *` |
+| 14:00 | `30 8 * * *` |
+| 18:00 | `30 12 * * *` |
+| 22:00 | `30 16 * * *` |
+
+Each scheduled invocation requests exactly one reel. Runs are serialised; a
+failed preflight or build does not publish a partial/visual-less MP4. The
+scheduled slot is stored in the render metadata for later time-of-day analysis.
+GitHub's scheduler is best-effort and may start late; actual publish timestamps
+must be used in the analysis, not just the intended cron slot.
+
+If an older macOS LaunchAgent was installed before this change, run this once
+from the pipeline directory on that Mac:
 
 ```bash
-./scripts/schedule.sh install     # daily at 09:00 via launchd
-./scripts/schedule.sh remove
+bash scripts/remove_legacy_scheduler.sh
 ```
 
-The job runs `reelforge run --count 1 --publish` and logs to `work/cron.log`.
-macOS must be awake: the plist pairs with `caffeinate`, and a laptop that is
-asleep at 09:00 simply misses the run. If that matters, move to a $5 VPS.
+The old `schedule.sh` and `daily.sh` launchd scheduler have been removed.
 
 ## Traps this pipeline already handles
 
