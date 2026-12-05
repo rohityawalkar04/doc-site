@@ -6,6 +6,7 @@ on:
     paths:
       - "videos/**"
       - ".github/workflows/video-render-validation.yml"
+      - ".github/workflows/long-form-video.yml"
   pull_request:
     branches: [main]
     paths:
