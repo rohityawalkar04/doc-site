@@ -200,14 +200,24 @@ def check(cfg, *, images: bool = True, voice_check: bool = True,
             checks.append(_timed("captions", "font", _captions_check(cfg)))
         checks.append(_timed("audio", "music bed", _music_check(cfg, work)))
 
+        # Do not spend external model requests when a local/configuration check
+        # has already made the build impossible.
+        if not all(c.ok for c in checks):
+            return checks
+
+        images_ready = True
         if images:
             if cfg.get("visuals.provider", "procedural") in ("ai_cartoon", "ai"):
-                checks.extend(_image_checks(cfg, work))
+                image_checks = _image_checks(cfg, work)
+                checks.extend(image_checks)
+                images_ready = all(c.ok for c in image_checks)
             else:
                 checks.append(Check("images", cfg.get("visuals.provider", "procedural"),
                                     True, "no model - explicit provider"))
 
-        if voice_check:
+        # Image availability is checked before TTS. If it fails, skip the voice
+        # probe too; the pipeline will not reach voice synthesis without images.
+        if voice_check and images_ready:
             checks.append(_voice_check(cfg, work))
         return checks
     finally:
