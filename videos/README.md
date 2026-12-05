@@ -48,7 +48,7 @@ Outputs and a machine-readable report are written to
 quality, prompt fidelity, consistency, artefacts and suitability for a
 monetized channel. A successful run is not automatic production approval.
 
-### Voice: Kokoro-82M
+### Motion: LTX-2.3 MLX int4 (qualification candidate)\n\nThe additive motion engine and local two-mode benchmark are documented in\n`motion/README.md`. It tests a short text-to-video human-motion clip and an\nimage-to-video clip at 576x320 / 24 fps using the `dgrauet/ltx-2.3-mlx-q4`\npack. The model is governed by Lightricks' LTX-2 Community License (not\nApache-2.0/MIT); review the current $10M annual-revenue threshold and all\nrestrictions before monetized use. The MLX runner code is MIT. Wan 2.2 TI2V-5B\nis deferred because its documented practical memory floor exceeds this 16 GB\nMac. No model is production-approved until the local benchmark and human QA pass.\n\nRun the motion benchmark only on the M4 Mac after separately installing and\nreviewing the MLX CLI and weights:\n\n```bash\npython videos/benchmarks/macos_ltx_motion_benchmark.py \\\n  --image videos/benchmark-output/macos-zimage/zimage-sample-1.png\n```\n\n### Voice: Kokoro-82M
 
 Kokoro CPU inference is technically successful and fast enough to warrant
 continued testing. Its sample still needs human listening approval for
