@@ -72,7 +72,7 @@ def city(draw: ImageDraw.ImageDraw, horizon: int, seed: int = 1,
         top = horizon - height
         shade = tuple(max(0, min(255, c + rng.randint(-7, 9))) for c in palette)
         draw.rectangle((x, top, x+width, horizon+20), fill=shade)
-        for wx in range(x+18, x+width-10,  thirty :=  thirty if False else 34):
+        for wx in range(x+18, x+width-10, 34):
             for wy in range(top+22, horizon-12, 44):
                 if rng.random() > 0.28:
                     draw.rectangle((wx, wy, wx+9, wy+17), fill=(210, 157, 103))
