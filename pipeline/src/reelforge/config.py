@@ -39,8 +39,12 @@ class Config:
     def apply_format(self, name: str) -> None:
         """Load a format profile from `formats:` into the live config.
 
-        The Reels runtime exposes only the vertical reel profile. Long-form
-        video configuration is owned by the isolated videos/ module.
+        A format is the difference between a 50-second vertical reel and a
+        three-minute landscape video: aspect, scene count, caption kind, whether
+        a thumbnail is published. Everything else - script, voice, visuals
+        backend, ledger, publishing - is shared, so the two builds cannot drift
+        apart. Unknown names are a hard error: silently falling back would
+        publish a landscape reel.
         """
         block = self.get(f"formats.{name}")
         if not isinstance(block, dict) or not block:
@@ -87,11 +91,14 @@ def load_topics(fmt: str = "reel") -> list[dict]:
     because a YAML round-trip through a writer would strip the comments out of
     the hand-curated one, and in this project those comments are the memory.
 
-    This package is reel-only. Long-form video topics are owned by videos/.
+    A format with a longer script has its own queue: a 30-beat video topic and a
+    13-beat reel are not interchangeable, and mixing them would make the format
+    depend on queue order.
     """
-    if fmt != "reel":
-        raise ValueError(f"unsupported Reels topic format: {fmt!r}")
-    files = ("topics.yaml", "topics-generated.yaml")
+    files = {
+        "reel": ("topics.yaml", "topics-generated.yaml"),
+        "video": ("topics-video.yaml",),
+    }.get(fmt, (f"topics-{fmt}.yaml",))
     topics: list[dict] = []
     for name in files:
         f = ROOT / "config" / name
