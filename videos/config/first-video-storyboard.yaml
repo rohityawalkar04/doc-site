@@ -1,0 +1,37 @@
+title: "Why You Feel Lost Even When Everything Seems Fine"
+visual_style: "cinematic photorealism, grounded contemporary life, natural light, muted charcoal and warm amber palette, 16:9 landscape"
+rules:
+  - "No mythology, religious iconography, fantasy, or supernatural imagery."
+  - "No readable text, logos, watermarks, UI screenshots, or fake quotes inside generated images."
+  - "Keep the same visual language and recurring protagonist across scenes."
+  - "Use realistic, emotionally restrained expressions; avoid melodrama."
+  - "Generate landscape images at 16:9 or wider; reject square/low-resolution outputs."
+scenes:
+  - id: scene-01
+    duration_seconds: 25
+    purpose: "Immediate emotional hook: outwardly normal, inwardly disconnected."
+    prompt: "Wide cinematic photograph, a young adult sitting alone by a large apartment window at blue hour, city lights outside, laptop closed on table, thoughtful but not visibly distressed, realistic contemporary Indian city apartment, natural reflections, 16:9 landscape, film still"
+  - id: scene-02
+    duration_seconds: 30
+    purpose: "Daily routine and external expectations."
+    prompt: "Cinematic wide photograph of a young professional commuting through a busy modern city, glass office towers and people moving around, subject slightly separated from crowd, natural documentary realism, 16:9 landscape"
+  - id: scene-03
+    duration_seconds: 30
+    purpose: "Autopilot: milestones and repetitive routine."
+    prompt: "Wide cinematic still life of a tidy desk at night, closed notebook, work badge turned face down, calendar pages and soft desk lamp, no readable writing, realistic textures, restrained warm lighting, 16:9 landscape"
+  - id: scene-04
+    duration_seconds: 30
+    purpose: "Borrowed goals and comparison."
+    prompt: "Cinematic wide photograph of a person standing at a quiet apartment balcony looking at distant illuminated office buildings, contemplative posture, realistic urban skyline, soft evening haze, 16:9 landscape"
+  - id: scene-05
+    duration_seconds: 30
+    purpose: "Busy is not the same as moving forward."
+    prompt: "Wide cinematic photograph of a crowded train platform with commuters in subtle motion blur and one still thoughtful person in foreground, realistic photography, natural muted colors, 16:9 landscape"
+  - id: scene-06
+    duration_seconds: 35
+    purpose: "Practical reflection and small action."
+    prompt: "Warm cinematic close-wide photograph of a person writing in an open blank notebook at a wooden table in morning sunlight, hands visible, no readable text, calm focused mood, realistic photography, 16:9 landscape"
+  - id: scene-07
+    duration_seconds: 35
+    purpose: "Hopeful resolution: one meaningful step."
+    prompt: "Cinematic wide photograph of a person walking along a quiet tree-lined city street in early morning sunlight, seen from behind, grounded hopeful mood, realistic contemporary setting, 16:9 landscape"
