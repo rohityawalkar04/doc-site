@@ -119,7 +119,7 @@ script length, caption kind, whether a thumbnail is published — and it is data
 | captions | per-phrase PNG cards / ASS karaoke | **soft SRT track** (indexable, free) |
 | queue | `config/topics.yaml` + composed bank | **`config/topics-video.yaml`** |
 | thumbnail | none | **1280×720, set on upload** |
-| workflow | `reel.yml` (19:07 IST) | **`video.yml` (08:37 IST)** |
+| workflow | `reel.yml` (six daily IST slots) | **`video.yml` (manual dispatch only)** |
 
 Long-form does not reuse the reel's PNG caption cards: a few hundred Pillow cards
 cost minutes of render for something that looks worse than a subtitle track, and
@@ -129,9 +129,10 @@ script — so a video queue is written by hand and the build refuses `--format v
 with an empty queue rather than composing one.
 
 Both builds share the ledger, the sqlite store, the image cache and the publish
-path; `--once-per-day` is scoped per format, so the morning video does not make
-the evening reel skip. YouTube's 1,600 quota units per upload still cap a project
-at ~6 uploads/day, which is what actually limits how many channels you run.
+path. The reel workflow deliberately has no `--once-per-day` guard: each of its
+six scheduled slots is an independent publishing opportunity. The long-form
+workflow is manual-only. YouTube's 1,600 quota units per upload still cap a project
+at roughly six uploads per quota-reset window.
 
 ```bash
 ./reelforge render --format video --count 1      # build one, locally
@@ -173,8 +174,9 @@ The workflow reports the restored image count and size before rendering, and the
 renderer logs an explicit `AI cache HIT` or `AI cache MISS` for each scene.
 A cache hit reuses the original image without calling Cloudflare Workers AI; a
 new topic/visual query still needs one fresh image generation the first time.
-When the quota runs out mid-reel, a scene may borrow an image from **the same
-reel's** earlier scenes (logged `AI cache FALLBACK`) and never from another one.
+If every configured AI image provider fails for a scene, the build stops before
+voice synthesis and refuses to render or publish a visual-less reel. It does not
+borrow another scene's image or silently substitute a gradient.
 
 ### Animation
 
@@ -410,13 +412,11 @@ card, no machine at home.
    covers everything older. If the feed cannot be read after three attempts the
    upload is **refused** and the run goes red: a missed night is recoverable, a
    second copy on the channel is not. `--force` is the human override.
-6. Runs at `37 13 * * *` = **19:07 IST** and again at `7 14 * * *` = **19:37 IST**,
-   both inside the evening posting window. `:37` because GitHub's scheduler is
-   worst at the top of the hour and drops runs under load - this repo saw one
-   schedule event in three days. The second trigger is the fallback, and on
-   **scheduled** runs `--once-per-day` turns it into a no-op once a reel has
-   published that UTC day. A manual dispatch is never suppressed: it is a person
-   asking for a reel. Use `count: 1` for one, the default `0` for the whole queue.
+6. The reel workflow now has six independent schedules at 02:00, 06:00, 10:00,
+   14:00, 18:00 and 22:00 IST (see the scheduling table above). Each schedule
+   requests one reel and records its intended slot. The long-form video workflow
+   is manual-dispatch only. GitHub scheduling is best-effort, so analyse actual
+   publish timestamps rather than assuming a cron fires at the exact minute.
 7. **Every run ends by reconciling the ledger with the channel.**
    `scripts/check_channel.py` reads the feed, maps each video back to a ledger
    topic, and fails the run if the channel holds anything the ledger does not
