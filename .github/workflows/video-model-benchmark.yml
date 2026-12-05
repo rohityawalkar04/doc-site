@@ -2,11 +2,6 @@ name: Video model benchmark
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/workflows/video-model-benchmark.yml"
-      - "videos/**"
 
 permissions:
   contents: read
