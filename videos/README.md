@@ -36,3 +36,13 @@ suitable.
 6. Add a separately authorized publisher only after build review.
 
 There is intentionally no video scheduler or upload path until these gates pass.
+
+
+## Current implementation status
+
+- The Reels pipeline files are intentionally unchanged. This module does not import, read, or write anything under `pipeline/`.
+- The first video script and seven-scene storyboard are drafts ready for narration and visual-model qualification.
+- `render.py` is an asset-driven renderer, not an image generator. It requires a 3–5 minute scene timeline, a matching narration WAV, subtitles, and approved landscape images.
+- The current Chitra Tiny benchmark is rejected for production because its 256×256 samples do not meet the visual brief. Kokoro's runtime is promising, but the voice sample still needs human listening review.
+- A suitable image model must be benchmarked on the actual 16 GB Apple Silicon machine or another supported GPU before assets are generated. GitHub-hosted CPU runners are used for validation, not as the production image-generation host.
+- No upload, scheduled video job, or change to Reels publishing has been made.
