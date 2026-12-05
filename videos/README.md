@@ -12,37 +12,63 @@ future publishing state.
 - No scheduled triggers and no publishing in this phase.
 - Benchmark failures fail closed; no procedural/stock fallback is silently substituted.
 
-## Model qualification stage
+## Model qualification
 
-The first CI workflow benchmarks two local open-weight candidates:
+### Image: Z-Image-Turbo on Apple Silicon
 
-- **Image:** Udgam Labs Chitra Tiny (Apache-2.0; 256×256). Its published evaluation
-  reports weaker object/position/counting fidelity than Stable Diffusion 1.5.
-  Candidate only; not approved for production.
-- **Voice:** Kokoro-82M (Apache-2.0), American-English male voice.
+The first Chitra Tiny CI benchmark is rejected for production: its output was
+256×256 and does not meet the cinematic 16:9 visual brief.
 
-The workflow runs manually on clean GitHub-hosted CPU runners, uses no secrets,
-and never uploads to YouTube. It records inference time, runtime metadata and
-raw samples. CI measurements and human review decide whether either model is
-suitable.
+The next candidate is **Tongyi-MAI/Z-Image-Turbo**, using the MFLUX Apple MLX
+implementation. The upstream model is Apache-2.0; MFLUX is MIT. Verify both
+upstream licence files again before monetized release. This is a local model
+benchmark, not a cloud service, and it does not use GitHub runner CPU for image
+generation.
 
-## Release gates
+On the 16 GB M-series Mac, start with 8-bit quantization and 1280×720, 9 steps.
+If memory pressure is high, retry at 4-bit; record that as a separate result.
+The first run downloads model weights. Keep the model cache inside the video
+module's own configured cache path; do not point it at Reels caches.
 
-1. Review the benchmark report and listen/view unprocessed samples.
-2. Approve or reject each model against quality, licensing, runtime and memory.
-3. Implement the 16:9 renderer and QA gates using only approved model adapters.
-4. Build and inspect one 3–5 minute MP4 as an artifact.
-5. Test simultaneous Reels + video builds for filesystem/cache/state isolation.
-6. Add a separately authorized publisher only after build review.
+Install the runner and run:
 
-There is intentionally no video scheduler or upload path until these gates pass.
+```bash
+uv tool install --upgrade mflux
+python videos/benchmarks/macos_zimage_benchmark.py --quantize 8
+```
 
+Optional lower-memory attempt:
 
-## Current implementation status
+```bash
+python videos/benchmarks/macos_zimage_benchmark.py --quantize 4
+```
 
-- The Reels pipeline files are intentionally unchanged. This module does not import, read, or write anything under `pipeline/`.
-- The first video script and seven-scene storyboard are drafts ready for narration and visual-model qualification.
-- `render.py` is an asset-driven renderer, not an image generator. It requires a 3–5 minute scene timeline, a matching narration WAV, subtitles, and approved landscape images.
-- The current Chitra Tiny benchmark is rejected for production because its 256×256 samples do not meet the visual brief. Kokoro's runtime is promising, but the voice sample still needs human listening review.
-- A suitable image model must be benchmarked on the actual 16 GB Apple Silicon machine or another supported GPU before assets are generated. GitHub-hosted CPU runners are used for validation, not as the production image-generation host.
-- No upload, scheduled video job, or change to Reels publishing has been made.
+Outputs and a machine-readable report are written to
+`videos/benchmark-output/macos-zimage/`. Inspect all three images for visual
+quality, prompt fidelity, consistency, artefacts and suitability for a
+monetized channel. A successful run is not automatic production approval.
+
+### Voice: Kokoro-82M
+
+Kokoro CPU inference is technically successful and fast enough to warrant
+continued testing. Its sample still needs human listening approval for
+pronunciation, pacing, emotional tone and consistency.
+
+## Renderer and release gates
+
+- `render.py` consumes explicit, pre-approved local assets only; it does not
+  silently generate, download, or substitute visuals.
+- It requires a 3–5 minute scene timeline, matching narration WAV, subtitles,
+  and approved landscape images.
+- The renderer validates final 1920×1080 output and duration.
+- Before release, also review the entire MP4, subtitle timing, audio loudness,
+  visual continuity, thumbnail and every asset's provenance/licence.
+- No video scheduler or YouTube publisher is enabled until these gates pass.
+
+## First-video draft
+
+Topic: **Why You Feel Lost Even When Everything Seems Fine**.
+
+The English narration script and seven-scene storyboard are in
+`content/first-video-script.md` and `config/first-video-storyboard.yaml`.
+No mythology or religious imagery is used.
