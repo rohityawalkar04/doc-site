@@ -1,5 +1,10 @@
 # Independent long-form video pipeline
 
+At the repository root, the existing Reels implementation in `pipeline/`
+and this long-form Video implementation in `videos/` are sibling directories.
+The names are intentionally left stable: the six existing Reels schedulers and
+their path references must not be disrupted by a cosmetic folder rename.
+
 This module is isolated from `pipeline/` (Reels). It owns its own topic bank,
 assets, rendering, validation and publishing code. It does not import or modify
 the Reels pipeline, its state, caches, credentials, scheduler or workflow.
