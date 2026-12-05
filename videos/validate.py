@@ -40,7 +40,7 @@ def main() -> int:
     forbidden = ("reelforge", "pipeline/state", "pipeline/assets", "YT_TOKEN_JSON",
                  "YT_CLIENT_SECRET_JSON", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN")
     for path in [*ROOT.rglob("*.py"), REPO / ".github/workflows/video-model-benchmark.yml"]:
-        if "__pycache__" in path.parts:
+        if "__pycache__" in path.parts or path.resolve() == Path(__file__).resolve():
             continue
         body = path.read_text(encoding="utf-8")
         for token in forbidden:
