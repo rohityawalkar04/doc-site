@@ -155,6 +155,12 @@ def main() -> int:
 
     schedule_slot_ist = None
     if args.scheduled_dispatch:
+        if ledger.initialize_schedule():
+            print("schedule watchdog: rollout baseline persisted; first publish remains at the next IST slot")
+            if args.record and not record_now():
+                print("::error title=Schedule baseline not recorded::could not persist the rollout baseline")
+                return 1
+            return 0
         schedule_slot_ist = ledger.next_due_schedule_slot()
         if not schedule_slot_ist:
             print("schedule watchdog: no unprocessed IST slot is due; nothing to publish")
