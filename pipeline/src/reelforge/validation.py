@@ -148,7 +148,7 @@ def validate_all(root: Path = ROOT) -> list[str]:
 
     # Validate other topic queues independently; productivity is parked and has
     # a deliberately different beat shape, so only its IDs/titles are checked.
-    for name in ("topics-productivity.yaml",):
+    for name in ("topics-video.yaml", "topics-productivity.yaml"):
         path = config_dir / name
         if path not in documents or documents[path] is None:
             continue
