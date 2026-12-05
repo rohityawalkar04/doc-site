@@ -34,7 +34,9 @@ baseline, not yet the final cinematic quality bar. Listen to the full narration
 and inspect the complete MP4 before making it public. The current build does
 not add background music; no unlicensed track is silently substituted.
 
-CI syntax-checks the generator, renderer and uploader modules, runs the existing renderer unit tests, and validates the Video/Reels boundary. These checks do not execute model inference.\n\n## Build and publish safety
+CI syntax-checks the generator, renderer and uploader modules, runs the existing renderer unit tests, and validates the Video/Reels boundary. These checks do not execute model inference.
+
+## Build and publish safety
 
 - The workflow is manual only; there is no schedule and no automatic publish.
 - `publish` defaults to `false`; the MP4 and QA report are saved as a workflow
