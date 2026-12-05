@@ -25,6 +25,7 @@ os.environ.setdefault("REELFORGE_ROOT", str(ROOT))
 
 from reelforge import config, health, ledger, pipeline, state, topics as topics_mod  # noqa: E402
 from reelforge.visuals import AiQuotaExhausted  # noqa: E402
+from reelforge.validation import validate_all  # noqa: E402
 
 # CI captures stdout, so Python block-buffers it and progress appears in
 # 8KB lumps - which looks exactly like a hang.
@@ -149,6 +150,16 @@ def main() -> int:
                     help="which build to produce: a 50s vertical reel, or a 16:9 "
                          "long-form video from config/topics-video.yaml")
     args = ap.parse_args()
+
+    # Configuration is an input to every downstream operation. Validate it
+    # before credentials, model probes, rendering, or publishing are touched.
+    config_errors = validate_all()
+    if config_errors:
+        print("::error title=Configuration validation failed::" + config_errors[0][:300])
+        for error in config_errors:
+            print(f"  FAIL {error}")
+        return 1
+    print("preflight: all configuration files and topic queues are valid")
 
     if args.dry_run:
         print("=" * 68)
