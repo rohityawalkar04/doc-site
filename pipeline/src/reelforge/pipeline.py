@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,7 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         "fallback_reason": script.get("_fallback_reason"),
         "advisory": script.get("_advisory"),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "schedule_slot_ist": os.environ.get("REEL_SCHEDULE_SLOT_IST") or None,
         **{k: v for k, v in script.items() if not k.startswith("_")},
     }
     store.add_reel(reel_id, str(topic["id"]), script["title"], meta)
@@ -66,7 +68,24 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
     for i, s in enumerate(script["scenes"], 1):
         print(f"      {i:02d}. {s['narration']}")
 
-    log(f"2/6 voice - {len(script['scenes'])} scenes, engine={cfg.get('voice.engine')}")
+    # Generate every required AI still before spending voice/render resources.
+    # A partial image set is never promoted to a video: any failed scene aborts
+    # here, before TTS, assembly, or publishing.
+    prepared_ai: list[tuple[Path, str]] = []
+    ai_provider = cfg.get("visuals.provider", "procedural") in ("ai_cartoon", "ai")
+    if ai_provider:
+        log(f"2/7 image generation - {len(script['scenes'])} scenes")
+        t = time.time()
+        for i, scene in enumerate(script["scenes"]):
+            log(f"    image {i + 1}/{len(script['scenes'])}: {scene['visual_query']!r}")
+            prepared_ai.append(
+                visuals.prepare_ai_image(
+                    cfg, scene["visual_query"], i, reel=reel_id
+                )
+            )
+        log(f"    all {len(prepared_ai)} AI images verified in {time.time() - t:.1f}s")
+
+    log(f"{'3/7' if ai_provider else '2/7'} voice - {len(script['scenes'])} scenes, engine={cfg.get('voice.engine')}")
     t = time.time()
     scenes = voice.synthesise(cfg, script["scenes"], work / "audio")
 
@@ -81,17 +100,27 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
     total = round(offset, 3)
     log(f"    voice done: {total:.1f}s of audio in {time.time() - t:.1f}s")
 
-    log("3/6 visuals")
+    log(f"{'4/7' if ai_provider else '3/7'} visuals")
     t = time.time()
     audio_parts, video_parts = [], []
     used_visuals: set[str] = set()
     for i, scene in enumerate(scenes, 1):
         tv = time.time()
         log(f"    scene {i}/{len(scenes)}: {scene['visual_query']!r}")
-        vid, who = visuals.for_scene(
-            cfg, store, i - 1, scene["seconds"], scene["visual_query"],
-            work / "visual" / f"s{i:02d}.mp4", used=used_visuals, reel=reel_id,
-        )
+        visual_out = work / "visual" / f"s{i:02d}.mp4"
+        if ai_provider:
+            image, who = prepared_ai[i - 1]
+            vid = visuals.render_prepared_image(
+                cfg, image, scene["seconds"], visual_out, i - 1
+            )
+            store.bump_visual(who)
+        else:
+            vid, who = visuals.for_scene(
+                cfg, store, i - 1, scene["seconds"], scene["visual_query"],
+                visual_out, used=used_visuals, reel=reel_id,
+            )
+        if not vid.is_file() or vid.stat().st_size < 5000:
+            raise RuntimeError(f"visual scene {i} is missing or invalid; refusing final render")
         log(f"      -> {who} ({time.time() - tv:.1f}s)")
         scene["visual"] = who
         video_parts.append(vid)
@@ -101,13 +130,17 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
 
     log(f"    done in {time.time() - t:.1f}s")
 
-    log("4/6 assemble")
+    if ai_provider and any(not str(scene.get("visual", "")).startswith("ai:")
+                           for scene in scenes):
+        raise RuntimeError("one or more scenes did not use a verified AI image; refusing to publish")
+
+    log("5/7 assemble")
     t = time.time()
     video_track = render.concat(video_parts, work / "video_track.mp4", work / "v.txt", with_audio=False)
     voice_track = render.concat(audio_parts, work / "voice_track.m4a", work / "a.txt", with_audio=True)
     log(f"    done in {time.time() - t:.1f}s")
 
-    log("5/6 captions")
+    log("6/7 captions")
     t = time.time()
     captions_obj = None
     subtitles = None
@@ -126,13 +159,15 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
                 print(f"      mode=png ({len(captions_obj)} caption cards)")
     log(f"    done in {time.time() - t:.1f}s")
 
-    log("6/6 final render")
+    log("7/7 final render")
     t = time.time()
     music = render.find_music(cfg) or render.ensure_music_bed(work)
     out = cfg.out / f"{reel_id}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
     render.final(video_track, voice_track, captions_obj, music, out, cfg, total,
                  subtitles=subtitles)
+    if not out.is_file() or out.stat().st_size < 100_000:
+        raise RuntimeError("final MP4 is missing or unexpectedly small; refusing to publish")
 
     if cfg.get("publish.thumbnail", False):
         # Long-form needs a 16:9 thumbnail; a Short does not. Taken from the
