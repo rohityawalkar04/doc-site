@@ -130,9 +130,8 @@ def _image_checks(cfg, tmp: Path) -> list[Check]:
     if not results:
         return [Check("images", "backend", False, "no backend configured")]
 
-    # Cloudflare quota exhaustion is not fatal when Pollinations or the
-    # procedural renderer can still produce usable scenes. Keep the failed
-    # provider visible in the detail, but report the image capability as OK.
+    # Only a real, decoded AI image provider counts as healthy. Procedural
+    # gradients are intentionally not an acceptable fallback for publishable reels.
     failures = [f"{name}: {detail}" for name, ok, detail in results if not ok]
     successes = [(name, detail) for name, ok, detail in results if ok]
     if successes:
