@@ -50,18 +50,18 @@ def _load(path: Path, errors: list[str]) -> Any:
     try:
         raw = path.read_text(encoding="utf-8")
     except OSError as exc:
-        errors.append(f"{path.relative_to(ROOT)}: cannot read: {exc}")
+        errors.append(f"{path.relative_to(ROOT.parent)}: cannot read: {exc}")
         return None
 
     if CONFLICT.search(raw):
-        errors.append(f"{path.relative_to(ROOT)}: unresolved Git merge-conflict marker")
+        errors.append(f"{path.relative_to(ROOT.parent)}: unresolved Git merge-conflict marker")
         return None
     try:
         return yaml.load(raw, Loader=UniqueKeyLoader)
     except yaml.YAMLError as exc:
         mark = getattr(exc, "problem_mark", None)
         where = f"line {mark.line + 1}, column {mark.column + 1}: " if mark else ""
-        errors.append(f"{path.relative_to(ROOT)}: YAML error at {where}{exc}")
+        errors.append(f"{path.relative_to(ROOT.parent)}: YAML error at {where}{exc}")
         return None
 
 
