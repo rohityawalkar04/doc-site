@@ -1,0 +1,14 @@
+# Long-form topics are independent of the Reels topic bank.
+topics:
+  - id: why-you-feel-lost
+    title: "Why You Feel Lost Even When Everything Seems Fine"
+    status: candidate
+    target_duration_seconds: 240
+    audience: "20-40, self-improvement viewers"
+    angle: "Explain the gap between external stability and internal direction without motivational clichés."
+    required_beats:
+      - "The contradiction: life looks fine, but feels directionless."
+      - "Why comfort can hide a lack of meaningful progress."
+      - "The role of unclear values and borrowed goals."
+      - "A practical reflection exercise to identify the real gap."
+      - "One small action that creates evidence of direction."

@@ -1,0 +1,15 @@
+{
+  "title": "Why You Feel Lost Even When Everything Seems Fine",
+  "voiceover": "assets/first-video/narration.wav",
+  "subtitles": "assets/first-video/captions.srt",
+  "music": "",
+  "scenes": [
+    { "image": "assets/first-video/scene-01.png", "duration_seconds": 25 },
+    { "image": "assets/first-video/scene-02.png", "duration_seconds": 30 },
+    { "image": "assets/first-video/scene-03.png", "duration_seconds": 30 },
+    { "image": "assets/first-video/scene-04.png", "duration_seconds": 30 },
+    { "image": "assets/first-video/scene-05.png", "duration_seconds": 30 },
+    { "image": "assets/first-video/scene-06.png", "duration_seconds": 35 },
+    { "image": "assets/first-video/scene-07.png", "duration_seconds": 35 }
+  ]
+}

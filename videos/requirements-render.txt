@@ -1,0 +1,2 @@
+# Rendering only; model dependencies are isolated in separate requirements files.
+Pillow>=10.0,<12

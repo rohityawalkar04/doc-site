@@ -1,0 +1,40 @@
+# Example scene intent contract; no model is selected automatically.
+video:
+  aspect_ratio: "16:9"
+  target_fps: 24
+  output_resolution: "1920x1080"
+  generation_policy: "local_only"
+  paid_fallback: false
+  cloud_fallback: false
+
+scenes:
+  - id: city-walk
+    generation_mode: text_to_video
+    duration_seconds: 4
+    subject: "adult walking naturally through a rainy city"
+    motion: "natural gait, subtle arm swing, pedestrians moving in background"
+    camera: "steady cinematic tracking shot"
+    required_qa:
+      - realistic_human_motion
+      - anatomy
+      - temporal_consistency
+      - flicker
+      - camera_stability
+      - prompt_adherence
+
+  - id: reflective-window
+    generation_mode: image_to_video
+    duration_seconds: 4
+    reference_asset: "assets/approved/reflective-window.png"
+    motion: "subtle breathing, small head movement, rain running down glass"
+    required_qa:
+      - identity_consistency
+      - realistic_motion
+      - temporal_consistency
+      - no_morphing
+
+  - id: sunrise-road
+    generation_mode: static_image
+    duration_seconds: 4
+    reference_asset: "assets/approved/sunrise-road.png"
+    reason: "Explicitly selected static scene; not a silent failure fallback."

@@ -1,0 +1,36 @@
+name: Independent video renderer validation
+
+on:
+  push:
+    branches: [video-isolation-poc]
+    paths:
+      - "videos/**"
+      - ".github/workflows/video-render-validation.yml"
+      - ".github/workflows/long-form-video.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "videos/**"
+      - ".github/workflows/video-render-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: video-render-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pyyaml
+      - run: python videos/validate.py
+      - name: Compile and test isolated renderer
+        run: |
+          python -m py_compile videos/render.py videos/tests/test_render.py videos/generate_static_assets.py videos/generate_narration.py videos/publish_youtube.py videos/benchmarks/macos_zimage_benchmark.py videos/benchmarks/macos_ltx_motion_benchmark.py
+          python -m unittest discover -s videos/tests -v

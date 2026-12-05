@@ -1,0 +1,8 @@
+transformers
+diffusers
+safetensors
+huggingface_hub
+pillow
+kokoro==0.9.4
+soundfile
+numpy
