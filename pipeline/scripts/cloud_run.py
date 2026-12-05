@@ -128,6 +128,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--scheduled-dispatch", action="store_true",
+                    help="claim the oldest due IST schedule slot; used by the 15-minute watchdog")
     ap.add_argument("--build-only", action="store_true",
                     help="build reels for review; publish nothing and leave the ledger alone")
     ap.add_argument("--once-per-day", action="store_true",
@@ -150,6 +152,20 @@ def main() -> int:
                     help="which build to produce: a 50s vertical reel, or a 16:9 "
                          "long-form video from config/topics-video.yaml")
     args = ap.parse_args()
+
+    schedule_slot_ist = None
+    if args.scheduled_dispatch:
+        if ledger.initialize_schedule():
+            print("schedule watchdog: rollout baseline persisted; first publish remains at the next IST slot")
+            if args.record and not record_now():
+                print("::error title=Schedule baseline not recorded::could not persist the rollout baseline")
+                return 1
+            return 0
+        schedule_slot_ist = ledger.next_due_schedule_slot()
+        if not schedule_slot_ist:
+            print("schedule watchdog: no unprocessed IST slot is due; nothing to publish")
+            return 0
+        print(f"schedule watchdog: processing due slot {schedule_slot_ist}")
 
     # Configuration is an input to every downstream operation. Validate it
     # before credentials, model probes, rendering, or publishing are touched.
@@ -311,6 +327,13 @@ def main() -> int:
             left = len(topics) - topics.index(topic)
             print(f"\nSTOPPED after {len(ledger.load())} published. {left} reel(s) still queued.")
             return 1
+
+        # Attach the scheduled slot to the durable publish record. Manual runs do not set it.
+        if schedule_slot_ist:
+            ledger.add(
+                str(topic["id"]), title=topic.get("title"), fmt=args.format,
+                schedule_slot_ist=schedule_slot_ist,
+            )
 
         # A topic composed at runtime is written to config/topics-generated.yaml
         # here - after the upload landed, before the ledger push - so one commit
