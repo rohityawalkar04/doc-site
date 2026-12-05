@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -49,7 +48,7 @@ class ImageFailClosedTests(unittest.TestCase):
                 entry = ledger.entries()[0]
             self.assertEqual(entry["schedule_slot_ist"], "02:00")
             self.assertTrue(entry["published_at_utc"])
-            self.assertRegex(entry["published_at_utc"], r"Z$|\\+00:00$")
+            self.assertRegex(entry["published_at_utc"], r"Z$|\+00:00$")
 
     def test_health_probe_does_not_mark_procedural_fallback_healthy(self):
         def unavailable(_cfg, _prompt, _seed, _dest):
