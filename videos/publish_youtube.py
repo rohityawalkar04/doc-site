@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Upload a QA-approved long-form MP4 to the authenticated Gita & Grit channel."""
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+from pathlib import Path
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+EXPECTED_CHANNEL_FRAGMENT = "gita & grit"
+
+
+def credentials() -> Credentials:
+    required = ("VIDEO_YOUTUBE_CLIENT_ID", "VIDEO_YOUTUBE_CLIENT_SECRET",
+                "VIDEO_YOUTUBE_REFRESH_TOKEN")
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        raise RuntimeError("Missing independent Video publishing secrets: " + ", ".join(missing))
+    creds = Credentials(
+        token=None,
+        refresh_token=os.environ["VIDEO_YOUTUBE_REFRESH_TOKEN"],
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=os.environ["VIDEO_YOUTUBE_CLIENT_ID"],
+        client_secret=os.environ["VIDEO_YOUTUBE_CLIENT_SECRET"],
+        scopes=SCOPES,
+    )
+    creds.refresh(Request())
+    return creds
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--file", default="videos/out/first-video.mp4")
+    parser.add_argument("--privacy-status", choices=("unlisted", "public"), default="unlisted")
+    args = parser.parse_args()
+    path = Path(args.file)
+    if not path.is_file() or path.stat().st_size < 1_000_000:
+        raise RuntimeError(f"MP4 missing or unexpectedly small: {path}")
+    logging.getLogger("googleapiclient").setLevel(logging.WARNING)
+    youtube = build("youtube", "v3", credentials=credentials(), cache_discovery=False)
+
+    channel = youtube.channels().list(part="snippet", mine=True).execute()
+    items = channel.get("items", [])
+    if len(items) != 1:
+        raise RuntimeError("Could not uniquely identify the authenticated YouTube channel.")
+    channel_title = items[0]["snippet"]["title"]
+    if EXPECTED_CHANNEL_FRAGMENT not in channel_title.casefold():
+        raise RuntimeError(
+            f"Publishing account mismatch: authenticated channel is {channel_title!r}, "
+            "not the expected Gita & Grit channel. No upload attempted."
+        )
+
+    body = {
+        "snippet": {
+            "title": "Why You Feel Lost Even When Everything Seems Fine",
+            "description": (
+                "Your life can look fine on the outside and still feel directionless. "
+                "This video explores why that happens and a practical way to find your next step.\n\n"
+                "Choose one meaningful step. Take it this week.\n\n"
+                "#SelfImprovement #PersonalGrowth #Motivation"
+            ),
+            "tags": ["self improvement", "personal growth", "motivation",
+                     "feeling lost", "finding direction", "mindset"],
+            "categoryId": "27",
+        },
+        "status": {"privacyStatus": args.privacy_status, "selfDeclaredMadeForKids": False},
+    }
+    media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            print(f"Upload progress: {int(status.progress() * 100)}%")
+    video_id = response.get("id")
+    if not video_id:
+        raise RuntimeError("YouTube upload response did not include a video ID.")
+    print(f"Published to {channel_title}")
+    print(f"Video ID: {video_id}")
+    print(f"URL: https://www.youtube.com/watch?v={video_id}")
+    print(f"Privacy: {args.privacy_status}")
+
+
+if __name__ == "__main__":
+    main()
