@@ -26,6 +26,10 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install pyyaml
       - run: python videos/validate.py
+      - name: Compile and test isolated renderer
+        run: |
+          python -m py_compile videos/render.py videos/tests/test_render.py
+          python -m unittest discover -s videos/tests -v
       - name: Compile video-only Python modules
         run: |
           python -m py_compile videos/benchmarks/image_benchmark.py videos/benchmarks/voice_benchmark.py videos/validate.py
