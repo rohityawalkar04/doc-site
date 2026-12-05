@@ -9,9 +9,10 @@ name: reel
 
 on:
   schedule:
-    # Frequent watchdog evaluates due IST slots from the persistent ledger.
-    # GitHub can delay/drop exact schedule events; each slot has a 24h recovery window.
-    - cron: "*/15 * * * *"
+    # Run at :07/:22/:37/:52 rather than on the hour, reducing contention at
+    # GitHub's busiest minute. The watchdog still checks every 15 minutes.
+    # Each IST slot remains recoverable for 24 hours in the persistent ledger.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       count:
