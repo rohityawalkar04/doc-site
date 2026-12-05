@@ -28,6 +28,15 @@ def workspace_path(value: str, *, required: bool = True) -> Path | None:
     return path
 
 
+def workspace_manifest(value: str) -> Path:
+    path = (ROOT / value).resolve()
+    if ROOT not in path.parents or path.suffix.lower() != ".json":
+        raise ValueError("manifest must be a JSON file inside videos/")
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    return path
+
+
 def ffmpeg_escape(path: Path) -> str:
     return str(path).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
 
@@ -52,6 +61,12 @@ def render(manifest_path: Path, output_path: Path) -> dict:
         total += duration
     if not 180 <= total <= 300:
         raise ValueError(f"target duration must be 180-300 seconds; manifest totals {total:.1f}s")
+    voice_probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+        "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(voice)],
+        check=True, capture_output=True, text=True)
+    voice_duration = float(voice_probe.stdout.strip())
+    if abs(voice_duration - total) > 2.0:
+        raise ValueError(f"voiceover duration ({voice_duration:.1f}s) must match scene timeline ({total:.1f}s) within 2s")
 
     output_path = output_path.resolve()
     if ROOT not in output_path.parents or output_path.suffix.lower() != ".mp4":
@@ -100,7 +115,7 @@ def main() -> int:
     parser.add_argument("--manifest", default="config/first-video-manifest.example.json")
     parser.add_argument("--output", default="out/first-video.mp4")
     args = parser.parse_args()
-    manifest = workspace_path(args.manifest)
+    manifest = workspace_manifest(args.manifest)
     result = render(manifest, ROOT / args.output)
     print(json.dumps(result, indent=2))
     return 0
