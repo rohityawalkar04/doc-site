@@ -7,7 +7,7 @@ name: video
 # delay the 19:00 IST reel window, and so the two have separate caches, artifacts
 # and dispatch inputs. No half-finished state, no retrying into a broken condition.
 #
-# Runs every evening inside the 19:00-20:00 IST posting window.
+# Manual dispatch only. Long-form videos are intentionally not part of the reel scheduler.
 
 on:
   workflow_dispatch:
