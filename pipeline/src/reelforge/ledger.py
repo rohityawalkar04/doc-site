@@ -170,7 +170,7 @@ def initialize_schedule(now: datetime | None = None) -> bool:
     data["schedule_initialized_at"] = current.isoformat(timespec="seconds")
     p = _path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, indent=2) + "\\n")
+    p.write_text(json.dumps(data, indent=2) + "\n")
     return True
 
 
