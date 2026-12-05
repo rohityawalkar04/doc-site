@@ -17,7 +17,8 @@ that are bare strings still read fine and are upgraded in place by `add()`.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 
@@ -145,3 +146,39 @@ def add(topic_id: str | None, when: str | None = None,
 
 def is_published(topic_id: str) -> bool:
     return str(topic_id) in load()
+
+
+# Frequent watchdog evaluates due slots in IST. Each slot remains recoverable for 24h.
+IST = ZoneInfo("Asia/Kolkata")
+REEL_SCHEDULE_TIMES = ("02:00", "06:00", "10:00", "14:00", "18:00", "22:00")
+
+
+def completed_schedule_slots() -> set[str]:
+    """Return schedule-slot keys already attached to published ledger entries."""
+    return {str(e.get("schedule_slot_ist")) for e in entries()
+            if e.get("schedule_slot_ist")}
+
+
+def next_due_schedule_slot(now: datetime | None = None,
+                           recovery_hours: int = 24) -> str | None:
+    """Oldest unprocessed IST slot due within the recovery window.
+
+    Key format is YYYY-MM-DD HH:MM. Return one slot per invocation so repeated
+    watchdog runs drain a backlog without reprocessing completed slots.
+    """
+    current = now.astimezone(IST) if now else datetime.now(IST)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=IST)
+    earliest = current - timedelta(hours=recovery_hours)
+    completed = completed_schedule_slots()
+    candidates: list[tuple[datetime, str]] = []
+    day = earliest.date()
+    while day <= current.date():
+        for clock in REEL_SCHEDULE_TIMES:
+            hour, minute = (int(part) for part in clock.split(":"))
+            due = datetime(day.year, day.month, day.day, hour, minute, tzinfo=IST)
+            key = f"{day.isoformat()} {clock}"
+            if earliest <= due <= current and key not in completed:
+                candidates.append((due, key))
+        day += timedelta(days=1)
+    return min(candidates, default=(None, None), key=lambda item: item[0])[1]
