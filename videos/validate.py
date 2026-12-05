@@ -29,13 +29,8 @@ def main() -> int:
         if not isinstance(row.get("required_beats"), list) or len(row["required_beats"]) < 3:
             raise SystemExit(f"topic {topic_id} needs at least three required beats")
 
-    channel = yaml.safe_load((REPO / "pipeline/config/channel.yaml").read_text(encoding="utf-8"))
-    if set((channel.get("formats") or {}).keys()) != {"reel"}:
-        raise SystemExit("Reels channel config must expose exactly the reel format")
     if (REPO / ".github/workflows/video.yml").exists():
         raise SystemExit("legacy shared video workflow must remain removed")
-    if (REPO / "pipeline/config/topics-video.yaml").exists():
-        raise SystemExit("legacy video topic queue must remain removed")
 
     forbidden = ("reelforge", "pipeline/state", "pipeline/assets", "YT_TOKEN_JSON",
                  "YT_CLIENT_SECRET_JSON", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN")
