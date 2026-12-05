@@ -52,6 +52,8 @@ def entries() -> list[dict]:
                 "title": raw.get("title"),
                 "video_id": raw.get("video_id"),
                 "published_at": raw.get("published_at"),
+                "published_at_utc": raw.get("published_at_utc"),
+                "schedule_slot_ist": raw.get("schedule_slot_ist"),
             })
         elif str(raw).strip():
             out.append({"topic_id": str(raw), "title": None, "video_id": None,
@@ -84,7 +86,7 @@ def last_published_date(fmt: str = "reel") -> str | None:
 
 def add(topic_id: str | None, when: str | None = None,
         title: str | None = None, video_id: str | None = None,
-        fmt: str = "reel") -> None:
+        fmt: str = "reel", schedule_slot_ist: str | None = None) -> None:
     """Idempotent: records a topic once, whatever platform succeeded.
 
     A second call updates the entry in place - that is how a legacy bare string
@@ -94,7 +96,9 @@ def add(topic_id: str | None, when: str | None = None,
     if not topic_id:
         return
     tid = str(topic_id)
-    stamp = when or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    now = datetime.now(timezone.utc)
+    stamp = when or now.strftime("%Y-%m-%d")
+    published_at_utc = now.isoformat(timespec="seconds")
     data = _read()
     new_raw: list[dict] = []
     found = False
@@ -110,9 +114,18 @@ def add(topic_id: str | None, when: str | None = None,
         if video_id:
             merged["video_id"] = video_id
         merged.setdefault("published_at", stamp)
+        merged.setdefault("published_at_utc", published_at_utc)
+        if schedule_slot_ist:
+            merged["schedule_slot_ist"] = schedule_slot_ist
         new_raw.append(merged)
     if not found:
-        entry = {"topic_id": tid, "published_at": stamp}
+        entry = {
+            "topic_id": tid,
+            "published_at": stamp,
+            "published_at_utc": published_at_utc,
+        }
+        if schedule_slot_ist:
+            entry["schedule_slot_ist"] = schedule_slot_ist
         if title:
             entry["title"] = title
         if video_id:
