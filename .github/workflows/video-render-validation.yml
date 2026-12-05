@@ -31,5 +31,5 @@ jobs:
       - run: python videos/validate.py
       - name: Compile and test isolated renderer
         run: |
-          python -m py_compile videos/render.py videos/tests/test_render.py
+          python -m py_compile videos/render.py videos/tests/test_render.py videos/benchmarks/macos_zimage_benchmark.py
           python -m unittest discover -s videos/tests -v
