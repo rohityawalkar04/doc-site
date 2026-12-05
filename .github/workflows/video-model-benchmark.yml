@@ -2,6 +2,16 @@ name: Video model benchmark
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/video-model-benchmark.yml"
+      - "videos/**"
+      - "pipeline/config/channel.yaml"
+      - "pipeline/config/topics-video.yaml"
+      - "pipeline/scripts/cloud_run.py"
+      - "pipeline/src/reelforge/config.py"
+      - "pipeline/src/reelforge/validation.py"
 
 permissions:
   contents: read
@@ -11,6 +21,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  isolation-validation:
+    name: Validate video module boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pyyaml
+      - run: python videos/validate.py
+      - name: Compile changed Python modules
+        run: |
+          python -m py_compile videos/benchmarks/image_benchmark.py videos/benchmarks/voice_benchmark.py videos/validate.py
+          python -m py_compile pipeline/scripts/cloud_run.py pipeline/src/reelforge/config.py pipeline/src/reelforge/validation.py
+
   image-model:
     name: Image model - Chitra Tiny (CPU)
     runs-on: ubuntu-latest

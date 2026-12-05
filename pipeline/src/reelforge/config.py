@@ -39,12 +39,8 @@ class Config:
     def apply_format(self, name: str) -> None:
         """Load a format profile from `formats:` into the live config.
 
-        A format is the difference between a 50-second vertical reel and a
-        three-minute landscape video: aspect, scene count, caption kind, whether
-        a thumbnail is published. Everything else - script, voice, visuals
-        backend, ledger, publishing - is shared, so the two builds cannot drift
-        apart. Unknown names are a hard error: silently falling back would
-        publish a landscape reel.
+        The Reels runtime exposes only the vertical reel profile. Long-form
+        video configuration is owned by the isolated videos/ module.
         """
         block = self.get(f"formats.{name}")
         if not isinstance(block, dict) or not block:
