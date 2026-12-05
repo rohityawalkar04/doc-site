@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "release_gates": {
+    "script_review": true,
+    "visual_model_license_verified": true,
+    "visual_sample_human_approved": true,
+    "voice_sample_human_approved": true,
+    "audio_loudness_checked": true,
+    "subtitle_timing_checked": true,
+    "thumbnail_reviewed": true,
+    "copyright_and_asset_provenance_checked": true,
+    "render_probe_passed": true,
+    "full_video_human_reviewed": true
+  },
+  "publishing": {
+    "enabled": false,
+    "requires_exact_asset_and_metadata_approval": true
+  }
+}
