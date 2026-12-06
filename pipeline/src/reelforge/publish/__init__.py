@@ -78,7 +78,7 @@ def publish(cfg, store: state.Store, reel_id: str, platforms: list[str],
         # the topic stays out of the ledger and the next run picks it up - while a
         # second copy on the channel is not. `--force` is the human override.
         if platform == "youtube" and not ignore_ledger:
-            live = youtube.recent_titles(cfg)
+            live = youtube.recent_videos(cfg)
             if live is None:
                 msg = ("channel feed unreadable after 3 attempts; refusing to upload "
                        "blind (a duplicate is worse than a missed night). Re-run, or "
@@ -86,11 +86,35 @@ def publish(cfg, store: state.Store, reel_id: str, platforms: list[str],
                 failures[platform] = f"ChannelUnverified: {msg}"
                 print(f"     REFUSED {msg}")
                 continue
-            if youtube.title_key(meta_mod.youtube_meta(meta)["title"]) in {
-                    youtube.title_key(t) for t in live}:
-                print("     = youtube: a video with this title is already on the channel"
-                      " -> skipping")
-                results[platform] = {"skipped": True, "live_title": True}
+            wanted_title = meta_mod.youtube_meta(meta)["title"]
+            existing_live = next(
+                (v for v in live
+                 if youtube.title_key(v["title"]) == youtube.title_key(wanted_title)),
+                None,
+            )
+            if existing_live:
+                # A title match is evidence that this topic was already uploaded
+                # (typically the previous run succeeded but its ledger push lost).
+                # Reconcile to the real remote ID; never create a synthetic
+                # "published" entry with no video ID.
+                remote_id = existing_live["video_id"]
+                live_url = existing_live["url"]
+                store.record_pub(reel_id, platform, remote_id, live_url)
+                ledger.add(
+                    topic_id,
+                    title=existing_live["title"],
+                    video_id=remote_id,
+                    fmt=str(meta.get("format") or "reel"),
+                    schedule_slot_ist=meta.get("schedule_slot_ist"),
+                )
+                print(f"     = youtube: matched existing channel video {remote_id}; "
+                      "reconciled into ledger")
+                results[platform] = {
+                    "skipped": True,
+                    "live_title": True,
+                    "remote_id": remote_id,
+                    "url": live_url,
+                }
                 continue
 
         if dry_run:
