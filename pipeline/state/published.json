@@ -505,11 +505,18 @@
       "published_at": "2026-12-06",
       "published_at_utc": "2026-12-06T15:59:17+00:00",
       "title": "Watching is not the same as learning"
+    },
+    {
+      "topic_id": "you-are-not-tired-of-working-you-are-tired-of-not",
+      "published_at": "2026-12-06",
+      "published_at_utc": "2026-12-06T23:25:48+00:00",
+      "title": "You are not tired of working, you are tired of not resting",
+      "video_id": "34B0BbIj8vI",
+      "schedule_slot_ist": "2026-12-07 02:00"
     }
   ],
   "last_published": {
     "reel": "2026-12-06",
     "video": "2026-11-25"
-  },
-  "schedule_initialized_at": "2026-12-06T22:42:36+05:30"
+  }
 }
