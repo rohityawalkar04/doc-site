@@ -59,7 +59,7 @@ def declared() -> set[str]:
         line = line.split("#")[0].strip()
         if not line:
             continue
-        names.add(re.split(r"[<>=!~[;]", line)[0].strip().lower())
+        names.add(re.split(r"[<>=!~\\[;]", line)[0].strip().lower())
     return names
 
 
