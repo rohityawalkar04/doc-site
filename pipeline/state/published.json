@@ -492,11 +492,17 @@
       "published_at": "2026-12-05",
       "title": "Say the difficult thing while it is still small",
       "video_id": "T2y7G5ElDGs"
+    },
+    {
+      "topic_id": "the-boring-rep-is-the-one-that-counts",
+      "published_at": "2026-12-06",
+      "published_at_utc": "2026-12-06T07:49:33+00:00",
+      "title": "The boring rep is the one that counts",
+      "video_id": "9JWrophiV58"
     }
   ],
   "last_published": {
-    "reel": "2026-12-05",
+    "reel": "2026-12-06",
     "video": "2026-11-25"
-  },
-  "schedule_initialized_at": "2026-12-05T15:52:41+05:30"
+  }
 }
