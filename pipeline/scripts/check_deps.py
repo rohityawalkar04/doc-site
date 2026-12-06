@@ -1,9 +1,8 @@
 """Fail if src/ imports a third-party package that requirements.txt does not install.
 
-This exists because of a real CI failure: Pillow was added to pyproject.toml but
-not to requirements.txt, CI installs only requirements.txt, and `ModuleNotFound`
-appeared at runtime on the runner while working fine locally (the package had
-been pip-installed by hand). Two manifests drift; one check prevents it.
+This exists because CI installs requirements.txt only. The checker parses imports
+and compares them with declared distributions, while excluding Python's standard
+library and explicitly optional backends.
 
     PYTHONPATH=src .venv/bin/python scripts/check_deps.py
 
@@ -20,16 +19,15 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "reelforge"
 REQ = ROOT / "requirements.txt"
 
+# Keep this set for compatibility/readability on older Python versions. On the
+# supported Python 3.12 runner, sys.stdlib_module_names is the authoritative
+# source and prevents future false positives (for example zoneinfo).
 STDLIB = {
     "__future__", "argparse", "asyncio", "base64", "collections", "concurrent",
     "dataclasses", "datetime", "enum", "functools", "getpass", "hashlib", "html",
     "itertools", "json", "math", "os", "pathlib", "random", "re", "shutil",
     "sqlite3", "subprocess", "sys", "textwrap", "time", "typing", "urllib",
-    "wave", "io", "tempfile", "struct", "unicodedata", "traceback",
-    # xml.etree.ElementTree parses the channel's RSS feed in publish/youtube.py.
-    # Stdlib, but absent from this list, which is how the 18 Nov run failed at the
-    # import gate instead of at the upload.
-    "xml",
+    "wave", "io", "tempfile", "struct", "unicodedata", "traceback", "xml",
 }
 
 # import name -> distribution name, where the two differ.
@@ -61,12 +59,13 @@ def declared() -> set[str]:
         line = line.split("#")[0].strip()
         if not line:
             continue
-        names.add(re.split(r"[<>=!~\[;]", line)[0].strip().lower())
+        names.add(re.split(r"[<>=!~[;]", line)[0].strip().lower())
     return names
 
 
 def imported() -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
+    stdlib = STDLIB | set(getattr(sys, "stdlib_module_names", ()))
     for py in SRC.rglob("*.py"):
         tree = ast.parse(py.read_text(), filename=str(py))
         for node in ast.walk(tree):
@@ -77,7 +76,7 @@ def imported() -> dict[str, set[str]]:
             else:
                 continue
             for m in mods:
-                if not m or m in STDLIB:
+                if not m or m in stdlib:
                     continue
                 found.setdefault(m, set()).add(f"{py.relative_to(ROOT)}")
     return found
