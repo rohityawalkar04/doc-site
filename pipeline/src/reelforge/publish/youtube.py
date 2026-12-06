@@ -35,36 +35,32 @@ FEED = "https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
 ATOM = "{http://www.w3.org/2005/Atom}"
 
 
-def recent_titles(cfg, timeout: float = 15.0, attempts: int = 3) -> list[str] | None:
-    """Titles of the channel's most recent uploads, from the public RSS feed.
+def recent_videos(cfg, timeout: float = 15.0, attempts: int = 3) -> list[dict] | None:
+    """Recent channel uploads with stable video IDs, from the zero-quota RSS feed.
 
-    Zero quota, no OAuth scope, no auth at all: this is the one view of the
-    channel that cannot be stale-and-local. The Data API's own list call would
-    need `youtube.readonly` added to SCOPES, which invalidates every cached token.
-
-    Returns None only after `attempts` tries, so a transient 5xx does not decide
-    anything. The caller treats None as "cannot verify" and refuses to upload:
-    a missed night is recoverable, a second copy on the channel is not.
-
-    The feed carries the last 15 uploads, so this catches the case that actually
-    happens - a run re-walking the head of its own queue. Older reels are the
-    ledger's job.
+    None means the feed could not be verified; callers must fail closed.
     """
     cid = str(cfg.get("publish.youtube.channel_id", "") or "").strip()
     if not cid:
         return None
     url = FEED.format(cid=cid)
+    yt_ns = "{http://www.youtube.com/xml/schemas/2015}"
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(url, timeout=timeout) as r:
                 body = r.read()
             root = ET.fromstring(body)
-            titles = []
+            videos = []
             for entry in root.findall(f"{ATOM}entry"):
-                t = entry.findtext(f"{ATOM}title")
-                if t:
-                    titles.append(t.strip())
-            return titles
+                title = entry.findtext(f"{ATOM}title")
+                video_id = entry.findtext(f"{yt_ns}videoId")
+                if title and video_id:
+                    videos.append({
+                        "title": title.strip(),
+                        "video_id": video_id.strip(),
+                        "url": watch_url("reel", video_id.strip()),
+                    })
+            return videos
         except (urllib.error.URLError, OSError, ValueError, ET.ParseError) as e:
             if attempt == attempts:
                 print(f"     ! channel feed unreadable after {attempts} attempts: "
@@ -73,6 +69,11 @@ def recent_titles(cfg, timeout: float = 15.0, attempts: int = 3) -> list[str] | 
             time.sleep(2 * attempt)
     return None
 
+
+def recent_titles(cfg, timeout: float = 15.0, attempts: int = 3) -> list[str] | None:
+    """Compatibility wrapper returning titles from the channel's public RSS feed."""
+    videos = recent_videos(cfg, timeout=timeout, attempts=attempts)
+    return None if videos is None else [video["title"] for video in videos]
 
 
 def _service(cfg):
