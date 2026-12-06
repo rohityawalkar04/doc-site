@@ -58,7 +58,7 @@ def recent_videos(cfg, timeout: float = 15.0, attempts: int = 3) -> list[dict] |
                     videos.append({
                         "title": title.strip(),
                         "video_id": video_id.strip(),
-                        "url": watch_url("reel", video_id.strip()),
+                        "url": f"https://youtu.be/{video_id.strip()}",
                     })
             return videos
         except (urllib.error.URLError, OSError, ValueError, ET.ParseError) as e:
