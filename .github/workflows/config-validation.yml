@@ -52,4 +52,5 @@ jobs:
           python -m reelforge.validation
           python -m reelforge.topics --check
           python -m compileall -q src scripts tests
+          bash -n scripts/record_ledger.sh
           python -m unittest discover -s tests -v
