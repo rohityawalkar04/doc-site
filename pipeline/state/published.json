@@ -520,11 +520,17 @@
       "published_at_utc": "2026-12-07T06:44:26+00:00",
       "title": "You are grading yourself on something you do not control",
       "video_id": "bWbeBgWjYxw"
+    },
+    {
+      "topic_id": "stop-apologising-for-the-sentence-you-already",
+      "published_at": "2026-12-07",
+      "published_at_utc": "2026-12-07T14:30:45+00:00",
+      "title": "Stop apologising for the sentence you already decided",
+      "video_id": "Fb5E6jkuuhQ"
     }
   ],
   "last_published": {
     "reel": "2026-12-07",
     "video": "2026-11-25"
-  },
-  "schedule_initialized_at": "2026-12-07T07:28:52+05:30"
+  }
 }
