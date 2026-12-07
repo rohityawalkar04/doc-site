@@ -175,8 +175,8 @@ def initialize_schedule(now: datetime | None = None) -> bool:
 
 
 def next_due_schedule_slot(now: datetime | None = None,
-                           recovery_hours: int = 24) -> str | None:
-    """Oldest unprocessed IST slot due since rollout and within the recovery window.
+                           recovery_hours: int = 168) -> str | None:
+    """Oldest unprocessed IST slot due since rollout and within the recovery window (seven days by default).
 
     Key format is YYYY-MM-DD HH:MM. Return one slot per invocation so repeated
     watchdog runs drain a backlog without reprocessing completed slots.
