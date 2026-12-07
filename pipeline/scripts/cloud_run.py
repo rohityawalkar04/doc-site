@@ -129,7 +129,7 @@ def main() -> int:
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--scheduled-dispatch", action="store_true",
-                    help="claim the oldest due IST schedule slot; used by the 15-minute watchdog")
+                    help="claim the oldest due IST schedule slot; used by the five-minute scheduler")
     ap.add_argument("--build-only", action="store_true",
                     help="build reels for review; publish nothing and leave the ledger alone")
     ap.add_argument("--once-per-day", action="store_true",
