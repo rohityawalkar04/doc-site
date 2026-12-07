@@ -148,7 +148,7 @@ def is_published(topic_id: str) -> bool:
     return str(topic_id) in load()
 
 
-# Frequent watchdog evaluates due slots in IST. Each slot remains recoverable for 24h.
+# Five-minute watchdog evaluates due slots in IST. Missed slots remain recoverable for seven days.
 IST = ZoneInfo("Asia/Kolkata")
 REEL_SCHEDULE_TIMES = ("02:00", "06:00", "10:00", "14:00", "18:00", "22:00")
 
