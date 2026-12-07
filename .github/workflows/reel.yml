@@ -64,7 +64,7 @@ jobs:
               due = slot is not None
           print(f"schedule check: due={due}; slot={slot or 'none'}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"due={'true' if due else 'false'}\\n")
+              output.write(f"due={'true' if due else 'false'}\n")
           PY
 
   reel:
