@@ -11,7 +11,7 @@ name: reel
 on:
   schedule:
     # Check every five minutes. The ledger, not cron timing, decides whether
-    # one of the six daily IST publishing slots is due.
+    # one of the three daily IST publishing slots is due.
     - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
@@ -206,7 +206,7 @@ jobs:
           AI_BACKEND: cloudflare
           PYTHONUNBUFFERED: "1"
         run: |
-          # Scheduled invocations evaluate six daily IST slots against the ledger.
+          # Scheduled invocations evaluate three daily IST slots against the ledger.
           # Manual dispatch retains its explicit count/mode.
           PYTHONPATH=src python -u scripts/cloud_run.py \
             --count "${{ github.event.inputs.count || '1' }}" \
