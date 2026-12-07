@@ -41,10 +41,11 @@ class ScheduleLedgerTests(unittest.TestCase):
         baseline = datetime(2026, 11, 30, 0, 0, tzinfo=ledger.IST)
         ledger.initialize_schedule(baseline)
         now = datetime(2026, 12, 7, 10, 5, tzinfo=ledger.IST)
-        self.assertEqual(ledger.next_due_schedule_slot(now), "2026-12-01 10:00")
-        self.assertIsNone(ledger.next_due_schedule_slot(
-            now, recovery_hours=24
-        ))
+        self.assertEqual(ledger.next_due_schedule_slot(now), "2026-11-30 14:00")
+        self.assertEqual(
+            ledger.next_due_schedule_slot(now, recovery_hours=24),
+            "2026-12-06 14:00",
+        )
 
     def test_baseline_is_not_reset_on_subsequent_runs(self):
         first = datetime(2026, 12, 7, 7, 28, tzinfo=ledger.IST)
