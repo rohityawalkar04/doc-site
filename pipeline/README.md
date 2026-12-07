@@ -119,7 +119,7 @@ script length, caption kind, whether a thumbnail is published — and it is data
 | captions | per-phrase PNG cards / ASS karaoke | **soft SRT track** (indexable, free) |
 | queue | `config/topics.yaml` + composed bank | **`config/topics-video.yaml`** |
 | thumbnail | none | **1280×720, set on upload** |
-| workflow | `reel.yml` (six daily IST slots) | **`video.yml` (manual dispatch only)** |
+| workflow | `reel.yml` (three daily IST slots) | **`video.yml` (manual dispatch only)** |
 
 Long-form does not reuse the reel's PNG caption cards: a few hundred Pillow cards
 cost minutes of render for something that looks worse than a subtitle track, and
@@ -130,7 +130,7 @@ with an empty queue rather than composing one.
 
 Both builds share the ledger, the sqlite store, the image cache and the publish
 path. The reel workflow deliberately has no `--once-per-day` guard: each of its
-six scheduled slots is an independent publishing opportunity. The long-form
+three scheduled slots is an independent publishing opportunity. The long-form
 workflow is manual-only. YouTube's 1,600 quota units per upload still cap a project
 at roughly six uploads per quota-reset window.
 
@@ -278,22 +278,19 @@ that fails does not stop the others — the summary reports which succeeded.
 ## Scheduling (single source of truth)
 
 GitHub Actions is the **only supported unattended scheduler**. The reel workflow
-publishes one reel per slot, in Indian Standard Time (IST), four hours apart:
+publishes one reel per slot, in Indian Standard Time (IST):
 
-| Slot (IST) | GitHub cron (UTC) |
+| Slot (IST) | Equivalent UTC time |
 |---|---|
-| 02:00 | `30 20 * * *` (previous UTC day) |
-| 06:00 | `30 0 * * *` |
-| 10:00 | `30 4 * * *` |
-| 14:00 | `30 8 * * *` |
-| 18:00 | `30 12 * * *` |
-| 22:00 | `30 16 * * *` |
+| 06:00 AM | 00:30 |
+| 07:00 PM | 13:30 |
+| 10:00 PM | 16:30 |
 
-Each scheduled invocation requests exactly one reel. Runs are serialised; a
-failed preflight or build does not publish a partial/visual-less MP4. The
-scheduled slot is stored in the render metadata for later time-of-day analysis.
+The five-minute workflow watchdog checks the durable IST ledger and claims the
+oldest due, unprocessed slot. Missed slots remain recoverable for up to seven
+days; publisher runs are serialised and the ledger prevents duplicate claims.
 GitHub's scheduler is best-effort and may start late; actual publish timestamps
-must be used in the analysis, not just the intended cron slot.
+must be used in the analysis, not just the intended slot.
 
 If an older macOS LaunchAgent was installed before this change, run this once
 from the pipeline directory on that Mac:
@@ -412,8 +409,7 @@ card, no machine at home.
    covers everything older. If the feed cannot be read after three attempts the
    upload is **refused** and the run goes red: a missed night is recoverable, a
    second copy on the channel is not. `--force` is the human override.
-6. The reel workflow now has six independent schedules at 02:00, 06:00, 10:00,
-   14:00, 18:00 and 22:00 IST (see the scheduling table above). Each schedule
+6. The reel workflow now has three daily schedules at 06:00, 19:00 and 22:00 IST (see the scheduling table above). Each schedule
    requests one reel and records its intended slot. The long-form video workflow
    is manual-dispatch only. GitHub scheduling is best-effort, so analyse actual
    publish timestamps rather than assuming a cron fires at the exact minute.
