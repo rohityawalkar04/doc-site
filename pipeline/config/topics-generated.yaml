@@ -1,11 +1,8 @@
-# Composed at runtime by reelforge.topics. Machine-owned: append-only, and
-# committed with the ledger so the channel stays auditable. Edit by hand if a
-# composed reel was bad, but do not reformat - the writer rewrites this file.
 topics:
 - id: asking-is-the-fastest-edit-you-have
   title: Asking is the fastest edit you have
-  angle: A guess is not free, it is a loan against your own time. The awkward moment of asking is short,
-    and the wrong assumption it avoids can last a month.
+  angle: A guess is not free, it is a loan against your own time. The awkward moment
+    of asking is short, and the wrong assumption it avoids can last a month.
   hashtags:
   - '#communication'
   - '#work'
@@ -42,8 +39,8 @@ topics:
   theme: asking
 - id: you-are-waiting-to-feel-ready
   title: You are waiting to feel ready
-  angle: Readiness is a result of motion, not a prerequisite for it. The feeling is real, it just arrives
-    second, and waiting for it first is the whole delay.
+  angle: Readiness is a result of motion, not a prerequisite for it. The feeling is
+    real, it just arrives second, and waiting for it first is the whole delay.
   hashtags:
   - '#procrastination'
   - '#starting'
@@ -80,8 +77,9 @@ topics:
   theme: readiness
 - id: nobody-is-coming-to-give-you-permission
   title: Nobody is coming to give you permission
-  angle: Nobody is coming to appoint you. The qualification people wait for is usually issued by the work
-    itself, after the work, and the wait is the only thing that separates the two.
+  angle: Nobody is coming to appoint you. The qualification people wait for is usually
+    issued by the work itself, after the work, and the wait is the only thing that
+    separates the two.
   hashtags:
   - '#confidence'
   - '#starting'
@@ -118,8 +116,8 @@ topics:
   theme: permission
 - id: the-gap-is-not-what-undid-you
   title: The gap is not what undid you
-  angle: 'The break is rarely what ends a habit. The tax afterwards is: restarting at the old intensity,
-    then treating the failure to match it as evidence.'
+  angle: 'The break is rarely what ends a habit. The tax afterwards is: restarting
+    at the old intensity, then treating the failure to match it as evidence.'
   hashtags:
   - '#habits'
   - '#consistency'
@@ -156,8 +154,9 @@ topics:
   theme: restart
 - id: you-are-hiding-the-work-until-it-is-safe
   title: You are hiding the work until it is safe
-  angle: Hiding the work protects your estimate of it, not the work. The version nobody sees cannot be
-    corrected, and the fear is usually of discovering a guess rather than of being judged.
+  angle: Hiding the work protects your estimate of it, not the work. The version nobody
+    sees cannot be corrected, and the fear is usually of discovering a guess rather
+    than of being judged.
   hashtags:
   - '#creativity'
   - '#feedback'
@@ -194,8 +193,8 @@ topics:
   theme: feedback
 - id: you-would-rather-guess-than-ask
   title: You would rather guess than ask
-  angle: A guess is not free, it is a loan against your own time. The awkward moment of asking is short,
-    and the wrong assumption it avoids can last a month.
+  angle: A guess is not free, it is a loan against your own time. The awkward moment
+    of asking is short, and the wrong assumption it avoids can last a month.
   hashtags:
   - '#communication'
   - '#work'
@@ -232,8 +231,8 @@ topics:
   theme: asking
 - id: readiness-arrives-after-the-first-attempt
   title: Readiness arrives after the first attempt
-  angle: Readiness is a result of motion, not a prerequisite for it. The feeling is real, it just arrives
-    second, and waiting for it first is the whole delay.
+  angle: Readiness is a result of motion, not a prerequisite for it. The feeling is
+    real, it just arrives second, and waiting for it first is the whole delay.
   hashtags:
   - '#procrastination'
   - '#starting'
@@ -270,8 +269,9 @@ topics:
   theme: readiness
 - id: you-are-waiting-to-be-chosen
   title: You are waiting to be chosen
-  angle: Nobody is coming to appoint you. The qualification people wait for is usually issued by the work
-    itself, after the work, and the wait is the only thing that separates the two.
+  angle: Nobody is coming to appoint you. The qualification people wait for is usually
+    issued by the work itself, after the work, and the wait is the only thing that
+    separates the two.
   hashtags:
   - '#confidence'
   - '#starting'
@@ -308,8 +308,8 @@ topics:
   theme: permission
 - id: starting-again-is-cheaper-than-you-think
   title: Starting again is cheaper than you think
-  angle: 'The break is rarely what ends a habit. The tax afterwards is: restarting at the old intensity,
-    then treating the failure to match it as evidence.'
+  angle: 'The break is rarely what ends a habit. The tax afterwards is: restarting
+    at the old intensity, then treating the failure to match it as evidence.'
   hashtags:
   - '#habits'
   - '#consistency'
@@ -346,8 +346,9 @@ topics:
   theme: restart
 - id: nobody-is-watching-as-closely-as-you-hope
   title: Nobody is watching as closely as you hope
-  angle: Hiding the work protects your estimate of it, not the work. The version nobody sees cannot be
-    corrected, and the fear is usually of discovering a guess rather than of being judged.
+  angle: Hiding the work protects your estimate of it, not the work. The version nobody
+    sees cannot be corrected, and the fear is usually of discovering a guess rather
+    than of being judged.
   hashtags:
   - '#creativity'
   - '#feedback'
@@ -384,8 +385,9 @@ topics:
   theme: feedback
 - id: one-thing-finished-beats-five-things-started
   title: One thing finished beats five things started
-  angle: Multitasking is switching with a cost attached to every switch. One finished thing beats five
-    started things, and the switching is what makes the day feel wasted.
+  angle: Multitasking is switching with a cost attached to every switch. One finished
+    thing beats five started things, and the switching is what makes the day feel
+    wasted.
   hashtags:
   - '#focus'
   - '#discipline'
@@ -422,8 +424,8 @@ topics:
   theme: one-thing-at-a-time
 - id: your-first-hour-is-being-spent-by-somebody-else
   title: Your first hour is being spent by somebody else
-  angle: The first hour sets the tone the rest of the day argues with. Give it to someone else and you
-    spend the remaining hours catching up.
+  angle: The first hour sets the tone the rest of the day argues with. Give it to
+    someone else and you spend the remaining hours catching up.
   hashtags:
   - '#morning'
   - '#habits'
@@ -460,8 +462,8 @@ topics:
   theme: protect-the-first-hour
 - id: the-sentence-you-are-avoiding-is-shorter-than-the
   title: The sentence you are avoiding is shorter than the silence
-  angle: Most conflict is a sentence avoided for weeks. The sentence is short, the avoidance is long,
-    and the avoidance is what costs the relationship.
+  angle: Most conflict is a sentence avoided for weeks. The sentence is short, the
+    avoidance is long, and the avoidance is what costs the relationship.
   hashtags:
   - '#communication'
   - '#courage'
@@ -498,8 +500,8 @@ topics:
   theme: say-the-hard-sentence
 - id: skill-is-built-in-the-part-nobody-films
   title: Skill is built in the part nobody films
-  angle: Skill is built in the boring middle, where nothing feels like progress. The people who stay are
-    not more talented, they stopped needing it to be exciting.
+  angle: Skill is built in the boring middle, where nothing feels like progress. The
+    people who stay are not more talented, they stopped needing it to be exciting.
   hashtags:
   - '#practice'
   - '#discipline'
@@ -536,8 +538,8 @@ topics:
   theme: train-the-boring-rep
 - id: you-are-full-of-input-and-empty-of-output
   title: You are full of input and empty of output
-  angle: Consuming feels like progress because it is pleasant. Nothing you watched changes you until something
-    comes out of your hands.
+  angle: Consuming feels like progress because it is pleasant. Nothing you watched
+    changes you until something comes out of your hands.
   hashtags:
   - '#learning'
   - '#creativity'
@@ -574,8 +576,8 @@ topics:
   theme: input-without-output
 - id: rest-is-part-of-the-work-not-a-reward-for-it
   title: Rest is part of the work, not a reward for it
-  angle: Rest is not the reward for finishing, it is the condition that makes the next block possible.
-    Treated as a reward it never arrives.
+  angle: Rest is not the reward for finishing, it is the condition that makes the
+    next block possible. Treated as a reward it never arrives.
   hashtags:
   - '#rest'
   - '#burnout'
@@ -612,8 +614,8 @@ topics:
   theme: rest-is-part-of-the-work
 - id: measure-the-reps-not-the-applause
   title: Measure the reps, not the applause
-  angle: You control the reps and not the result, so judging yourself by the result is a habit that guarantees
-    you feel behind.
+  angle: You control the reps and not the result, so judging yourself by the result
+    is a habit that guarantees you feel behind.
   hashtags:
   - '#mindset'
   - '#discipline'
@@ -650,8 +652,8 @@ topics:
   theme: measure-effort-not-outcome
 - id: a-boundary-is-not-a-request-it-is-a-statement
   title: A boundary is not a request, it is a statement
-  angle: A boundary is a sentence about what you will do, not a request for permission. Explained at length
-    it sounds like a negotiation, and it gets treated as one.
+  angle: A boundary is a sentence about what you will do, not a request for permission.
+    Explained at length it sounds like a negotiation, and it gets treated as one.
   hashtags:
   - '#boundaries'
   - '#courage'
@@ -688,8 +690,8 @@ topics:
   theme: boundaries-without-apology
 - id: every-unfinished-thing-is-charging-you-rent
   title: Every unfinished thing is charging you rent
-  angle: Every unfinished thing takes rent from your attention, even when you are not working on it. Closing
-    loops is cheaper than remembering them.
+  angle: Every unfinished thing takes rent from your attention, even when you are
+    not working on it. Closing loops is cheaper than remembering them.
   hashtags:
   - '#focus'
   - '#productivity'
@@ -726,8 +728,8 @@ topics:
   theme: close-the-open-loop
 - id: the-discomfort-lasts-minutes-and-the-avoidance
   title: The discomfort lasts minutes and the avoidance lasts days
-  angle: Most avoidance is a reaction to a feeling that lasts minutes. Staying with it is the whole skill,
-    and it is trainable.
+  angle: Most avoidance is a reaction to a feeling that lasts minutes. Staying with
+    it is the whole skill, and it is trainable.
   hashtags:
   - '#discipline'
   - '#mindset'
@@ -764,8 +766,8 @@ topics:
   theme: sit-with-the-discomfort
 - id: learn-the-skill-not-the-button
   title: Learn the skill, not the button
-  angle: Tools change faster than judgement. The person with judgement can use any tool, and the person
-    with only a tool is replaced by the next one.
+  angle: Tools change faster than judgement. The person with judgement can use any
+    tool, and the person with only a tool is replaced by the next one.
   hashtags:
   - '#skills'
   - '#learning'
@@ -802,8 +804,8 @@ topics:
   theme: skill-before-tool
 - id: self-trust-is-built-where-nobody-is-watching
   title: Self-trust is built where nobody is watching
-  angle: Self-trust is built in private, in the promises nobody witnesses. Every kept one is evidence,
-    and every broken one is evidence against you.
+  angle: Self-trust is built in private, in the promises nobody witnesses. Every kept
+    one is evidence, and every broken one is evidence against you.
   hashtags:
   - '#selftrust'
   - '#discipline'
@@ -840,8 +842,8 @@ topics:
   theme: keep-private-promises
 - id: the-week-is-being-planned-by-whoever-messages-you
   title: The week is being planned by whoever messages you first
-  angle: A week shaped by whoever reaches you first is a week you did not choose. Ten deliberate minutes
-    on the first day change the other six.
+  angle: A week shaped by whoever reaches you first is a week you did not choose.
+    Ten deliberate minutes on the first day change the other six.
   hashtags:
   - '#planning'
   - '#focus'
@@ -878,8 +880,8 @@ topics:
   theme: start-the-week-deliberately
 - id: announcing-the-plan-is-not-the-same-as-doing-it
   title: Announcing the plan is not the same as doing it
-  angle: Announcing the plan feels like progress and spends the energy the plan needed. The people who
-    finish are usually the ones who said nothing first.
+  angle: Announcing the plan feels like progress and spends the energy the plan needed.
+    The people who finish are usually the ones who said nothing first.
   hashtags:
   - '#humility'
   - '#discipline'
@@ -916,8 +918,8 @@ topics:
   theme: quiet-competence
 - id: what-shouts-is-rarely-what-matters
   title: What shouts is rarely what matters
-  angle: Urgency is a feeling somebody else can create in you. What matters rarely arrives shouting, and
-    what shouts is rarely what matters.
+  angle: Urgency is a feeling somebody else can create in you. What matters rarely
+    arrives shouting, and what shouts is rarely what matters.
   hashtags:
   - '#priorities'
   - '#focus'
@@ -954,8 +956,8 @@ topics:
   theme: refuse-the-urgent
 - id: guessing-feels-cheaper-than-asking-and-it-is-not
   title: Guessing feels cheaper than asking, and it is not
-  angle: A guess is not free, it is a loan against your own time. The awkward moment of asking is short,
-    and the wrong assumption it avoids can last a month.
+  angle: A guess is not free, it is a loan against your own time. The awkward moment
+    of asking is short, and the wrong assumption it avoids can last a month.
   hashtags:
   - '#communication'
   - '#work'
@@ -992,8 +994,9 @@ topics:
   theme: asking
 - id: you-are-not-busy-you-are-switching
   title: You are not busy, you are switching
-  angle: Multitasking is switching with a cost attached to every switch. One finished thing beats five
-    started things, and the switching is what makes the day feel wasted.
+  angle: Multitasking is switching with a cost attached to every switch. One finished
+    thing beats five started things, and the switching is what makes the day feel
+    wasted.
   hashtags:
   - '#focus'
   - '#discipline'
@@ -1030,8 +1033,8 @@ topics:
   theme: one-thing-at-a-time
 - id: protect-the-hour-before-the-world-wakes
   title: Protect the hour before the world wakes
-  angle: The first hour sets the tone the rest of the day argues with. Give it to someone else and you
-    spend the remaining hours catching up.
+  angle: The first hour sets the tone the rest of the day argues with. Give it to
+    someone else and you spend the remaining hours catching up.
   hashtags:
   - '#morning'
   - '#habits'
@@ -1068,8 +1071,8 @@ topics:
   theme: protect-the-first-hour
 - id: say-the-difficult-thing-while-it-is-still-small
   title: Say the difficult thing while it is still small
-  angle: Most conflict is a sentence avoided for weeks. The sentence is short, the avoidance is long,
-    and the avoidance is what costs the relationship.
+  angle: Most conflict is a sentence avoided for weeks. The sentence is short, the
+    avoidance is long, and the avoidance is what costs the relationship.
   hashtags:
   - '#communication'
   - '#courage'
@@ -1106,8 +1109,8 @@ topics:
   theme: say-the-hard-sentence
 - id: the-boring-rep-is-the-one-that-counts
   title: The boring rep is the one that counts
-  angle: Skill is built in the boring middle, where nothing feels like progress. The people who stay are
-    not more talented, they stopped needing it to be exciting.
+  angle: Skill is built in the boring middle, where nothing feels like progress. The
+    people who stay are not more talented, they stopped needing it to be exciting.
   hashtags:
   - '#practice'
   - '#discipline'
@@ -1144,8 +1147,8 @@ topics:
   theme: train-the-boring-rep
 - id: watching-is-not-the-same-as-learning
   title: Watching is not the same as learning
-  angle: Consuming feels like progress because it is pleasant. Nothing you watched changes you until something
-    comes out of your hands.
+  angle: Consuming feels like progress because it is pleasant. Nothing you watched
+    changes you until something comes out of your hands.
   hashtags:
   - '#learning'
   - '#creativity'
@@ -1182,8 +1185,8 @@ topics:
   theme: input-without-output
 - id: you-are-not-tired-of-working-you-are-tired-of-not
   title: You are not tired of working, you are tired of not resting
-  angle: Rest is not the reward for finishing, it is the condition that makes the next block possible.
-    Treated as a reward it never arrives.
+  angle: Rest is not the reward for finishing, it is the condition that makes the
+    next block possible. Treated as a reward it never arrives.
   hashtags:
   - '#rest'
   - '#burnout'
@@ -1218,3 +1221,41 @@ topics:
   - n: Book the rest before you book the work
     v: a shoe stepping onto the first stair
   theme: rest-is-part-of-the-work
+- id: you-are-grading-yourself-on-something-you-do-not
+  title: You are grading yourself on something you do not control
+  angle: You control the reps and not the result, so judging yourself by the result
+    is a habit that guarantees you feel behind.
+  hashtags:
+  - '#mindset'
+  - '#discipline'
+  - '#goals'
+  - '#motivation'
+  - '#progress'
+  beats:
+  - n: You did the work and then judged the day by the numbers
+    v: a closed door with warm light behind it
+  - n: Judging by results makes you abandon things one week too early
+    v: a heavy stone at the top of a hill
+  - n: Write down the one action you can fully control
+    v: a hand holding an open door
+  - n: Define the day as done when the action happened
+    v: a hand opening a small notebook
+  - n: Record it plainly, without praising or punishing yourself
+    v: a hand setting a cup down on a desk
+  - n: Ignore the result for a fixed stretch of repetitions
+    v: a pencil drawing a single straight line
+  - n: When a result arrives, ask what caused it before celebrating
+    v: a shoe placed at the edge of a path
+  - n: Keep the streak visible where you cannot avoid it
+    v: a small lamp switched on in a dark room
+  - n: Change the method when the reps are honest and the result is not
+    v: a hand turning a page of a book
+  - n: Never change the method in the middle of a bad week
+    v: a short ladder leaning against a wall
+  - n: Review once a month, with the record in front of you
+    v: a single key laid on a table
+  - n: You stop being whipsawed by a result you could not control
+    v: a hand releasing a small bird
+  - n: Write the rep you control and do it before you sleep
+    v: a finger pressing a small button
+  theme: measure-effort-not-outcome
