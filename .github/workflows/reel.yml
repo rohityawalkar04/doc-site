@@ -3,20 +3,16 @@ name: reel
 # Build one reel, publish it, then the next, then the next - and stop dead at the
 # first failure. No half-finished state, no retrying into a broken condition.
 #
-# Six direct triggers target the six IST slots (GitHub cron is UTC). An hourly
-# watchdog is the recovery path if GitHub delays or drops a scheduled event.
-# Each invocation claims at most ONE due slot from the persistent ledger.
-# The workflow is serialised so delayed runs cannot overlap.
+# A five-minute lightweight scheduler checks the durable IST ledger. The
+# expensive publisher job starts only when a slot is due. GitHub cron is still
+# best-effort; the seven-day recovery window catches delayed/dropped events.
+# The publisher is serialised and re-checks the ledger before every publish.
 
 on:
   schedule:
-    # Six publishing targets in IST: 02, 06, 10, 14, 18, 22.
-    # Converted to UTC (IST = UTC+05:30): 20:30, 00:30, 04:30, 08:30,
-    # 12:30, 16:30 UTC. The 24-hour ledger window handles delayed events.
-    - cron: "30 0,4,8,12,16,20 * * *"
-    # Hourly recovery watchdog. If GitHub drops/delays a target event, the
-    # oldest unprocessed slot is picked up on the next watchdog invocation.
-    - cron: "17 * * * *"
+    # Check every five minutes. The ledger, not cron timing, decides whether
+    # one of the six daily IST publishing slots is due.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       count:
@@ -33,13 +29,51 @@ on:
 permissions:
   contents: write              # commit the ledger after each publish
 
-concurrency:
-  group: reel
-  cancel-in-progress: false
-  queue: max
-
 jobs:
+  schedule-check:
+    runs-on: ubuntu-latest
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the durable IST schedule ledger
+        id: check
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch --depth=1 origin main
+          git show origin/main:pipeline/state/published.json > pipeline/state/published.json
+          cd pipeline
+          PYTHONPATH=src python - <<'PY'
+          import os
+          from pathlib import Path
+          from reelforge import ledger
+
+          state = ledger._read()
+          if not state.get("schedule_initialized_at"):
+              due = True  # Let the publisher persist the rollout baseline.
+              slot = "baseline initialization"
+          else:
+              slot = ledger.next_due_schedule_slot(recovery_hours=168)
+              due = slot is not None
+          print(f"schedule check: due={due}; slot={slot or 'none'}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"due={'true' if due else 'false'}\\n")
+          PY
+
   reel:
+    needs: schedule-check
+    if: needs.schedule-check.outputs.due == 'true'
+    concurrency:
+      group: reel-publisher
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 60
     defaults:
@@ -74,6 +108,7 @@ jobs:
         run: |
           python -m reelforge.validation
           python -m reelforge.topics --check
+          python -m unittest discover -s tests -v
 
       - name: Verify dependencies and imports
         env:
