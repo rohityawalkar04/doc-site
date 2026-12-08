@@ -48,13 +48,19 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -r videos/requirements-render.txt pyyaml
 
+      - name: Install open Kokoro TTS on CPU
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check -r videos/requirements-voice.txt
+
       - name: Validate Video module boundaries and configuration
         run: python videos/validate.py
 
       - name: Generate original visual assets
         run: python videos/generate_static_assets.py
 
-      - name: Generate narration, captions and scene timeline
+      - name: Generate Kokoro narration, captions and scene timeline
         run: python videos/generate_narration.py
 
       - name: Render motion-enhanced MP4
