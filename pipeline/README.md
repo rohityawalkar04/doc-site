@@ -448,8 +448,10 @@ card, no machine at home.
    publish timestamps rather than assuming a cron fires at the exact minute.
 7. **Every run ends by reconciling the ledger with the channel.**
    `scripts/check_channel.py` reads the feed, maps each video back to a ledger
-   topic, and fails the run if the channel holds anything the ledger does not
-   know about - the exact state that produced the 16 Nov duplicates. It also
+   topic, and fails the run if a *reels* title is live without a ledger entry -
+   the exact state that produced the 16 Nov duplicates. A title this project
+   never wrote (the independent long-form videos in `videos/`) is reported as a
+   note, not drift. It also
    reports titles that exist twice on the channel, and ledger topics with no
    video on the channel (deleted or unlisted: five mythology reels are in that
    state as of 18 Nov). Run it by hand any time:

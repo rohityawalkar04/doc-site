@@ -9,11 +9,13 @@ had never heard of - and nothing in the system said so. This script says so.
 
 Directions it checks, and what each one means:
 
-  * channel -> ledger  every video on the channel must map to a ledger topic.
-                       A video with no ledger entry is drift: it was published
-                       by something that did not record it (a lost push, a manual
-                       upload, another machine). That is the 16 Nov failure, and
-                       it is an error.
+  * channel -> ledger  every video on the channel that this project owns must
+                       map to a ledger topic. A reels title with no ledger entry
+                       is drift: it was published by something that did not
+                       record it (a lost push, a manual upload, another machine).
+                       That is the 16 Nov failure, and it is an error. A title
+                       from another publisher - the independent long-form videos
+                       in `videos/` - is a note, not drift.
   * duplicates         the same title twice in the feed. Historical copies are a
                        warning; --strict turns them into a failure once they are
                        gone and a new one must never appear.
@@ -88,8 +90,13 @@ def reconcile(feed_titles: list[str], ledger_topics: set[str],
     for key, copies in seen.items():
         topic_id = index.get(key)
         if topic_id is None:
-            errors.append(
-                f"on the channel but no ledger entry or topic title matches it: "
+            # A title this project never wrote. Since 2026-12 the channel also
+            # carries long-form videos from the independent `videos/` module, and
+            # they will never appear in this ledger. Unrecognised is therefore a
+            # note, not drift. Drift is the case below: a title this project
+            # *does* own, live on the channel, with no ledger entry.
+            notes.append(
+                f"on the channel but not a reels title (another publisher?): "
                 f"{copies[0]!r}"
             )
         elif topic_id not in ledger_topics:
