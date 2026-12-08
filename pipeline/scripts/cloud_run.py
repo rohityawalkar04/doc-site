@@ -303,7 +303,8 @@ def main() -> int:
 
         if args.build_only:
             print(f"  built for review: {meta['video_path']}")
-            print("  not publishing; run the `publish` workflow once you have watched it")
+            print("  not publishing; upload it when ready with: "
+                  "PYTHONPATH=src python scripts/publish_run.py --dir out")
             continue
 
         if args.dry_run:

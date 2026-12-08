@@ -44,10 +44,10 @@ PY
 echo "-> updating YT_TOKEN_JSON on $REPO"
 gh secret set YT_TOKEN_JSON --repo "$REPO" < "$TOKEN"
 
-cat <<'MSG'
+cat <<MSG
 
   done. CI will use the new token on its next run.
 
   Verify with:
-    gh workflow run daily.yml --repo REPO --field mode=dry-run
+    gh workflow run reel.yml --repo $REPO -f mode=dry-run
 MSG

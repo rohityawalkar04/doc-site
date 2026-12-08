@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
 # Project-root entry point. Works even if the venv's .pth handling is broken.
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHONPATH="$ROOT/src" exec "$ROOT/.venv/bin/python" -m reelforge.cli "$@"
+# The venv lives beside the pipeline in some checkouts and inside it in others;
+# preferring pipeline/.venv first keeps `scripts/setup.sh` working unchanged.
+for candidate in "$ROOT/.venv/bin/python" "$ROOT/../.venv/bin/python"; do
+  if [ -x "$candidate" ]; then
+    PYTHONPATH="$ROOT/src" exec "$candidate" -m reelforge.cli "$@"
+  fi
+done
+echo "no virtualenv found at $ROOT/.venv or $ROOT/../.venv - run ./scripts/setup.sh" >&2
+exit 1

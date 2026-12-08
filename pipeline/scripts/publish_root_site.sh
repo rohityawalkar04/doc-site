@@ -10,6 +10,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SITE="$(cd "$ROOT/.." && pwd)"
 
 gh auth status >/dev/null 2>&1 || { echo "run: gh auth login -h github.com" >&2; exit 1; }
 OWNER="$(gh api user -q .login)"
@@ -32,11 +33,12 @@ git clone --depth 1 "https://github.com/$OWNER/$REPO.git" "$TMP" 2>/dev/null || 
 }
 git -C "$TMP" checkout -q -B main 2>/dev/null || git -C "$TMP" checkout -q -b main
 
-# Search Console verification files must sit at the property root.
+# Search Console verification files must sit at the property root. They live at
+# the repository root now (there is one copy of the site, not two).
 shopt -s nullglob
-verify_files=("$ROOT"/docs/google*.html)
+verify_files=("$SITE"/google*.html)
 if [ ${#verify_files[@]} -eq 0 ]; then
-  echo "  !! no docs/google*.html found - download the HTML file from Search Console first" >&2
+  echo "  !! no google*.html at $SITE - download the HTML file from Search Console first" >&2
   exit 1
 fi
 cp "${verify_files[@]}" "$TMP/"
@@ -46,7 +48,6 @@ cat > "$TMP/index.html" <<HTML
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Gita &amp; Grit</title>
-<meta name="google-site-verification" content="">
 <link rel="canonical" href="https://$OWNER.github.io/doc-site/">
 <meta http-equiv="refresh" content="0; url=https://$OWNER.github.io/doc-site/">
 <style>body{margin:0;height:100vh;display:grid;place-items:center;background:#14121f;
