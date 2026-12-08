@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Upload a QA-approved long-form MP4 to the authenticated Gita & Grit channel."""
+"""Upload a QA-approved long-form MP4 and thumbnail to the Gita & Grit channel."""
 from __future__ import annotations
 
 import argparse
@@ -37,11 +37,16 @@ def credentials() -> Credentials:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", default="videos/out/first-video.mp4")
+    parser.add_argument("--thumbnail", default="videos/out/thumbnail.jpg")
     parser.add_argument("--privacy-status", choices=("unlisted", "public"), default="unlisted")
     args = parser.parse_args()
     path = Path(args.file)
     if not path.is_file() or path.stat().st_size < 1_000_000:
         raise RuntimeError(f"MP4 missing or unexpectedly small: {path}")
+    thumbnail = Path(args.thumbnail)
+    if thumbnail.exists() and (thumbnail.suffix.lower() not in {".jpg", ".jpeg", ".png"}
+                               or thumbnail.stat().st_size > 2_000_000):
+        raise RuntimeError("Thumbnail must be JPG/PNG and no larger than 2 MB")
     logging.getLogger("googleapiclient").setLevel(logging.WARNING)
     youtube = build("youtube", "v3", credentials=credentials(), cache_discovery=False)
 
@@ -62,7 +67,8 @@ def main() -> None:
             "description": (
                 "Your life can look fine on the outside and still feel directionless. "
                 "This video explores why that happens and a practical way to find your next step.\n\n"
-                "Choose one meaningful step. Take it this week.\n\n"
+                "Try the three-column reflection exercise from the video. Choose one meaningful "
+                "step and complete it this week.\n\n"
                 "#SelfImprovement #PersonalGrowth #Motivation"
             ),
             "tags": ["self improvement", "personal growth", "motivation",
@@ -71,7 +77,8 @@ def main() -> None:
         },
         "status": {"privacyStatus": args.privacy_status, "selfDeclaredMadeForKids": False},
     }
-    media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
+    media = MediaFileUpload(str(path), mimetype="video/mp4",
+                            chunksize=8 * 1024 * 1024, resumable=True)
     request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
     response = None
     while response is None:
@@ -81,6 +88,19 @@ def main() -> None:
     video_id = response.get("id")
     if not video_id:
         raise RuntimeError("YouTube upload response did not include a video ID.")
+
+    if thumbnail.is_file():
+        try:
+            youtube.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(str(thumbnail), mimetype="image/jpeg")
+            ).execute()
+            print("Custom thumbnail uploaded.")
+        except Exception as exc:  # Video upload must not be reported as failed after success.
+            print(f"WARNING: video uploaded, but YouTube rejected the custom thumbnail: {exc}")
+    else:
+        print("WARNING: no thumbnail file found; YouTube's generated thumbnail will remain.")
+
     print(f"Published to {channel_title}")
     print(f"Video ID: {video_id}")
     print(f"URL: https://www.youtube.com/watch?v={video_id}")
