@@ -1,0 +1,222 @@
+name: video
+
+# One long-form video a day at 23:00 IST, built and published independently of
+# the Reels pipeline.
+#
+# Why it is independent, and what that does *not* buy:
+#   * no shared code, state, cache, image provider or OAuth client - see
+#     videos/validate.py, which fails the build if this module ever references
+#     the reels pipeline or its credentials;
+#   * but the channel's own daily upload cap is shared and cannot be raised by
+#     project separation. So the slot is 23:00 IST, after the 22:00 reel, and
+#     channel_headroom.py refuses to publish when the channel already holds the
+#     day's uploads. The video can only ever lose its own place.
+#
+# A slot is publishable from 23:00 until 05:59 IST - before the 06:00 reel - and
+# is then missed rather than repaid, so a broken build cannot spend the reels'
+# headroom later in the day.
+
+on:
+  schedule:
+    # The 23:00 slot is decided by videos/state/published.json, not by cron
+    # timing; this only polls. GitHub's scheduler is best-effort.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload to YouTube (false builds an artifact for review)"
+        type: boolean
+        default: true
+      privacy:
+        description: "YouTube visibility when publishing"
+        type: choice
+        options: [public, unlisted]
+        default: public
+
+permissions:
+  contents: write            # commit videos/state/published.json
+
+concurrency:
+  group: video-publisher
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: videos
+    steps:
+      - uses: actions/checkout@v4
+
+      # The runner starts empty; the only record of what already went out is the
+      # committed state file, so read it from origin rather than the triggering
+      # commit.
+      - name: Refresh state from main
+        working-directory: .
+        run: |
+          git fetch --depth=1 origin main
+          git show origin/main:videos/state/published.json > videos/state/published.json
+          python3 -c "import json; d=json.load(open('videos/state/published.json')); print('published:', len(d['published']))"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg and the phonemizer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng >/dev/null
+
+      - name: Install render dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-render.txt pyyaml
+
+      - name: Validate the module and the story bank
+        run: python validate.py
+
+      - name: Is a slot due?
+        id: slot
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            python schedule.py --json --manual --github-output "$GITHUB_OUTPUT"
+          else
+            python schedule.py --json --github-output "$GITHUB_OUTPUT"
+          fi
+
+      # An empty bank is one loud failure per slot, recorded so the watchdog does
+      # not retry it every ten minutes for the rest of the window.
+      - name: Refuse an empty story bank
+        if: steps.slot.outputs.due == 'true' && steps.slot.outputs.story == ''
+        run: |
+          python schedule.py --record --slot "${{ steps.slot.outputs.slot }}" \
+            --story none --status blocked --detail "story bank empty"
+          ./record_state.sh || true
+          echo "::error title=Story bank empty::every story in videos/stories/ has been published. Add a directory with a story.yaml."
+          exit 1
+
+      # Until the independent OAuth client exists this is a no-op rather than a
+      # red run every ten minutes. Nothing is built, nothing is recorded, so the
+      # slot is still available the night the secrets land.
+      - name: Are the independent publishing secrets present?
+        id: creds
+        env:
+          REFRESH_TOKEN: ${{ secrets.VIDEO_YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${{ inputs.publish }}" = "false" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "review build requested; no upload"
+          elif [ -z "$REFRESH_TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Video publishing disabled::VIDEO_YOUTUBE_CLIENT_ID / _SECRET / _REFRESH_TOKEN are not set. The video slot is unchanged until they are."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The channel cap is the one limit this module cannot separate. Stand down
+      # rather than take a slot a reel may need.
+      - name: Does the channel have room?
+        id: headroom
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && github.event_name == 'schedule'
+        run: |
+          set +e
+          python channel_headroom.py --json > /tmp/headroom.json
+          code=$?
+          set -e
+          cat /tmp/headroom.json
+          allowed=$(python3 -c "import json;print(str(json.load(open('/tmp/headroom.json'))['allowed']).lower())")
+          echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 3 ]; then
+            echo "::warning title=Video skipped::the channel already holds the day's uploads; reels keep priority"
+          fi
+
+      - name: Install the voice model (CPU)
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false'
+        run: |
+          python -m pip install --disable-pip-version-check --upgrade pip
+          python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check -r requirements-voice.txt
+
+      - name: Draw the illustrations
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false'
+        run: python illustrate.py --story "${{ steps.slot.outputs.story }}"
+
+      - name: Narrate, and build the manifest
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false'
+        run: python generate_narration.py --story "${{ steps.slot.outputs.story }}"
+
+      - name: Render the MP4
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false'
+        run: |
+          python render.py \
+            --manifest "config/${{ steps.slot.outputs.story }}-manifest.json" \
+            --output "out/${{ steps.slot.outputs.story }}.mp4"
+
+      - name: Generate the thumbnail
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false'
+        run: python generate_thumbnail.py --story "${{ steps.slot.outputs.story }}"
+
+      - name: Publish
+        id: publish
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false' && (github.event_name == 'schedule' || inputs.publish)
+        env:
+          VIDEO_YOUTUBE_CLIENT_ID: ${{ secrets.VIDEO_YOUTUBE_CLIENT_ID }}
+          VIDEO_YOUTUBE_CLIENT_SECRET: ${{ secrets.VIDEO_YOUTUBE_CLIENT_SECRET }}
+          VIDEO_YOUTUBE_REFRESH_TOKEN: ${{ secrets.VIDEO_YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python -m pip install --disable-pip-version-check \
+            google-api-python-client google-auth google-auth-httplib2
+          set +e
+          python publish_youtube.py \
+            --file "out/${{ steps.slot.outputs.story }}.mp4" \
+            --thumbnail "out/${{ steps.slot.outputs.story }}-thumbnail.jpg" \
+            --privacy-status "${{ github.event_name == 'workflow_dispatch' && inputs.privacy || 'public' }}" \
+            --story "${{ steps.slot.outputs.story }}" \
+            --result-json /tmp/publish-result.json 2>&1 | tee /tmp/publish.log
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ] && grep -qiE "upload ?limit|exceeded the number of videos|quota" /tmp/publish.log; then
+            # The channel's own cap, which no project separation can raise. The
+            # video stands down for the day; the reels are unaffected.
+            echo "::warning title=YouTube refused the upload::channel or project limit reached; the video stands down for today"
+            touch /tmp/publish-blocked
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Record the outcome
+        if: steps.slot.outputs.due == 'true' && steps.creds.outputs.ready == 'true' && steps.headroom.outputs.allowed != 'false'
+        run: |
+          if [ -f /tmp/publish-result.json ]; then
+            video_id=$(python3 -c "import json;print(json.load(open('/tmp/publish-result.json'))['video_id'])")
+            url=$(python3 -c "import json;print(json.load(open('/tmp/publish-result.json'))['url'])")
+            python schedule.py --record \
+              --slot "${{ steps.slot.outputs.slot }}" \
+              --story "${{ steps.slot.outputs.story }}" \
+              --status published --video-id "$video_id" --url "$url"
+          elif [ -f /tmp/publish-blocked ]; then
+            python schedule.py --record \
+              --slot "${{ steps.slot.outputs.slot }}" \
+              --story "${{ steps.slot.outputs.story }}" \
+              --status blocked --detail "youtube upload limit"
+          else
+            echo "built for review only; the slot stays open"
+            exit 0
+          fi
+          ./record_state.sh || {
+            echo "::error title=State NOT recorded::the upload succeeded but videos/state/published.json did not land. Add the slot by hand before the next run."
+            exit 1
+          }
+
+      - name: Upload the artifact for review
+        if: always() && steps.slot.outputs.due == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: long-form-video
+          path: |
+            videos/out/*.mp4
+            videos/out/*.jpg
+            videos/config/*-manifest.json
+            videos/assets/*/captions.srt
+          if-no-files-found: ignore
+          retention-days: 7

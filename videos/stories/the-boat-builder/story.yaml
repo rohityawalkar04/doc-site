@@ -1,0 +1,83 @@
+id: the-boat-builder
+title: "One Plank a Day"
+source: "Original story, written for this channel"
+palette: ["#0d1a1c", "#2f4a44", "#d8b070"]
+tags: ["consistency", "finishing", "craft", "small steps", "motivation", "discipline"]
+description: |
+  A half-repaired boat has sat in the yard for three years. The old man says he
+  is waiting for a free week. A storm changes the arithmetic.
+
+  An original story about finishing: not the season you were waiting for, but
+  the twenty minutes you actually have.
+
+  This week, pick one overdue project and do a single plank of it before
+  anything else.
+scenes:
+  - narration: >-
+      There is a boat in the yard behind the house, and it has been half repaired
+      for three years. The hull is patched as far as the waterline and then it
+      stops, because that is the point where a bigger block of time was needed and
+      the bigger block of time never arrived.
+    motif: river
+  - narration: >-
+      His son asks him about it every summer. The old man gives the same answer
+      every summer, and he believes it each time. He says he is waiting for a free
+      week, and when the free week comes he will finish it properly, all at once,
+      the way he used to work when he was young.
+    motif: river
+    figure: standing
+  - narration: >-
+      The free week does not come. There is a roof, there is a job, there is a
+      cousin's wedding, there is the ordinary weather of being alive. Three years
+      pass and the boat does not move, and nobody in the family mentions it any
+      more because it has become furniture.
+    motif: field
+  - narration: >-
+      Then one evening the radio warns of a storm coming up the coast, and the
+      river will flood the lower lane, and the family will need something that
+      floats to move the stored grain out of the shed. There is no free week.
+      There is tonight, and tomorrow, and the morning after.
+    motif: rain
+  - narration: >-
+      So he does something that feels almost insulting to the size of the problem.
+      Before breakfast, he fits one plank. Not the hull, not the whole repair. One
+      plank, cut and steamed and clamped, while the tea goes cold on the windowsill.
+    motif: river
+  - narration: >-
+      The next morning he fits another. It takes twenty minutes and it is
+      unremarkable and nobody comes out to watch. On the third morning his son
+      comes out with the clamps already in his hands, and they do not talk about
+      it, because there is nothing to discuss. There is just another plank.
+    motif: river
+  - narration: >-
+      By the sixth day the neighbours have noticed the hull closing up. Somebody
+      offers a tin of paint. Somebody else lends a proper clamp. Nothing about the
+      work has changed. It is still twenty minutes at a time. What changed is that
+      it is now visibly moving.
+    motif: market
+  - narration: >-
+      On the seventh morning he caulks the seams and paints the last section, and
+      in the afternoon they carry the boat down to the water and it does not leak.
+      It is not a good boat. It is a working boat, and it is finished, and that is
+      the entire point.
+    motif: river
+  - narration: >-
+      He never got the free week. What he got was twenty breakfasts. The project
+      had not been waiting for a season. It had been waiting for a repeat, and the
+      repeat had been available the whole time, sitting right next to the thing he
+      actually wanted, which was to be the kind of man who finishes things.
+    motif: fire
+  - narration: >-
+      This is the quiet lie of the big block. We tell ourselves the work needs a
+      clear month, and because a clear month is not coming, the work is allowed to
+      sit. The boat was never three years of work. It was three years of not
+      starting, followed by a week of planks.
+    motif: hills
+    figure: walking
+  - narration: >-
+      So pick one project you have been waiting to do properly. Not all of it.
+      One plank. Twenty minutes, before anything else, before you are allowed to
+      check whether you feel like it. Then come back tomorrow and take the next
+      one, and let the boat in your yard get smaller plank by plank.
+    motif: lake
+    figure: walking

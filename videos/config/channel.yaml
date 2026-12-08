@@ -1,0 +1,9 @@
+# The channel these videos publish to.
+#
+# This is the same channel as the Reels pipeline (Gita & Grit), and the id is
+# duplicated here on purpose: `videos/` must not read `pipeline/` (see the
+# isolation rule in validate.py), so the two modules share no file. The uploader
+# independently verifies the authenticated channel's title before uploading, so a
+# wrong id here can only make the headroom check fail closed - it can never
+# publish to the wrong place.
+channel_id: UCW0EU8l9z5-hrdyjw4IQPcw

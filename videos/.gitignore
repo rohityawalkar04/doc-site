@@ -1,6 +1,11 @@
 benchmark-output/
 out/
+assets/
 cache/
-state/
 __pycache__/
 *.pyc
+
+# state/published.json is the scheduler's source of truth and IS committed.
+# Everything else under state/ is local scratch.
+state/*
+!state/published.json

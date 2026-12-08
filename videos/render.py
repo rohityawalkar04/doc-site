@@ -138,7 +138,8 @@ def render(manifest_path: Path, output_path: Path) -> dict:
         cmd += [
             "-vf", subtitle_filter, "-t", f"{total:.3f}",
             "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+            "-movflags", "+faststart",
             str(output_path)
         ]
         run(cmd)

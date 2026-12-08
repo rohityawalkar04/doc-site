@@ -1,0 +1,86 @@
+id: the-second-mile
+title: "The Second Mile"
+source: "Original story, written for this channel"
+palette: ["#121620", "#34405a", "#e2a860"]
+tags: ["standards", "integrity", "work ethic", "consistency", "motivation", "discipline"]
+description: |
+  A courier finishes his last delivery of the day at a locked door. Nobody would
+  have checked. He comes back at eight the next morning anyway.
+
+  An original story about the standards you keep when the cost is invisible and
+  the reward is zero.
+
+  This week, write down one small standard you will keep even when nobody is
+  watching.
+scenes:
+  - narration: >-
+      It is seven in the evening and Dev has one parcel left. Small box, light,
+      sixth floor, and the lift has been broken since he started this route. His
+      shift ended twenty minutes ago. Nobody would know if he marked it undelivered
+      and went home.
+    motif: market
+    figure: walking
+  - narration: >-
+      He knows the arithmetic. Forty minutes up and down, no credit for it, and a
+      supervisor who counts parcels rather than effort. The parcel is not
+      valuable. Whatever is inside it is worth less than the petrol it took to
+      bring it into this part of the city.
+    motif: road
+    figure: walking
+  - narration: >-
+      He climbs anyway, because he has a rule he does not quite admit to having.
+      The rule is that a parcel is delivered or it is explained, and unexplained
+      is not one of the options. Six floors. He takes the stairs one at a time
+      and arrives with his shirt stuck to his back.
+    motif: room
+    figure: walking
+  - narration: >-
+      The door is locked. The shop inside is dark, chairs stacked on tables, a
+      sign turned around. He stands there for a moment holding a box that nobody
+      is waiting for, and the sensible part of him points out that he has now
+      spent an hour on something that could be resolved in one line.
+    motif: room
+  - narration: >-
+      He could leave the parcel with the watchman downstairs and be done. He has
+      done that before and it has always been fine. Instead he writes a note with
+      his number, puts it through the door, and walks home, and the next morning
+      he is back at eight with the parcel in his bag.
+    motif: road
+  - narration: >-
+      The woman who opens the shop looks tired in the particular way that means
+      something has been going wrong for several days. The box contains a part for
+      her machine. It has cost her almost a week of takings and she had stopped
+      expecting it to arrive at all.
+    motif: market
+  - narration: >-
+      She asks him why he bothered to come back for something worth so little.
+      He says something true and slightly unhelpful. He says he delivers parcels.
+      She laughs, and gives him the name of a person who runs four shops, and that
+      is the last time this story mentions the reward.
+    motif: market
+  - narration: >-
+      Because the reward is not the lesson. The lesson is what your work becomes
+      when the reward is removed. Most standards are decoys. They hold while
+      someone is checking and collapse the moment the checking stops. That is not
+      a standard. That is a performance with an audience.
+    motif: rain
+  - narration: >-
+      He was not trying to be seen, and he was not trying to be noble. He was
+      protecting something he would have to live with. A person who explains a
+      missed delivery with an honest reason is fine. A person who quietly stops
+      trying when the cost is invisible is not.
+    motif: road
+    figure: walking
+  - narration: >-
+      Be clear about the price, though. He lost an hour. Some standards cost
+      money, some cost sleep, and pretending otherwise is how people end up
+      choosing none of them. Pick the few you will actually pay for, and say
+      them out loud.
+    motif: hills
+  - narration: >-
+      This week, write down one standard you keep even when nobody checks. Not a
+      large one. The parcel at the end of the day. The message answered properly.
+      The second mile that nobody asked for. Keep it for seven days and notice
+      what it does to how you see the rest of the work.
+    motif: sky
+    figure: standing

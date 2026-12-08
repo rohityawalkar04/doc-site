@@ -1,0 +1,86 @@
+id: the-night-guard
+title: "Forty Minutes at Two"
+source: "Original story, written for this channel"
+palette: ["#0c1520", "#26384d", "#e0b06a"]
+tags: ["consistency", "small habits", "night shift", "learning", "focus", "motivation"]
+description: |
+  A night guard decides to learn a trade in forty minutes a night, at two in the
+  morning, in the same chair.
+
+  An original story about why the size of the block matters less than the fact
+  that it happens.
+
+  This week, choose forty minutes and one trigger, and protect it for seven days.
+scenes:
+  - narration: >-
+      The job is a night security shift at a warehouse, and he takes it for a
+      simple reason. It pays enough, and it leaves the daytime free. In his head
+      the daytime is where the studying will happen, and the job is just the thing
+      that funds it.
+    motif: city
+  - narration: >-
+      For the first month the daytime disappears. He sleeps when he gets home and
+      wakes up in the afternoon with the light already going. He is not lazy. He
+      is a person whose body has been moved to the wrong side of the clock, and
+      the plan that looked obvious at the interview quietly stops existing.
+    motif: room
+  - narration: >-
+      Somewhere in the second month he admits the truth to himself. He has learned
+      nothing in five weeks. The days have run together into one long grey smear,
+      and the only thing that has changed is that he is more tired than he was when
+      he started.
+    motif: room
+    figure: seated
+  - narration: >-
+      So he stops trying to find time and starts stealing it from the shift
+      itself. Forty minutes, at two in the morning, in the chair by the second
+      gate. After the round, before the next one. Same chair, same notebook, phone
+      face down in the drawer.
+    motif: room
+    figure: seated
+  - narration: >-
+      The first week is useless. He cannot concentrate at two. His eyes slide off
+      the page and he reads the same line four times. He is embarrassed by how
+      little he manages, and he writes that in the notebook too, because he has
+      decided the notebook is not a record of achievement. It is a record of
+      attendance.
+    motif: room
+  - narration: >-
+      The second week is slightly less useless, which is not a sentence anyone
+      would put on a poster. He reads a page and remembers half of it. He does one
+      practice question and gets it wrong for a reason he can name. That is
+      progress, even though it sounds like nothing.
+    motif: room
+  - narration: >-
+      A colleague finds him one night and says he is lucky, that he can focus on
+      things. The colleague is not being unkind, and he is not describing what is
+      actually happening. This man is not more focused. He is more repeatable. He
+      has removed the decision from his day.
+    motif: road
+  - narration: >-
+      Six months later he can do the exam questions without stopping. Nothing
+      dramatic happened in between. There was no night where everything clicked.
+      There were a hundred and eighty nights where he sat in the same chair at the
+      same time and did a small amount of work.
+    motif: hills
+    figure: walking
+  - narration: >-
+      The trap most of us fall into is waiting for the correct size of time. The
+      free weekend. The quiet month. The version of the year where nothing is
+      happening and we can finally begin. That month is not on the calendar, and
+      waiting for it is how a plan becomes a regret.
+    motif: city
+  - narration: >-
+      What worked was smaller than his ambition and more frequent than his
+      motivation. Forty minutes is not an inspiring number. But forty minutes that
+      happens is worth more than four hours that do not, and he had already proved
+      that the four hours were not coming.
+    motif: room
+    figure: seated
+  - narration: >-
+      So choose your forty minutes. Pick the trigger, not the goal. After the
+      round. After the coffee. Before the first email. Put it in the same chair,
+      keep a record of attendance rather than achievement, and protect it for a
+      week before you decide whether it is working.
+    motif: road
+    figure: walking
