@@ -5,13 +5,15 @@ name: reel
 #
 # A five-minute lightweight scheduler checks the durable IST ledger. The
 # expensive publisher job starts only when a slot is due. GitHub cron is still
-# best-effort; the seven-day recovery window catches delayed/dropped events.
+# best-effort; polling plus the ledger claim is what absorbs a late or dropped
+# event. A slot is publishable only until the next slot starts, so the channel
+# never drains a backlog and stays inside YouTube's six-uploads-a-day quota.
 # The publisher is serialised and re-checks the ledger before every publish.
 
 on:
   schedule:
     # Check every five minutes. The ledger, not cron timing, decides whether
-    # one of the three daily IST publishing slots is due.
+    # one of the six daily IST publishing slots is due.
     - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
@@ -60,7 +62,7 @@ jobs:
               due = True  # Let the publisher persist the rollout baseline.
               slot = "baseline initialization"
           else:
-              slot = ledger.next_due_schedule_slot(recovery_hours=168)
+              slot = ledger.next_due_schedule_slot()
               due = slot is not None
           print(f"schedule check: due={due}; slot={slot or 'none'}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -199,7 +201,7 @@ jobs:
           AI_BACKEND: cloudflare
           PYTHONUNBUFFERED: "1"
         run: |
-          # Scheduled invocations evaluate three daily IST slots against the ledger.
+          # Scheduled invocations evaluate the six daily IST slots against the ledger.
           # Manual dispatch retains its explicit count/mode.
           PYTHONPATH=src python -u scripts/cloud_run.py \
             --count "${{ github.event.inputs.count || '1' }}" \

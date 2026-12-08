@@ -119,7 +119,7 @@ script length, caption kind, whether a thumbnail is published — and it is data
 | captions | per-phrase PNG cards / ASS karaoke | **soft SRT track** (indexable, free) |
 | queue | `config/topics.yaml` + composed bank | **`config/topics-video.yaml`** |
 | thumbnail | none | **1280×720, set on upload** |
-| workflow | `reel.yml` (three daily IST slots) | **none — built locally** (see `videos/` for the separate long-form toolchain) |
+| workflow | `reel.yml` (six daily IST slots) | **none — built locally** (see `videos/` for the separate long-form toolchain) |
 
 Long-form does not reuse the reel's PNG caption cards: a few hundred Pillow cards
 cost minutes of render for something that looks worse than a subtitle track, and
@@ -130,7 +130,7 @@ with an empty queue rather than composing one.
 
 Both builds share the ledger, the sqlite store, the image cache and the publish
 path. The reel workflow deliberately has no `--once-per-day` guard: each of its
-three scheduled slots is an independent publishing opportunity. There is no
+six scheduled slots is an independent publishing opportunity. There is no
 scheduled workflow for the `reelforge` video format - the old `video.yml` was
 deleted in `a9624a4` and long-form is a manual, local build. (`videos/` is a
 separate first-video toolchain with its own `long-form-video.yml`; it does not
@@ -291,17 +291,36 @@ worth refusing a night's upload over.
 GitHub Actions is the **only supported unattended scheduler**. The reel workflow
 publishes one reel per slot, in Indian Standard Time (IST):
 
-| Slot (IST) | Equivalent UTC time |
+| Slot (IST) | Slot (UTC) |
 |---|---|
-| 06:00 AM | 00:30 |
-| 07:00 PM | 13:30 |
-| 10:00 PM | 16:30 |
+| 02:00 | 20:30 (previous day) |
+| 06:00 | 00:30 |
+| 10:00 | 04:30 |
+| 14:00 | 08:30 |
+| 18:00 | 12:30 |
+| 22:00 | 16:30 |
+
+The six slots fall in one YouTube quota day (which resets 12:30 IST): 14:00,
+18:00, 22:00, 02:00, 06:00, 10:00 - six uploads, in that order.
 
 The five-minute workflow watchdog checks the durable IST ledger and claims the
-oldest due, unprocessed slot. Missed slots remain recoverable for up to seven
-days; publisher runs are serialised and the ledger prevents duplicate claims.
-GitHub's scheduler is best-effort and may start late; actual publish timestamps
-must be used in the analysis, not just the intended slot.
+slot that is due. A slot is publishable **only until the next slot starts**: if
+it cannot publish in its four-hour window it is abandoned, not published late.
+That is deliberate - six slots a day is exactly YouTube's default six-upload
+daily cap (6 x 1,600 = 9,600 of 10,000 units, resetting 12:30 IST), so draining a
+backlog would spend the day's quota in an hour and fail the rest of the day.
+Publisher runs are serialised, and the publisher re-derives the slot after
+winning the lock, so a queued or late run claims nothing twice.
+
+Two honest limits. GitHub's scheduler is best-effort: the watchdog polls every
+five minutes and a delayed event only widens that gap, but it cannot promise the
+reel goes up at 06:00:00 - it starts publishing at the slot and lands a few
+minutes later, plus the build time. And with six uploads against a six-upload
+cap there is no headroom: one extra upload on any quota day (a duplicate from a
+manual publish, a retry after a lost ledger push) makes the last slot of that day
+fail on `quotaExceeded`. Analyse actual publish timestamps, not the intended slot.
+
+If a tighter-to-the-minute guarantee matters more than six a day, use five slots.
 
 If an older macOS LaunchAgent was installed before this change, run this once
 from the pipeline directory on that Mac:
@@ -423,7 +442,7 @@ card, no machine at home.
    covers everything older. If the feed cannot be read after three attempts the
    upload is **refused** and the run goes red: a missed night is recoverable, a
    second copy on the channel is not. `--force` is the human override.
-6. The reel workflow now has three daily schedules at 06:00, 19:00 and 22:00 IST (see the scheduling table above). Each schedule
+6. The reel workflow now has six daily schedules at 02:00, 06:00, 10:00, 14:00, 18:00 and 22:00 IST (see the scheduling table above). Each schedule
    requests one reel and records its intended slot. There is no scheduled workflow
    for the `reelforge` video format. GitHub scheduling is best-effort, so analyse actual
    publish timestamps rather than assuming a cron fires at the exact minute.

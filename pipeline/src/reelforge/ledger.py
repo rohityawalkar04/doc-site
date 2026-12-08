@@ -165,17 +165,45 @@ def add(topic_id: str | None, when: str | None = None,
         {"reel": previous} if previous else {}
     )
     stamps[fmt] = stamp
-    p.write_text(json.dumps({"published": new_raw, "last_published": stamps},
-                            indent=2) + "\n")
+    # Write back over the document that was read, not a fresh two-key dict:
+    # rebuilding it silently deleted `schedule_initialized_at`, so every publish
+    # reset the rollout baseline and the schedule quietly restarted from "now".
+    data["published"] = new_raw
+    data["last_published"] = stamps
+    p.write_text(json.dumps(data, indent=2) + "\n")
 
 
 def is_published(topic_id: str) -> bool:
     return str(topic_id) in load()
 
 
-# Five-minute watchdog evaluates due slots in IST. Missed slots remain recoverable for seven days.
+# IST slots, polled by a five-minute watchdog. A slot is publishable only until
+# the next one starts: six slots a day is exactly YouTube's default six-upload
+# daily cap (6 x 1,600 of 10,000 units), so a missed slot is missed - it is never
+# drained later, because a backlog would spend a day's quota in an hour.
 IST = ZoneInfo("Asia/Kolkata")
-REEL_SCHEDULE_TIMES = ("06:00", "19:00", "22:00")
+REEL_SCHEDULE_TIMES = ("02:00", "06:00", "10:00", "14:00", "18:00", "22:00")
+
+
+def _ist(now: datetime | None = None) -> datetime:
+    if now is None:
+        return datetime.now(IST)
+    return now.replace(tzinfo=IST) if now.tzinfo is None else now.astimezone(IST)
+
+
+def _slot_at(day, clock: str) -> datetime:
+    hour, minute = (int(part) for part in clock.split(":"))
+    return datetime(day.year, day.month, day.day, hour, minute, tzinfo=IST)
+
+
+def _next_slot_after(moment: datetime) -> datetime:
+    """The slot that closes this one's publishing window."""
+    for day in (moment.date(), moment.date() + timedelta(days=1)):
+        for clock in REEL_SCHEDULE_TIMES:
+            candidate = _slot_at(day, clock)
+            if candidate > moment:
+                return candidate
+    raise AssertionError("unreachable: the schedule repeats every day")
 
 
 def completed_schedule_slots() -> set[str]:
@@ -189,41 +217,46 @@ def initialize_schedule(now: datetime | None = None) -> bool:
     data = _read()
     if data.get("schedule_initialized_at"):
         return False
-    current = now.astimezone(IST) if now else datetime.now(IST)
-    if current.tzinfo is None:
-        current = current.replace(tzinfo=IST)
-    data["schedule_initialized_at"] = current.isoformat(timespec="seconds")
+    data["schedule_initialized_at"] = _ist(now).isoformat(timespec="seconds")
     p = _path()
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(data, indent=2) + "\n")
     return True
 
 
-def next_due_schedule_slot(now: datetime | None = None,
-                           recovery_hours: int = 168) -> str | None:
-    """Oldest unprocessed IST slot due since rollout and within the recovery window (seven days by default).
-
-    Key format is YYYY-MM-DD HH:MM. Return one slot per invocation so repeated
-    watchdog runs drain a backlog without reprocessing completed slots.
-    """
-    current = now.astimezone(IST) if now else datetime.now(IST)
-    if current.tzinfo is None:
-        current = current.replace(tzinfo=IST)
-    data = _read()
-    baseline_raw = data.get("schedule_initialized_at")
+def current_schedule_slot(now: datetime | None = None) -> tuple[datetime, str] | None:
+    """(start, key) of the newest slot that has started, at or after rollout."""
+    current = _ist(now)
+    baseline_raw = _read().get("schedule_initialized_at")
     if not baseline_raw:
         return None
     baseline = datetime.fromisoformat(str(baseline_raw)).astimezone(IST)
-    earliest = max(current - timedelta(hours=recovery_hours), baseline)
-    completed = completed_schedule_slots()
-    candidates: list[tuple[datetime, str]] = []
-    day = earliest.date()
-    while day <= current.date():
+    best: tuple[datetime, str] | None = None
+    # All gaps are four hours, so yesterday and today cover every case.
+    for day in (current.date() - timedelta(days=1), current.date()):
         for clock in REEL_SCHEDULE_TIMES:
-            hour, minute = (int(part) for part in clock.split(":"))
-            due = datetime(day.year, day.month, day.day, hour, minute, tzinfo=IST)
-            key = f"{day.isoformat()} {clock}"
-            if earliest <= due <= current and key not in completed:
-                candidates.append((due, key))
-        day += timedelta(days=1)
-    return min(candidates, default=(None, None), key=lambda item: item[0])[1]
+            start = _slot_at(day, clock)
+            if baseline <= start <= current and (best is None or start > best[0]):
+                best = (start, f"{day.isoformat()} {clock}")
+    return best
+
+
+def next_due_schedule_slot(now: datetime | None = None) -> str | None:
+    """The slot this run may publish for, or None.
+
+    Only the *current* slot is ever due. The next slot closes the window, so a
+    slot that keeps failing stops being retried once the next one starts - and a
+    run that has been queued while an earlier one publishes finds nothing due
+    instead of claiming the slot a second time.
+    """
+    slot = current_schedule_slot(now)
+    if slot is None:
+        return None
+    _, key = slot
+    return None if key in completed_schedule_slots() else key
+
+
+def schedule_window_closes_at(now: datetime | None = None) -> str:
+    """'HH:MM IST', when the slot that is due now stops being publishable."""
+    return _next_slot_after(_ist(now)).strftime("%H:%M IST")
+

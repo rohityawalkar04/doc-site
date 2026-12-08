@@ -165,7 +165,8 @@ def main() -> int:
         if not schedule_slot_ist:
             print("schedule watchdog: no unprocessed IST slot is due; nothing to publish")
             return 0
-        print(f"schedule watchdog: processing due slot {schedule_slot_ist}")
+        print(f"schedule watchdog: processing due slot {schedule_slot_ist} "
+              f"(window closes {ledger.schedule_window_closes_at()})")
 
     # Configuration is an input to every downstream operation. Validate it
     # before credentials, model probes, rendering, or publishing are touched.
