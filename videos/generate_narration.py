@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Generate offline narration, readable captions and a duration-matched scene manifest."""
+"""Generate natural-sounding offline Kokoro narration, captions and a scene manifest."""
 from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -13,6 +12,7 @@ ASSET_DIR = ROOT / "assets" / "first-video"
 SCRIPT = ROOT / "content" / "first-video-script.md"
 MANIFEST = ROOT / "config" / "first-video-manifest.json"
 TITLE = "Why You Feel Lost Even When Everything Seems Fine"
+VOICE = "am_michael"
 
 
 def narration_text() -> str:
@@ -36,25 +36,32 @@ def probe_duration(path: Path) -> float:
 
 
 def synthesize(text: str, wav_path: Path) -> None:
-    espeak = shutil.which("espeak-ng")
-    say = shutil.which("say")
-    if espeak:
-        # Slightly slower delivery and lower pitch make the free offline voice less rushed.
-        subprocess.run([
-            espeak, "-v", "en-us+m3", "-s", "118", "-p", "43", "-a", "165",
-            "-w", str(wav_path), text
-        ], check=True)
-        return
-    if say:
-        aiff = wav_path.with_suffix(".aiff")
-        subprocess.run([say, "-r", "138", "-o", str(aiff), text], check=True)
-        subprocess.run([
-            "ffmpeg", "-hide_banner", "-y", "-i", str(aiff),
-            "-ar", "48000", "-ac", "1", str(wav_path)
-        ], check=True)
-        aiff.unlink(missing_ok=True)
-        return
-    raise RuntimeError("No offline TTS engine found. Install espeak-ng or run on macOS with say.")
+    # Kokoro-82M is open-weight under Apache-2.0 and runs locally on CPU.
+    # Do not silently fall back to a lower-quality voice if model inference fails.
+    try:
+        import numpy as np
+        import soundfile as sf
+        from kokoro import KPipeline
+    except ImportError as exc:
+        raise RuntimeError(
+            "Kokoro TTS dependencies are missing. Install videos/requirements-voice.txt."
+        ) from exc
+
+    pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    chunks = []
+    for _, _, audio in pipeline(text, voice=VOICE, speed=0.96):
+        samples = np.asarray(audio, dtype=np.float32)
+        if samples.size:
+            chunks.append(samples)
+    if not chunks:
+        raise RuntimeError("Kokoro returned no narration audio")
+    audio = np.concatenate(chunks)
+    if not np.isfinite(audio).all():
+        raise RuntimeError("Kokoro produced non-finite audio samples")
+    peak = float(np.max(np.abs(audio)))
+    if peak > 0.999:
+        audio = audio * (0.999 / peak)
+    sf.write(wav_path, audio, 24000, subtype="PCM_16")
 
 
 def chunks_for_captions(text: str, max_words: int = 8) -> list[str]:
@@ -98,7 +105,7 @@ def main() -> None:
     if not 180 <= duration <= 360:
         raise RuntimeError(
             f"narration is {duration:.1f}s; expected 180-360s. "
-            "Adjust the script or speech rate before rendering."
+            "Adjust the script or Kokoro speech speed before rendering."
         )
     subtitles = ASSET_DIR / "captions.srt"
     write_captions(text, duration, subtitles)
@@ -126,6 +133,8 @@ def main() -> None:
     }
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
+        "tts_engine": "Kokoro-82M",
+        "voice": VOICE,
         "narration_seconds": round(duration, 2),
         "caption_count": len(chunks_for_captions(text)),
         "scene_count": len(scenes),
