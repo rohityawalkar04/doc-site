@@ -541,11 +541,17 @@
       "published_at_utc": "2026-12-08T04:35:56+00:00",
       "title": "You are not stuck, you are unwilling to feel this",
       "video_id": "FtNPsXbJcWY"
+    },
+    {
+      "topic_id": "the-tool-will-change-and-the-judgement-will-not",
+      "published_at": "2026-12-08",
+      "published_at_utc": "2026-12-08T08:11:46+00:00",
+      "title": "The tool will change and the judgement will not",
+      "video_id": "nCegKlQxY0o"
     }
   ],
   "last_published": {
     "reel": "2026-12-08",
     "video": "2026-11-25"
-  },
-  "schedule_initialized_at": "2026-12-08T12:18:40+05:30"
+  }
 }

@@ -1370,3 +1370,41 @@ topics:
   - n: Stay one more minute tonight, and count it
     v: a knob turned a quarter way
   theme: sit-with-the-discomfort
+- id: the-tool-will-change-and-the-judgement-will-not
+  title: The tool will change and the judgement will not
+  angle: Tools change faster than judgement. The person with judgement can use any tool, and the person
+    with only a tool is replaced by the next one.
+  hashtags:
+  - '#skills'
+  - '#learning'
+  - '#career'
+  - '#mindset'
+  - '#motivation'
+  beats:
+  - n: You can use the tool and cannot explain the decision
+    v: an unlit candle on a plain table
+  - n: A dependency on one tool makes your value fragile
+    v: a figure carrying a wide box alone
+  - n: Ask what problem the tool is actually solving
+    v: a shoe placed at the edge of a path
+  - n: Do the task by hand once, slowly and badly
+    v: a small lamp switched on in a dark room
+  - n: Write down the steps you used and why
+    v: a hand turning a page of a book
+  - n: Learn the theory behind the shortcut you rely on
+    v: a short ladder leaning against a wall
+  - n: Break the process on purpose and watch what fails
+    v: a single key laid on a table
+  - n: Explain your decision to someone with no context
+    v: a hand placing one block on top of another
+  - n: Compare two tools and name the real trade-off
+    v: a footbridge over a narrow stream
+  - n: Practise the manual version occasionally to stay sharp
+    v: a hand writing a short note
+  - n: Teach the underlying idea, not the menu
+    v: a kitchen timer on a plain counter
+  - n: You become the person who can learn the next tool quickly
+    v: a figure walking downhill, unhurried
+  - n: Ask what the tool is really solving before you learn it
+    v: a hand pushing a window open
+  theme: skill-before-tool
