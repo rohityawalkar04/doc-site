@@ -7,7 +7,7 @@ on:
         description: "Upload the generated MP4 to the Gita & Grit YouTube channel"
         type: boolean
         required: true
-        default: true
+        default: false
       privacy_status:
         description: "YouTube visibility (only used when publish is enabled)"
         type: choice
@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    name: Generate and validate 3-5 minute video
+    name: Generate and validate long-form video
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -51,17 +51,20 @@ jobs:
       - name: Validate Video module boundaries and configuration
         run: python videos/validate.py
 
-      - name: Generate original static cinematic illustrations
+      - name: Generate original visual assets
         run: python videos/generate_static_assets.py
 
       - name: Generate narration, captions and scene timeline
         run: python videos/generate_narration.py
 
-      - name: Render final MP4
+      - name: Render motion-enhanced MP4
         run: |
           python videos/render.py \
             --manifest config/first-video-manifest.json \
             --output out/first-video.mp4
+
+      - name: Generate YouTube thumbnail
+        run: python videos/generate_thumbnail.py
 
       - name: Final technical QA
         run: |
@@ -79,18 +82,19 @@ jobs:
           assert video is not None, "video stream missing"
           assert audio is not None, "narration audio stream missing"
           assert (video.get("width"), video.get("height")) == (1920, 1080), video
-          assert 180 <= duration <= 300, f"duration outside 3-5 minutes: {duration}"
+          assert 180 <= duration <= 360, f"duration outside 3-6 minutes: {duration}"
           assert video.get("r_frame_rate") == "30/1", video
           assert size > 1_000_000, f"output unexpectedly small: {size} bytes"
           print(f"QA passed: {duration:.1f}s, 1920x1080, 30fps, audio present, {size} bytes")
           PY
 
-      - name: Save generated MP4 and QA report
+      - name: Save generated video, thumbnail and QA report
         uses: actions/upload-artifact@v4
         with:
           name: gita-grit-long-form-video
           path: |
             videos/out/first-video.mp4
+            videos/out/thumbnail.jpg
             videos/out/qa.json
             videos/assets/first-video/captions.srt
           if-no-files-found: error
