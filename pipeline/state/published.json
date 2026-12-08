@@ -534,11 +534,17 @@
       "published_at_utc": "2026-12-07T18:36:01+00:00",
       "title": "The small open loops are the loudest",
       "video_id": "rSqFlLGRtcw"
+    },
+    {
+      "topic_id": "you-are-not-stuck-you-are-unwilling-to-feel-this",
+      "published_at": "2026-12-08",
+      "published_at_utc": "2026-12-08T04:35:56+00:00",
+      "title": "You are not stuck, you are unwilling to feel this",
+      "video_id": "FtNPsXbJcWY"
     }
   ],
   "last_published": {
-    "reel": "2026-12-07",
+    "reel": "2026-12-08",
     "video": "2026-11-25"
-  },
-  "schedule_initialized_at": "2026-12-08T01:47:39+05:30"
+  }
 }
