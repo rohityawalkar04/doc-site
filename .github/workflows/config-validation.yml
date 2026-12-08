@@ -54,3 +54,13 @@ jobs:
           python -m compileall -q src scripts tests
           bash -n scripts/record_ledger.sh
           python -m unittest discover -s tests -v
+      # The repository is public and the reel workflow writes credentials to disk
+      # (secrets/yt_token.json, .env). A committed token would be scraped within
+      # minutes, so the scan runs on every change rather than when someone
+      # remembers. Stdlib only, no install step.
+      - name: Scan the tracked tree for credentials
+        # Run from the repository root, not this job's pipeline/ default: the
+        # scanner walks `git ls-files` relative to the working directory, so from
+        # pipeline/ it would never look at videos/ or the site pages.
+        working-directory: .
+        run: python pipeline/scripts/check_secrets.py --all

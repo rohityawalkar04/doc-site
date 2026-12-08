@@ -66,10 +66,13 @@ formats:
 #                  licensed for commercial reuse. Fine for testing.
 # engine: kokoro -> Apache-2.0 local model, clean rights. Requires `pip install kokoro soundfile`.
 voice:
-  # piper: local CPU, MIT-licensed, offline, no rate limit. Chosen because
-  # edge-tts is throttled hard from cloud IPs (GitHub runners fail after ~5
-  # scenes) and has no clear commercial licence.
-  # edge: better sounding, but unreliable unattended and licence unclear.
+  # engine: edge is what is in use, locally and in CI (the runner has no GPU and
+  # no model cache). It is the best-sounding of the three and needs no download.
+  # If a runner starts throttling it - the observed failure mode is NoAudioReceived
+  # after a handful of scenes - switch to piper, which the workflow already caches
+  # (assets/piper, key piper-en_US-ryan-high-v1) and which has no rate limit:
+  #   engine: piper   piper_model: assets/piper/en_US-ryan-high.onnx
+  # kokoro is the Apache-2.0 path if licensing of the Microsoft voices matters.
   engine: edge
   piper_model: assets/piper/en_US-ryan-high.onnx
   name: en-US-AndrewNeural    # the five-minute-rule voice

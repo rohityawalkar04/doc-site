@@ -67,7 +67,7 @@ One file, `config/channel.yaml`. The fields that matter:
 
 ```yaml
 lens / audience / tone     # what the channel is; feeds the script prompt
-script.min_scenes          # 9-11 scenes of 10-14 words ≈ 35 s
+script.min_scenes          # 13-14 scenes of 8-14 words ≈ 50 s
 voice.engine               # edge (default) | kokoro (Apache-2.0, clean rights)
 voice.name                 # en-US-AndrewNeural, en-IN-PrabhatNeural, ...
 visuals.provider           # procedural | pexels | local
@@ -119,7 +119,7 @@ script length, caption kind, whether a thumbnail is published — and it is data
 | captions | per-phrase PNG cards / ASS karaoke | **soft SRT track** (indexable, free) |
 | queue | `config/topics.yaml` + composed bank | **`config/topics-video.yaml`** |
 | thumbnail | none | **1280×720, set on upload** |
-| workflow | `reel.yml` (three daily IST slots) | **`video.yml` (manual dispatch only)** |
+| workflow | `reel.yml` (three daily IST slots) | **none — built locally** (see `videos/` for the separate long-form toolchain) |
 
 Long-form does not reuse the reel's PNG caption cards: a few hundred Pillow cards
 cost minutes of render for something that looks worse than a subtitle track, and
@@ -130,14 +130,17 @@ with an empty queue rather than composing one.
 
 Both builds share the ledger, the sqlite store, the image cache and the publish
 path. The reel workflow deliberately has no `--once-per-day` guard: each of its
-three scheduled slots is an independent publishing opportunity. The long-form
-workflow is manual-only. YouTube's 1,600 quota units per upload still cap a project
-at roughly six uploads per quota-reset window.
+three scheduled slots is an independent publishing opportunity. There is no
+scheduled workflow for the `reelforge` video format - the old `video.yml` was
+deleted in `a9624a4` and long-form is a manual, local build. (`videos/` is a
+separate first-video toolchain with its own `long-form-video.yml`; it does not
+use this pipeline.) YouTube's 1,600 quota units per upload still cap a project at
+roughly six uploads per quota-reset window.
 
 ```bash
 ./reelforge render --format video --count 1      # build one, locally
 ./reelforge run --format video --count 1 --publish
-gh workflow run video.yml -R <owner>/<repo> -f mode=dry-run
+PYTHONPATH=src python scripts/cloud_run.py --format video --count 1 --build-only
 ```
 
 ## Visual providers
@@ -275,6 +278,14 @@ Re-running a publish is safe: each platform is recorded in `publications`, and
 an already-published platform is skipped rather than posted twice. A platform
 that fails does not stop the others — the summary reports which succeeded.
 
+Before any upload, `publish()` checks the file itself — aspect, codec, pixel
+format, frame rate, audio and duration, from `reelforge/spec.py` — and refuses
+rather than uploading something a platform would reject or silently reshape. It
+is the same check `reelforge verify <reel_id>` prints, so a file that passes the
+manual look cannot fail the automated one. Loudness is measured by `verify` only:
+both platforms normalise on ingest, so a few LUFS out is worth knowing and not
+worth refusing a night's upload over.
+
 ## Scheduling (single source of truth)
 
 GitHub Actions is the **only supported unattended scheduler**. The reel workflow
@@ -319,6 +330,9 @@ The old `schedule.sh` and `daily.sh` launchd scheduler have been removed.
 | Duplicate posting on retry | same reel published twice | `publications` table is checked first |
 | Hosted image API throttled | 4 of 5 requests fail, 40 s each | local diffusion is the default backend |
 | Turbo checkpoints look washed out | grey, flat images | `guidance_scale=0.0`, 1–4 steps, as the checkpoints require |
+| A file at the wrong shape or length | the platform rejects or reshapes it, and an upload cannot be edited in place | `reelforge/spec.py`, called by `publish()` and `verify` |
+| A corrupt committed ledger | reads as "nothing was ever published", so the next run re-uploads | `ledger._read()` refuses instead of returning empty |
+| A build that dies at scene 9 | local sqlite marked the topic used, so `render` skipped it forever | the topic is marked used only after the MP4 exists |
 
 ## Batch mode
 
@@ -410,8 +424,8 @@ card, no machine at home.
    upload is **refused** and the run goes red: a missed night is recoverable, a
    second copy on the channel is not. `--force` is the human override.
 6. The reel workflow now has three daily schedules at 06:00, 19:00 and 22:00 IST (see the scheduling table above). Each schedule
-   requests one reel and records its intended slot. The long-form video workflow
-   is manual-dispatch only. GitHub scheduling is best-effort, so analyse actual
+   requests one reel and records its intended slot. There is no scheduled workflow
+   for the `reelforge` video format. GitHub scheduling is best-effort, so analyse actual
    publish timestamps rather than assuming a cron fires at the exact minute.
 7. **Every run ends by reconciling the ledger with the channel.**
    `scripts/check_channel.py` reads the feed, maps each video back to a ledger
@@ -472,6 +486,7 @@ src/reelforge/
   captions_png.py Pillow caption cards (works on any ffmpeg)
   render.py       per-scene parts, concat, overlay, mix, loudnorm
   meta.py         per-platform titles / descriptions / hashtags
+  spec.py         platform spec: the gate publish() applies, printed by verify
   pipeline.py     the six steps
   publish/        youtube.py, instagram.py, host (r2 / gh_release)
 work/<reel>/      intermediates, kept for debugging
