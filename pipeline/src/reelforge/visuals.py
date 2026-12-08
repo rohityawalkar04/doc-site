@@ -466,6 +466,7 @@ def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None =
     if soft not in (prompt, attempts[1]["prompt"]):
         attempts.append({**payload, "prompt": soft})
 
+    r = None
     for attempt, body in enumerate(attempts, 1):
         try:
             r = requests.post(
@@ -496,6 +497,12 @@ def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None =
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(2 * attempt)
 
+    if r is None:
+        # Every attempt died on the network, so there is no response to read.
+        # Without this the function raised UnboundLocalError on the line below,
+        # which surfaced as an opaque traceback instead of "the provider is down".
+        print("    ! cloudflare: every attempt failed at the network level")
+        return None
     ctype = r.headers.get("content-type", "")
     if r.status_code == 200 and ctype.startswith("image/"):
         dest.write_bytes(r.content)          # some models stream raw bytes
@@ -632,9 +639,17 @@ def for_scene(cfg, store, index: int, seconds: float, query: str, out: Path,
     motion = MOTIONS[index % len(MOTIONS)] if animate else "in"
 
     if provider in ("ai_cartoon", "ai"):
-        image, visual_id = prepare_ai_image(cfg, query, index, reel=reel)
-        store.bump_visual(visual_id)
-        return render_prepared_image(cfg, image, seconds, out, index), visual_id
+        # AI stills are generated once, before any voice or render work, by
+        # pipeline.build - that pre-pass is what makes a failed image abort before
+        # a single TTS call is spent, and what keeps a visual-less reel from ever
+        # being promoted. Reaching this branch means the pre-pass was bypassed;
+        # it used to generate a picture per scene as a side effect of rendering,
+        # so a future edit that deleted the pre-pass would fail open instead of
+        # failing here.
+        raise RuntimeError(
+            "AI visuals must be prepared by pipeline.build (visuals.prepare_ai_image) "
+            "before for_scene is called; per-scene AI generation is not supported"
+        )
 
     if provider == "pexels":
         key = os.environ.get("PEXELS_API_KEY", "").strip()

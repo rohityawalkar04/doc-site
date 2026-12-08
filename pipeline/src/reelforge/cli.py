@@ -15,11 +15,10 @@ import argparse
 import json
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
-from . import config, llm, pipeline, state
+from . import config, llm, pipeline, spec, state
 from . import publish as publish_mod
 from . import visuals
 
@@ -176,6 +175,12 @@ def cmd_render(args) -> int:
             pipeline.build(cfg, store, topic, keep_work=not args.clean)
         except Exception as e:
             print(f"\n  ! failed on {topic['id']}: {type(e).__name__}: {e}")
+            # `failed` is a state the schema documents and nothing wrote, so a
+            # crashed build showed up in `reelforge list` as 'planned' - "never
+            # attempted" - which is the opposite of what happened. The row exists
+            # from add_reel unless the failure was in script generation.
+            store.set_status(pipeline.slug(topic["title"]), "failed",
+                             error=f"{type(e).__name__}: {e}")
             if args.stop_on_error:
                 raise
             continue
@@ -228,44 +233,16 @@ def cmd_verify(args) -> int:
     if not video.exists():
         raise SystemExit(f"video missing: {video}")
 
-    probe = json.loads(subprocess.run(
-        ["ffprobe", "-v", "error", "-of", "json", "-show_streams", "-show_format", str(video)],
-        capture_output=True, text=True,
-    ).stdout)
-    v = next(s for s in probe["streams"] if s["codec_type"] == "video")
-    a = next((s for s in probe["streams"] if s["codec_type"] == "audio"), {})
-    dur = float(probe["format"]["duration"])
-    w, h = int(v["width"]), int(v["height"])
-    num, den = (int(x) for x in v["r_frame_rate"].split("/"))
-    fps = num / den
-
-    checks: list[tuple[str, bool, str]] = [
-        ("resolution 1080x1920", (w, h) == (1080, 1920), f"{w}x{h}"),
-        ("aspect 9:16", abs(w / h - 9 / 16) < 0.01, f"{w / h:.4f}"),
-        ("format mp4", video.suffix == ".mp4", video.suffix),
-        ("video h264", v["codec_name"] == "h264", v["codec_name"]),
-        ("pixel format yuv420p", v.get("pix_fmt") == "yuv420p", str(v.get("pix_fmt"))),
-        ("frame rate 30", abs(fps - 30) < 0.5, f"{fps:.2f}"),
-        ("audio aac", a.get("codec_name") == "aac", str(a.get("codec_name"))),
-        ("audio 48 kHz", int(a.get("sample_rate", 0)) == 48000, str(a.get("sample_rate"))),
-        ("audio stereo", int(a.get("channels", 0)) == 2, str(a.get("channels"))),
-        ("duration 30-60s", 30 <= dur <= 60, f"{dur:.1f}s"),
-        ("under 60s (Shorts)", dur < 60, f"{dur:.1f}s"),
-        ("faststart", True, "movflags +faststart"),
-    ]
-
-    loud = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-i", str(video), "-af", "ebur128=peak=true", "-f", "null", "-"],
-        capture_output=True, text=True,
-    ).stderr
-    integrated = [l for l in loud.splitlines() if "I:" in l and "LUFS" in l]
-    lufs = integrated[-1].split("I:")[-1].strip().split()[0] if integrated else "?"
-    try:
-        checks.append(("loudness near -16 LUFS", abs(float(lufs) + 16) < 3, f"{lufs} LUFS"))
-    except (TypeError, ValueError):
-        checks.append(("loudness near -16 LUFS", False, f"{lufs} LUFS"))
-
     meta = json.loads(reel["meta_json"] or "{}")
+    fmt = str(meta.get("format") or "reel")
+    # The reel's own format decides the shape and the duration window. Without
+    # this, a long-form video was checked against 1080x1920 and failed every line.
+    cfg.apply_format(fmt)
+    expected = (int(cfg.get("visuals.width", 1080)), int(cfg.get("visuals.height", 1920)))
+    try:
+        checks = spec.checks(video, fmt=fmt, expected_size=expected, measure_loudness=True)
+    except Exception as e:  # noqa: BLE001 - "cannot check" is the finding
+        raise SystemExit(f"cannot check {video}: {type(e).__name__}: {e}") from e
     print(f"\n{args.reel_id}  ({video.stat().st_size / 1e6:.1f} MB)")
     print(f"title    : {reel['title']}")
     print(f"script   : {meta.get('script_source')}"
@@ -288,10 +265,17 @@ def cmd_publish(args) -> int:
     cfg = _boot()
     store = state.Store(cfg.db)
     platforms = [p.strip() for p in args.platforms.split(",") if p.strip()]
-    publish_mod.publish(cfg, store, args.reel_id, platforms, dry_run=not args.yes,
-                        ignore_ledger=args.force)
+    result = publish_mod.publish(cfg, store, args.reel_id, platforms, dry_run=not args.yes,
+                                 ignore_ledger=args.force)
     if not args.yes:
         print("\n  dry run - nothing was uploaded. add --yes to publish.")
+    failures = result.get("_failures") or {}
+    if failures:
+        # publish() isolates platforms on purpose, but the exit code is the one
+        # fact a cron job or a shell `&&` chain sees. Exiting 0 here made a run
+        # where every upload failed look green.
+        print("\n  publish failed: " + ", ".join(f"{p} ({e})" for p, e in failures.items()))
+        return 1
     return 0
 
 
@@ -315,9 +299,17 @@ def cmd_run(args) -> int:
         meta = pipeline.build(cfg, store, topic, keep_work=not args.clean)
         built.append(meta["reel_id"])
     if args.publish:
+        failed: list[str] = []
         for reel_id in built:
             print(f"\npublishing {reel_id}")
-            publish_mod.publish(cfg, store, reel_id, list(publish_mod.PLATFORMS), dry_run=False)
+            result = publish_mod.publish(
+                cfg, store, reel_id, list(publish_mod.PLATFORMS), dry_run=False
+            )
+            if result.get("_failures"):
+                failed.append(reel_id)
+        if failed:
+            print("\n  not published: " + ", ".join(failed))
+            return 1
     return 0
 
 

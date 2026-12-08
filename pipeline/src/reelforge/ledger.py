@@ -27,13 +27,38 @@ def _path() -> Path:
 
 
 def _read() -> dict:
+    """The ledger, or raise.
+
+    A missing file means "nothing published yet", which is legitimate on a fresh
+    clone. A file that exists and cannot be parsed is *not* the same thing: read as
+    empty it says "nothing has ever been published", and every guard downstream
+    (publish's ledger check, next_topic's novelty check, check_channel's
+    reconciliation) then behaves as if the channel were new. That is the duplicate
+    upload this module exists to prevent, reachable from a bad merge or a partial
+    write. Fail closed instead; every caller already treats an exception as a
+    failed run.
+    """
     p = _path()
     if not p.exists():
         return {}
     try:
-        return json.loads(p.read_text()) or {}
-    except (ValueError, OSError):
-        return {}
+        raw = p.read_text()
+    except OSError as exc:
+        raise RuntimeError(
+            f"cannot read the published ledger at {p}: {exc}\n"
+            "  Refusing to continue: an unreadable ledger reads as 'nothing has "
+            "been published', which re-uploads what is already live."
+        ) from exc
+    try:
+        return json.loads(raw) or {}
+    except ValueError as exc:
+        raise RuntimeError(
+            f"the published ledger at {p} is not valid JSON: {exc}\n"
+            "  Refusing to treat a corrupt ledger as empty - that re-uploads what "
+            "is already live.\n"
+            "  Restore it from the last good commit, e.g.:\n"
+            f"    git show origin/main:pipeline/state/published.json > {p}"
+        ) from exc
 
 
 def entries() -> list[dict]:

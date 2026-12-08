@@ -46,7 +46,7 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
     for sub in ("audio", "visual", "parts"):
         (work / sub).mkdir(parents=True, exist_ok=True)
 
-    log(f"1/6 script  ({topic['title']})")
+    log(f"1/7 script  ({topic['title']})")
     t = time.time()
     script, source = llm.generate(cfg, topic)
     if source == "fallback":
@@ -64,7 +64,6 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         **{k: v for k, v in script.items() if not k.startswith("_")},
     }
     store.add_reel(reel_id, str(topic["id"]), script["title"], meta)
-    store.mark_topic(str(topic["id"]), reel_id)
     for i, s in enumerate(script["scenes"], 1):
         print(f"      {i:02d}. {s['narration']}")
 
@@ -187,6 +186,12 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     store.set_status(reel_id, "rendered", str(out), meta=meta)
+    # The topic is spent only now that the file exists. Marking it before the
+    # build made a local run that died at scene 9 consume its topic forever, so
+    # `render` would silently skip it and the README's promise - "the topic that
+    # failed stays out of the ledger, so the next run retries it" - held only in
+    # CI, where sqlite is wiped between runs.
+    store.mark_topic(str(topic["id"]), reel_id)
 
     if not keep_work:
         import shutil

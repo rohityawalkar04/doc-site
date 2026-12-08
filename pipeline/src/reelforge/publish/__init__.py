@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .. import ledger
 from .. import meta as meta_mod
+from .. import spec
 from .. import state
 from . import facebook, instagram, youtube
 
@@ -37,6 +38,23 @@ def publish(cfg, store: state.Store, reel_id: str, platforms: list[str],
     video = Path(reel["video_path"] or "")
     if not video.exists():
         raise SystemExit(f"video missing on disk: {video}")
+
+    # The platform's contract, before a quota unit is spent. One definition,
+    # shared with `reelforge verify`, so a file that passes the manual check
+    # cannot fail the automated one - and a file that cannot be published at all
+    # is caught here rather than after a 1,600-unit upload that landed wrong.
+    # The reel's own format decides the bounds: a 16:9 long-form video is not a
+    # Short and must not be judged as one.
+    fmt = str(meta.get("format") or "reel")
+    spec_problems = spec.violations(video, fmt=fmt)
+    if spec_problems:
+        detail = "; ".join(f"{label} ({value})" for label, value in spec_problems)
+        if dry_run:
+            print(f"     ! spec: {detail} - a real publish would refuse this file")
+        else:
+            print(f"     REFUSED spec: {detail}")
+            targets = [p for p in platforms if p in PLATFORMS] or list(platforms)
+            return {"_failures": {p: f"SpecUnacceptable: {detail}" for p in targets}}
 
     # The committed ledger is the only record that survives a wiped filesystem; sqlite
     # is not. Until this check existed, `store.pub()` was the whole guard, so a run on
