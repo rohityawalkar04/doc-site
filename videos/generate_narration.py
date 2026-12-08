@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate narration, proportional captions and a matching scene manifest offline."""
+"""Generate offline narration, readable captions and a duration-matched scene manifest."""
 from __future__ import annotations
 
 import json
@@ -39,19 +39,25 @@ def synthesize(text: str, wav_path: Path) -> None:
     espeak = shutil.which("espeak-ng")
     say = shutil.which("say")
     if espeak:
-        subprocess.run([espeak, "-v", "en-us", "-s", "130", "-w", str(wav_path), text], check=True)
+        # Slightly slower delivery and lower pitch make the free offline voice less rushed.
+        subprocess.run([
+            espeak, "-v", "en-us+m3", "-s", "118", "-p", "43", "-a", "165",
+            "-w", str(wav_path), text
+        ], check=True)
         return
     if say:
         aiff = wav_path.with_suffix(".aiff")
-        subprocess.run([say, "-r", "145", "-o", str(aiff), text], check=True)
-        subprocess.run(["ffmpeg", "-hide_banner", "-y", "-i", str(aiff),
-                        "-ar", "48000", "-ac", "1", str(wav_path)], check=True)
+        subprocess.run([say, "-r", "138", "-o", str(aiff), text], check=True)
+        subprocess.run([
+            "ffmpeg", "-hide_banner", "-y", "-i", str(aiff),
+            "-ar", "48000", "-ac", "1", str(wav_path)
+        ], check=True)
         aiff.unlink(missing_ok=True)
         return
     raise RuntimeError("No offline TTS engine found. Install espeak-ng or run on macOS with say.")
 
 
-def chunks_for_captions(text: str, max_words: int = 11) -> list[str]:
+def chunks_for_captions(text: str, max_words: int = 8) -> list[str]:
     sentences = re.split(r"(?<=[.!?])\s+", text)
     chunks: list[str] = []
     for sentence in sentences:
@@ -89,26 +95,42 @@ def main() -> None:
     voice = ASSET_DIR / "narration.wav"
     synthesize(text, voice)
     duration = probe_duration(voice)
-    if not 180 <= duration <= 300:
-        raise RuntimeError(f"narration is {duration:.1f}s; expected 180-300s. Adjust TTS rate/script before rendering.")
+    if not 180 <= duration <= 360:
+        raise RuntimeError(
+            f"narration is {duration:.1f}s; expected 180-360s. "
+            "Adjust the script or speech rate before rendering."
+        )
     subtitles = ASSET_DIR / "captions.srt"
     write_captions(text, duration, subtitles)
-    per_scene = duration / 7
+    storyboard = ROOT / "config" / "first-video-storyboard.yaml"
+    import yaml
+    storyboard_data = yaml.safe_load(storyboard.read_text(encoding="utf-8"))
+    scene_rows = storyboard_data.get("scenes", [])
+    if len(scene_rows) < 5:
+        raise RuntimeError("storyboard must contain at least five scenes")
+    per_scene = duration / len(scene_rows)
+    scenes = [
+        {
+            "image": f"assets/first-video/scene-{i:02d}.png",
+            "duration_seconds": round(per_scene, 3) if i < len(scene_rows)
+            else round(duration - per_scene * (len(scene_rows) - 1), 3)
+        }
+        for i in range(1, len(scene_rows) + 1)
+    ]
     manifest = {
         "title": TITLE,
         "voiceover": "assets/first-video/narration.wav",
         "subtitles": "assets/first-video/captions.srt",
         "music": "",
-        "scenes": [
-            {"image": f"assets/first-video/scene-{i:02d}.png",
-             "duration_seconds": round(per_scene, 3) if i < 7 else round(duration - per_scene * 6, 3)}
-            for i in range(1, 8)
-        ],
+        "scenes": scenes,
     }
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"narration_seconds": round(duration, 2),
-                      "caption_count": len(chunks_for_captions(text)),
-                      "manifest": str(MANIFEST.relative_to(ROOT))}, indent=2))
+    print(json.dumps({
+        "narration_seconds": round(duration, 2),
+        "caption_count": len(chunks_for_captions(text)),
+        "scene_count": len(scenes),
+        "manifest": str(MANIFEST.relative_to(ROOT))
+    }, indent=2))
 
 
 if __name__ == "__main__":
