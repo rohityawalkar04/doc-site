@@ -2,61 +2,67 @@
 
 **Channel:** Gita & Grit  
 **Format:** 16:9 long-form video  
-**Target runtime:** 3:30–4:00  
+**Target runtime:** 3:30–5:00  
 **Tone:** Calm, cinematic, honest, practical  
 **Audience:** People who appear to be doing fine but feel directionless  
-**Narration note:** Do not shout. Start intimate and direct; build energy only in the final minute.
+**Narration note:** Begin close and personal. Pause after questions. Build warmth, not volume, toward the ending.
 
 ---
 
 ## Voiceover script
 
-You have a job. You answer your messages. You show up for people. From the outside, your life looks normal. Maybe even good.
+There is a moment that can feel surprisingly lonely.
 
-So why do you sometimes feel like you are going nowhere?
+You finish work. You put your phone down. The room gets quiet. And for the first time all day, there is nothing left to distract you.
 
-It is a strange kind of emptiness. Nothing is obviously broken, but something does not feel right. And because you cannot point to one big problem, you start blaming yourself for feeling this way.
+Your life is not falling apart. You have responsibilities. People who care about you. Maybe a job you once worked hard to get.
 
-Here is something worth understanding: feeling lost does not always mean your life is falling apart. Sometimes it means the life you built is no longer connected to the person you are becoming.
+But one question keeps returning:
 
-For a while, life can run on autopilot. You follow the next milestone. Finish school. Find work. Earn more. Become dependable. Meet expectations. Each step gives you something to chase.
+**Why does a life that looks fine still feel like it is going nowhere?**
 
-But eventually, you reach a quiet moment and ask a question you have not asked in years: is this actually what I want?
+If that sounds familiar, do not rush to label yourself ungrateful or lazy. Feeling lost is not proof that you are failing. Sometimes it is a signal that your daily life and your deeper priorities have slowly moved in different directions.
 
-That question can feel uncomfortable because the goals you followed may not have been entirely yours. Some came from family expectations. Some came from comparison. Some came from the fear of falling behind.
+There are three common reasons this happens.
 
-There is nothing wrong with responsibility or ambition. The problem begins when your entire direction is borrowed from other people.
+The first is that you may be following a map you never chose.
 
-And there is another reason you may feel stuck: comfort can hide the absence of progress. Your routine is predictable. Your days are full. You are busy enough to avoid thinking, but not fulfilled enough to feel alive.
+For years, the next step was obvious. Study. Get a job. Become successful. Earn more. Make everyone proud. Those goals can be meaningful. But if you never stop to ask whether they still matter to you, achievement can become a routine you keep completing without feeling connected to it.
 
-Being busy and moving forward are not the same thing.
+The second reason is that being busy can hide the fact that you are not growing.
 
-So do not try to solve your whole life tonight. Start with a more honest exercise.
+A full calendar feels like progress. Messages, meetings, errands, deadlines. Every hour has a task. But when you look back at the week, can you name one thing that moved you closer to the person you want to become?
 
-Take a page and make three short lists.
+Activity fills time. Progress changes direction.
 
-First: what gives me energy, even when it takes effort?
+The third reason is comparison.
 
-Second: what am I doing only because I am afraid of disappointing someone?
+You see someone else's promotion, relationship, home, travel, or big announcement. You compare their visible result with your private uncertainty. Without noticing, you start measuring your life against a timeline that was never designed for you.
 
-Third: what have I been postponing because I might not be good at it immediately?
+So what do you do?
 
-Do not write what sounds impressive. Write what is true.
+Not a dramatic life reset. Not a ten-step morning routine. Start with ten honest minutes.
 
-Now look for one small action that connects you to the first list, reduces one item from the second, or gives the third a real beginning.
+Take a page and draw three columns.
 
-Make it small enough to do this week. A conversation. One hour of learning. A walk without your phone. A first draft. A clear boundary. One application. One honest decision.
+In the first, write: **What gives me energy?** Include the things that feel meaningful even when they require effort.
 
-Then do it before you feel completely ready.
+In the second, write: **What am I doing only to avoid disappointing someone?** Be fair. Responsibility matters, but fear should not make every decision for you.
 
-You do not need a dramatic reinvention. You need evidence that your choices still belong to you.
+In the third, write: **What am I postponing because I might be a beginner?** The course, the conversation, the creative project, the healthier boundary, the change you keep telling yourself you will make later.
 
-And remember this: clarity often comes after movement, not before it. You may not discover your direction by thinking about it for another hundred nights. You may discover it by taking one meaningful step and noticing what changes.
+Now choose one small action from those answers. Make it specific enough to complete this week. Not someday. Not when motivation arrives. This week.
 
-If everything seems fine but you still feel lost, do not dismiss that feeling. Listen to it without letting it define you.
+Then pay attention to how you feel after doing it. Not whether it impresses anyone. Whether it makes your choices feel a little more like your own.
 
-Your life does not need to look impressive from the outside. It needs to feel honest from the inside.
+You do not need to figure out your entire future tonight. You need one honest step that gives you new information about yourself.
 
-Choose one step. Take it this week. Then choose the next.
+Clarity often follows movement. It does not always arrive before it.
+
+If everything seems fine but you still feel lost, listen to that feeling without allowing it to define you. You are not broken. You may simply have outgrown a direction that once made sense.
+
+Your life does not have to look impressive from the outside. It deserves to feel meaningful from the inside.
+
+Choose one step. Take it this week. And let that step teach you what the next one should be.
 
 **You are not behind. You are allowed to choose your direction again.**
