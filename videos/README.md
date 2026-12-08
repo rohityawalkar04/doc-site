@@ -1,74 +1,46 @@
 # Independent long-form video pipeline
 
-At the repository root, the existing Reels implementation in `pipeline/`
-and this long-form Video implementation in `videos/` are sibling directories.
-The names are intentionally left stable: the six existing Reels schedulers and
-their path references must not be disrupted by a cosmetic folder rename.
+The existing Reels implementation in `pipeline/` and this long-form Video implementation in `videos/` are sibling modules. **Do not edit, import, schedule, or share state with the Reels pipeline.** The six Reels schedulers and their paths remain untouched.
 
-This module is isolated from `pipeline/` (Reels). It owns its own topic bank,
-assets, rendering, validation and publishing code. It does not import or modify
-the Reels pipeline, its state, caches, credentials, scheduler or workflow.
+## Current free/open tooling
 
-## Current static-image build
+- Pillow: original 16:9 illustrated scenes generated locally in the GitHub Actions runner.
+- eSpeak NG: offline English narration; no paid voice API or account.
+- FFmpeg: scene motion, subtitles, audio normalization, MP4 encoding and technical QA.
+- Python/PyYAML: topic, storyboard and manifest processing.
+- GitHub Actions artifacts: downloadable review output (7-day retention).
+- YouTube Data API: optional upload only, using the separate `VIDEO_YOUTUBE_*` secrets.
 
-The first long-form video is **Why You Feel Lost Even When Everything Seems Fine**
-(English, 3–5 minutes, 16:9).
+No cloud inference API, paid subscription, stock footage API, Mac runner, or model-hosted GPU is required for this baseline. GitHub-hosted standard Linux runners provide CPU compute, not a general-purpose GPU; large text-to-video models are therefore not part of this free CI path.
 
-The manual workflow is `.github/workflows/long-form-video.yml`. Select the
-`video-isolation-poc` branch in GitHub Actions and run **Independent long-form
-video build and publish**.
+## Audience-quality improvements in this branch
 
-The build currently uses:
+1. Every scene receives a restrained Ken Burns push/pull instead of remaining a still frame.
+2. Narration is paced more slowly, with a lower eSpeak pitch and amplitude tuned for less rushed delivery.
+3. Captions are split into shorter phrases (up to eight words) for easier reading.
+4. Voice audio is normalized toward -16 LUFS; optional background music is mixed quietly when an approved local music file is supplied in the manifest.
+5. A 1280x720 high-contrast thumbnail is generated from the video's own original artwork.
+6. The build checks 16:9 resolution, 30fps, audio presence and duration before creating the artifact.
+7. Upload is opt-in and defaults to `false`; generated videos are review artifacts until explicitly approved.
 
-- Seven original, locally drawn cinematic illustrations generated with Pillow.
-  They are stylized illustrations, not photorealistic AI images or stock photos.
-- Offline English narration using eSpeak NG on the GitHub-hosted Ubuntu runner.
-- Captions generated from the narration text and a scene timeline matched to
-  the measured narration duration.
-- FFmpeg rendering to 1920x1080, 30 fps, H.264/AAC MP4.
-- A final technical QA gate for duration, resolution and frame rate.
+## Current limitations (honest)
 
-No LTX weights, image-generation model weights, cloud image API, paid API,
-stock-photo download or Mac self-hosted runner is needed for this static build.
-GitHub-hosted runner package downloads happen on GitHub's machines, not over
-the user's mobile data connection.
+The visuals are original illustrated artwork, not photorealistic AI-generated footage. Ken Burns motion improves pacing but is not equivalent to generated character motion or real b-roll. eSpeak NG remains recognizably synthetic. Captions are estimated from narration duration and word count rather than forced-aligned to phonemes, so human review is still required. No background music is bundled; only add music with clear reuse rights.
 
-**Quality limitation:** eSpeak NG is a clearly synthetic voice, and the images
-are designed illustrations. This is a low-download, end-to-end engineering
-baseline, not yet the final cinematic quality bar. Listen to the full narration
-and inspect the complete MP4 before making it public. The current build does
-not add background music; no unlicensed track is silently substituted.
+## Run
 
-CI syntax-checks the generator, renderer and uploader modules, runs the existing renderer unit tests, and validates the Video/Reels boundary. These checks do not execute model inference.
+Use the manual workflow **Independent long-form video build and publish**. Leave `publish=false` for the first run. Review the MP4, thumbnail, captions and QA report before any public release.
 
-## Build and publish safety
+To upload later, configure only the independent `VIDEO_YOUTUBE_CLIENT_ID`, `VIDEO_YOUTUBE_CLIENT_SECRET`, and `VIDEO_YOUTUBE_REFRESH_TOKEN` secrets. The uploader verifies the authenticated channel name before upload. Reels credentials are never reused.
 
-- The workflow is manual only; there is no schedule and no automatic publish.
-- `publish` defaults to `false`; the MP4 and QA report are saved as a workflow
-  artifact for review.
-- To enable upload, configure three **separate** repository secrets:
-  `VIDEO_YOUTUBE_CLIENT_ID`, `VIDEO_YOUTUBE_CLIENT_SECRET`, and
-  `VIDEO_YOUTUBE_REFRESH_TOKEN`. Do not copy, rename or modify any Reels
-  secrets.
-- The uploader checks that the authenticated channel title contains
-  `Gita & Grit` before attempting an upload.
-- Visibility defaults to `unlisted`; selecting `public` is an explicit
-  publishing decision at workflow dispatch.
-- The uploader is resumable and reports the resulting YouTube URL.
-- The workflow uses its own concurrency group and does not invoke the Reels
-  workflow or touch its publishing ledger.
+## Project map
 
-## Monday: motion-generation qualification
-
-LTX-2.3 MLX int4 remains a separate qualification candidate. Do not download
-its model weights on mobile data. On Wi-Fi, first inspect the exact model pack,
-disk requirement, resumable download behavior and license, then benchmark on
-the M4. Do not merge motion generation into this pipeline until the benchmark
-and human visual QA pass.
-
-## Existing research
-
-- `content/first-video-script.md`: narration script.
-- `config/first-video-storyboard.yaml`: scene brief and prompts.
-- `motion/README.md`: LTX-2.3 motion qualification notes.
-- `benchmarks/`: isolated model benchmark scripts.
+- `config/topics.yaml`: independent long-form topic bank.
+- `config/first-video-storyboard.yaml`: scene-by-scene visual plan.
+- `content/first-video-script.md`: voiceover script.
+- `generate_static_assets.py`: offline scene illustrations.
+- `generate_narration.py`: narration, captions and scene manifest.
+- `render.py`: animated scene rendering and final MP4.
+- `generate_thumbnail.py`: YouTube thumbnail.
+- `validate.py`: topic and Reels-isolation checks.
+- `publish_youtube.py`: isolated optional uploader.
