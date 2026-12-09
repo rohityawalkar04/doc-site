@@ -12,8 +12,8 @@ on:
       count:
         description: "Number of Hindi reels to build"
         required: true
-        default: "1"
-        type: string
+        default: 1
+        type: number
 
 permissions:
   contents: read
@@ -86,9 +86,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PYTHONUNBUFFERED: "1"
         run: |
+          REEL_COUNT="${{ inputs.count || '1' }}"
           python -m reelforge.cli render \
             --format hindi \
-            --count "${{ inputs.count }}" \
+            --count "$REEL_COUNT" \
             --from-beats \
             --stop-on-error
 
