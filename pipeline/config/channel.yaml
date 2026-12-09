@@ -43,6 +43,41 @@ formats:
     script: {min_scenes: 13, max_scenes: 14, target_seconds: 50, min_seconds: 45}
     captions: {mode: auto}          # ass karaoke if libass exists, else PNG cards
     publish: {thumbnail: false}
+  hindi:
+    visuals:
+      width: 1080
+      height: 1920
+      provider: ai_cartoon
+      ai_backend: cloudflare
+    script: {min_scenes: 13, max_scenes: 14, target_seconds: 50, min_seconds: 40}
+    publish: {thumbnail: false}
+    voice:
+      engine: edge
+      name: hi-IN-MadhurNeural
+      rate: "-8%"
+      pitch: "-2Hz"
+      piper_model: assets/piper/hi_IN-rohan-medium.onnx
+    captions:
+      enabled: true
+      mode: auto
+      font: NotoSansDevanagari
+      size: 76
+      uppercase: false
+      per_word: false
+      accent_hook: false
+      max_words_per_line: 4
+      max_chars_per_line: 24
+      primary: "&H004DD8FF"
+      secondary: "&H00FFFFFF"
+      outline: "&H00101010"
+      outline_width: 7
+      y: 1230
+      slide_px: 22
+      slide_s: 0.18
+    paths:
+      work: work/hindi
+      out: out/hindi
+      db: work/hindi-reelforge.db
   video:
     visuals:
       width: 1920
