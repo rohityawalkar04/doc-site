@@ -41,15 +41,15 @@ jobs:
       - name: Install render dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-noto-core >/dev/null
           pip install --quiet -r requirements.txt
 
       - name: Install Devanagari caption font
         run: |
           mkdir -p assets/fonts
-          curl -L --fail --retry 3 \
-            "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwght%5D.ttf" \
-            -o assets/fonts/NotoSansDevanagari-Regular.ttf
+          FONT_PATH="$(fc-match -f '%{file}\n' 'Noto Sans Devanagari' | head -n 1)"
+          test -s "$FONT_PATH"
+          cp "$FONT_PATH" assets/fonts/NotoSansDevanagari-Regular.ttf
           test -s assets/fonts/NotoSansDevanagari-Regular.ttf
 
       - name: Validate repository configuration
