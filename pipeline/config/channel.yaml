@@ -40,10 +40,12 @@ script:
 formats:
   reel:
     visuals: {width: 1080, height: 1920}
+    audio: {playback_speed: 1.25}
     script: {min_scenes: 13, max_scenes: 14, target_seconds: 50, min_seconds: 45}
     captions: {mode: auto}          # ass karaoke if libass exists, else PNG cards
     publish: {thumbnail: false}
   hindi:
+    audio: {playback_speed: 1.25}
     visuals:
       width: 1080
       height: 1920
