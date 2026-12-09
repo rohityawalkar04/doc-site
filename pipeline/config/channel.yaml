@@ -58,7 +58,7 @@ formats:
       pitch: "-2Hz"
       piper_model: assets/piper/hi_IN-rohan-medium.onnx
     captions:
-      enabled: true
+      enabled: false
       mode: auto
       font: NotoSansDevanagari
       size: 76
