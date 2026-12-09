@@ -46,7 +46,6 @@ formats:
   hindi:
     visuals: {width: 1080, height: 1920}
     script: {min_scenes: 13, max_scenes: 14, target_seconds: 50, min_seconds: 40}
-    captions: {mode: auto}
     publish: {thumbnail: false}
     voice:
       engine: edge
