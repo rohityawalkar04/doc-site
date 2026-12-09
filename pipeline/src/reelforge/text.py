@@ -11,12 +11,18 @@ homes, so no caller changes.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 
 
 def slug(text: str, limit: int = 52) -> str:
     """Lowercase, dash-separated, safe as a filename."""
-    s = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+    original = text or ""
+    s = re.sub(r"[^a-z0-9]+", "-", original.lower()).strip("-")
+    # Devanagari and other non-Latin titles can sanitize to an empty string.
+    # Keep filenames deterministic and non-empty without losing title identity.
+    if not s:
+        s = "reel-" + hashlib.sha1(original.encode("utf-8")).hexdigest()[:10]
     if len(s) <= limit:
         return s
     cut = s[:limit]
