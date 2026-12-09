@@ -562,10 +562,17 @@
       "published_at_utc": "2026-12-08T16:36:33+00:00",
       "title": "Ten minutes on the first day save the other six",
       "video_id": "7KVkdDQpoB0"
+    },
+    {
+      "topic_id": "say-less-and-finish-more",
+      "published_at": "2026-12-09",
+      "published_at_utc": "2026-12-09T04:35:47+00:00",
+      "title": "Say less and finish more",
+      "video_id": "KYi2Qt3vtx0"
     }
   ],
   "last_published": {
-    "reel": "2026-12-08",
+    "reel": "2026-12-09",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
