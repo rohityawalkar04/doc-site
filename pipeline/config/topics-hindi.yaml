@@ -1,0 +1,43 @@
+# Curated Hindi motivational storytelling topics. Narration is written for speech,
+# not translated line-by-line. Visual prompts stay in English for image models.
+topics:
+  - id: mitti-ka-ghada
+    kind: hindi-motivation-story
+    title: कुम्हार की आख़िरी चोट
+    angle: एक छोटी कहानी जो धैर्य, अभ्यास और असफलता को नया अर्थ देती है।
+    hashtags:
+      - "#HindiMotivation"
+      - "#MotivationalStory"
+      - "#LifeLessons"
+      - "#Discipline"
+      - "#Shorts"
+      - "#HindiKahani"
+    beats:
+      - n: एक गाँव में एक बूढ़ा कुम्हार था, जो हर घड़ा बड़े धैर्य से बनाता था।
+        v: elderly Indian potter shaping clay on a traditional pottery wheel
+      - n: उसका शागिर्द जल्दी सीखना चाहता था, लेकिन उसके घड़े बार-बार टेढ़े हो जाते।
+        v: young apprentice looking disappointed at a crooked clay pot
+      - n: एक दिन उसने गुस्से में कहा, गुरुजी, मुझसे यह काम कभी नहीं होगा।
+        v: frustrated young apprentice speaking to a calm elderly potter
+      - n: कुम्हार ने जवाब नहीं दिया, बस उसे एक अधूरा घड़ा थमा दिया।
+        v: unfinished clay pot held gently in an old craftsman's hands
+      - n: फिर बोला, इसे देखो, इसमें कमी है, लेकिन इसकी कहानी खत्म नहीं हुई।
+        v: close up of unfinished clay pot on a wooden workbench
+      - n: शागिर्द बोला, पर यह तो बिगड़ चुका है, इसे फेंक देना चाहिए।
+        v: apprentice pointing at an imperfect clay pot
+      - n: कुम्हार मुस्कुराया, मिट्टी बिगड़ती नहीं, बस दोबारा गूँथी जाती है।
+        v: potter kneading and reshaping a lump of wet clay
+      - n: उसने समझाया, हर टेढ़ा घड़ा तुम्हें हाथ का एक नया सबक देता है।
+        v: hands carefully correcting the shape of a clay vessel
+      - n: अगली सुबह शागिर्द फिर चाक के सामने बैठा, इस बार बिना जल्दबाज़ी के।
+        v: apprentice returning to pottery wheel at sunrise in a village workshop
+      - n: उसका घड़ा फिर परफेक्ट नहीं था, मगर कल से बेहतर ज़रूर था।
+        v: slightly imperfect but improved handmade clay pot
+      - n: गुरु ने कहा, जीत एक ही दिन में अच्छा बनने में नहीं है।
+        v: elderly potter encouraging apprentice with a gentle smile
+      - n: जीत हर दिन टूटकर भी सीखने और फिर से शुरू करने में है।
+        v: apprentice confidently shaping a new pot with warm sunlight
+      - n: आज हार मिली है तो खुद को मत फेंको, अपनी कोशिश को फिर से गढ़ो।
+        v: finished pottery arranged in a warm rustic Indian workshop
+      - n: क्योंकि इंसान भी मिट्टी जैसा है, सही मेहनत उसे नया आकार दे सकती है।
+        v: artisan holding a finished clay pot toward golden morning light
