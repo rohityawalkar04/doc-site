@@ -101,13 +101,25 @@ jobs:
           path: pipeline/assets/cache/ai
           key: hi-ai-${{ hashFiles('pipeline/config/topics-hindi.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Verify Hindi MP4 outputs
+        if: always()
+        run: |
+          echo "Hindi output directory: $(pwd)/out/hindi"
+          mkdir -p out/hindi
+          find out/hindi -maxdepth 1 -type f -name '*.mp4' -size +0c -print
+          if ! find out/hindi -maxdepth 1 -type f -name '*.mp4' -size +0c -print -quit | grep -q .; then
+            echo "ERROR: No non-empty Hindi MP4 was generated."
+            find out/hindi -maxdepth 2 -type f -print || true
+            exit 1
+          fi
+          ls -lh out/hindi
+
       - name: Upload Hindi MP4s for review
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hindi-reels
-          path: |
-            pipeline/out/hindi/*.mp4
-            pipeline/out/hindi/*.json
-          if-no-files-found: warn
+          name: hindi-reels-${{ github.run_number }}
+          path: pipeline/out/hindi/
+          if-no-files-found: error
+          compression-level: 0
           retention-days: 14
