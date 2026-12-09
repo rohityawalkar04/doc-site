@@ -102,6 +102,9 @@ def final(video: Path, voice: Path, captions, music: Path | None,
     sr = int(cfg.get("audio.sample_rate", 48000))
     vol = float(cfg.get("audio.music_volume", 0.30))
     duck = bool(cfg.get("audio.duck", True))
+    playback_speed = float(cfg.get("audio.playback_speed", 1.0))
+    if not 0.5 <= playback_speed <= 2.0:
+        raise ValueError(f"audio.playback_speed must be between 0.5 and 2.0, got {playback_speed}")
 
     pngs = captions if isinstance(captions, list) else None
     ass = captions if isinstance(captions, Path) else None
@@ -176,12 +179,18 @@ def final(video: Path, voice: Path, captions, music: Path | None,
     # Single-pass loudnorm to -16 LUFS / -1.5 dBTP: YouTube and Instagram both
     # normalise, and a quiet upload just loses to a loud neighbour.
     lufs = float(cfg.get("audio.target_lufs", -16))
-    achain += f";[a0]loudnorm=I={lufs}:TP=-1.5:LRA=11[a]"
+    achain += f";[a0]loudnorm=I={lufs}:TP=-1.5:LRA=11[a0n]"
+
+    # Apply speed after compositing so narration, music, scene cuts, zooms and
+    # any burned-in captions stay synchronised. The source-generation stages
+    # are unaffected; this changes only the finished reel playback duration.
+    vchain += f";[v]setpts=PTS/{playback_speed:.4f}[vfast]"
+    achain += f";[a0n]atempo={playback_speed:.4f}[afast]"
 
     cmd += [
         "-filter_complex", vchain + ";" + achain,
-        "-map", "[v]", "-map", "[a]",
-        "-t", f"{total_seconds:.3f}",
+        "-map", "[vfast]", "-map", "[afast]",
+        "-t", f"{total_seconds / playback_speed:.3f}",
         "-r", str(fps),
         "-c:v", "libx264", "-preset", str(cfg.get("visuals.final_preset", "veryfast")),
         "-crf", str(cfg.get("visuals.final_crf", 19)),
