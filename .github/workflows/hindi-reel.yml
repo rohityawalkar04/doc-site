@@ -3,6 +3,10 @@ name: hindi-reel
 # Independent Hindi storytelling builder. It never touches the English reel
 # schedule, English topic queue, published ledger, or YouTube credentials.
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hindi-reel.yml'
   workflow_dispatch:
     inputs:
       count:
@@ -73,14 +77,6 @@ jobs:
           restore-keys: |
             hi-ai-${{ hashFiles('pipeline/config/topics-hindi.yaml') }}-
             hi-ai-
-
-      - name: Check image generation credentials
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN"; exit 1; }
 
       - name: Build Hindi storytelling reels (no publishing)
         env:
