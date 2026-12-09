@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/hindi-reel.yml'
       - 'pipeline/src/reelforge/text.py'
+      - 'pipeline/config/channel.yaml'
   workflow_dispatch:
     inputs:
       count:
