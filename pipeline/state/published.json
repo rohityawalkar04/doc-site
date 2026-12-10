@@ -577,10 +577,17 @@
       "title": "Urgency is a feeling other people can install",
       "video_id": "C75zQiGifzc",
       "schedule_slot_ist": "2026-12-09 22:00"
+    },
+    {
+      "topic_id": "the-mood-is-not-a-precondition",
+      "published_at": "2026-12-10",
+      "published_at_utc": "2026-12-10T02:31:05+00:00",
+      "title": "The mood is not a precondition",
+      "video_id": "gsINsJE4riE"
     }
   ],
   "last_published": {
-    "reel": "2026-12-09",
+    "reel": "2026-12-10",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
