@@ -1674,3 +1674,41 @@ topics:
   - n: Put one small session in tomorrow, before you close this
     v: a knob turned a quarter way
   theme: restart
+- id: the-first-version-is-not-a-verdict
+  title: The first version is not a verdict
+  angle: Hiding the work protects your estimate of it, not the work. The version nobody sees cannot be
+    corrected, and the fear is usually of discovering a guess rather than of being judged.
+  hashtags:
+  - '#creativity'
+  - '#feedback'
+  - '#shipping'
+  - '#mindset'
+  - '#discipline'
+  beats:
+  - n: You keep the work hidden until it is good enough to defend
+    v: an unlit candle on a plain table
+  - n: The fear is not judgement, it is finding out you guessed
+    v: a figure carrying a wide box alone
+  - n: Show one person the rough version and ask one question
+    v: a kitchen timer on a plain counter
+  - n: Name what you want feedback on, or you will get something else
+    v: a hand closing a laptop slowly
+  - n: Send it before the second edit, not after the fifth
+    v: a stamped envelope on a table
+  - n: Write the criticism you fear, then test whether it is true
+    v: a person standing up from a chair
+  - n: Collect three reactions and look for the repeat
+    v: a hand pointing at a single word
+  - n: Fix one thing per round, not everything at once
+    v: a small plant in a plain pot
+  - n: Keep a list of what people ignore, it is data
+    v: a hand holding an open door
+  - n: Publish the version you would defend in one sentence
+    v: a hand opening a small notebook
+  - n: Ask the person who will still be there next year
+    v: a hand setting a cup down on a desk
+  - n: The work gets better in public, not in the drawer
+    v: a figure walking downhill, unhurried
+  - n: Show it now, while changing it is still easy
+    v: a hand pushing a window open
+  theme: feedback
