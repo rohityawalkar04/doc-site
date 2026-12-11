@@ -44,19 +44,36 @@ formats:
     captions: {mode: auto}          # ass karaoke if libass exists, else PNG cards
     publish: {thumbnail: false}
   hindi:
-    audio: {playback_speed: 1.25}
+    # Natural-speed narration with slightly slower TTS and restrained music.
+    audio: {playback_speed: 1.0, music_volume: 0.14, target_lufs: -14}
     visuals:
       width: 1080
       height: 1920
       provider: ai_cartoon
       ai_backend: cloudflare
+      style_prompt: >-
+        cinematic photorealistic Indian rural storytelling, premium film still,
+        natural skin and fabric textures, expressive authentic faces, atmospheric
+        volumetric light, rich realistic earth-tone colour grade, dramatic depth
+        of field, carefully composed vertical 9:16 frame, one clear focal subject,
+        coherent period-appropriate Indian village environment, realistic props,
+        no text, no letters, no captions, no logos, no watermark
+      ai_frame_prompt: >-
+        cinematic photorealistic wholesome Indian rural film still, natural
+        documentary realism, tasteful warm colour grading, no text, no logo:
+      preset: fast
+      crf: 17
+      final_preset: medium
+      final_crf: 17
+      zoom_rate: 0.0010
+      zoom_max: 1.14
     script: {min_scenes: 13, max_scenes: 14, target_seconds: 50, min_seconds: 40}
     publish: {thumbnail: false}
     voice:
       engine: edge
       name: hi-IN-MadhurNeural
-      rate: "-8%"
-      pitch: "-2Hz"
+      rate: "-4%"
+      pitch: "-3Hz"
       piper_model: assets/piper/hi_IN-rohan-medium.onnx
     captions:
       enabled: false

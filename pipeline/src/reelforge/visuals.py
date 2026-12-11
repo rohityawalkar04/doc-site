@@ -406,23 +406,20 @@ RISKY_WORDS = {"hand", "hands", "fingers", "palm", "body", "flesh", "skin", "nud
 FRAME = "children's storybook illustration, flat vector, wholesome, plain background: "
 
 
-def _framed(prompt: str) -> str:
-    """Wrap the prompt so a safety classifier reads it as illustration.
-
-    Adding explicit benign context works far better than deleting words - deleting
-    "hand" from "a hand receiving a coin" removes the subject and you get nonsense.
-    """
-    return FRAME + prompt
+def _framed(prompt: str, cfg=None) -> str:
+    """Add a benign style frame without overriding a format-specific art direction."""
+    frame = (cfg.get("visuals.ai_frame_prompt") if cfg is not None else None) or FRAME
+    return frame + " " + prompt
 
 
-def _sanitise_prompt(prompt: str) -> str:
+def _sanitise_prompt(prompt: str, cfg=None) -> str:
     """Last resort: benign framing plus the words most likely to trip a filter."""
     kept = [w for w in prompt.split() if w.strip(",.!?").lower() not in RISKY_WORDS]
     text = " ".join(kept)
     # tidy artefacts left by removing a word ("a a" / leading article before a verb)
     text = re.sub(r"\b(a|an|the)\s+(?=(a|an|the)\b)", "", text)
     text = re.sub(r"\s{2,}", " ", text).strip()
-    return _framed(text)
+    return _framed(text, cfg)
 
 
 def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None = None) -> Path | None:
@@ -461,8 +458,8 @@ def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None =
     # ("a hand receiving a single gold coin" was rejected as NSFW). Retrying the
     # identical prompt cannot help, so rephrase and try again before giving up -
     # a gradient scene next to twelve illustrations looks broken.
-    attempts = [payload, {**payload, "prompt": _framed(prompt)}]
-    soft = _sanitise_prompt(prompt)
+    attempts = [payload, {**payload, "prompt": _framed(prompt, cfg)}]
+    soft = _sanitise_prompt(prompt, cfg)
     if soft not in (prompt, attempts[1]["prompt"]):
         attempts.append({**payload, "prompt": soft})
 

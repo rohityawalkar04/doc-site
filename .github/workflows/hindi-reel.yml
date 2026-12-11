@@ -8,7 +8,9 @@ on:
     paths:
       - '.github/workflows/hindi-reel.yml'
       - 'pipeline/src/reelforge/text.py'
+      - 'pipeline/src/reelforge/visuals.py'
       - 'pipeline/config/channel.yaml'
+      - 'pipeline/config/topics-hindi.yaml'
   workflow_dispatch:
     inputs:
       count:
@@ -16,6 +18,11 @@ on:
         required: true
         default: 1
         type: number
+      topic:
+        description: "Hindi topic ID to render (defaults to aakhri-beej)"
+        required: false
+        default: "aakhri-beej"
+        type: string
 
 permissions:
   contents: read
@@ -89,8 +96,10 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           REEL_COUNT="${{ inputs.count || '1' }}"
+          REEL_TOPIC="${{ inputs.topic || 'aakhri-beej' }}"
           python -m reelforge.cli render \
             --format hindi \
+            --topic "$REEL_TOPIC" \
             --count "$REEL_COUNT" \
             --from-beats \
             --stop-on-error
