@@ -606,10 +606,18 @@
       "published_at_utc": "2026-12-10T14:32:34+00:00",
       "title": "The first version is not a verdict",
       "video_id": "bH-lSJMJrHA"
+    },
+    {
+      "topic_id": "the-question-you-are-avoiding-has-a-person-attached",
+      "published_at": "2026-12-11",
+      "published_at_utc": "2026-12-11T00:34:31+00:00",
+      "title": "The question you are avoiding has a person attached",
+      "video_id": "du7eBRt7-1k",
+      "schedule_slot_ist": "2026-12-11 06:00"
     }
   ],
   "last_published": {
-    "reel": "2026-12-10",
+    "reel": "2026-12-11",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
