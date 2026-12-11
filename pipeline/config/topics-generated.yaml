@@ -1750,3 +1750,41 @@ topics:
   - n: Send the question you have been drafting for a week
     v: a hand reaching for a door handle
   theme: asking
+- id: the-cost-of-the-tab-you-keep-reopening
+  title: The cost of the tab you keep reopening
+  angle: Multitasking is switching with a cost attached to every switch. One finished thing beats five
+    started things, and the switching is what makes the day feel wasted.
+  hashtags:
+  - '#focus'
+  - '#discipline'
+  - '#deepwork'
+  - '#motivation'
+  - '#mindset'
+  beats:
+  - n: You did seven things today and finished none of them
+    v: a calendar with one empty square
+  - n: Busy feels like progress and leaves you nothing to show
+    v: a clock with its hands near midnight
+  - n: Write the one thing that would make today count
+    v: a stamped envelope on a table
+  - n: Close every window that is not part of that thing
+    v: a person standing up from a chair
+  - n: Put the phone in another room, not on the desk
+    v: a hand pointing at a single word
+  - n: Work in one block and let the messages wait
+    v: a small plant in a plain pot
+  - n: When you drift, note the drift and return without judging
+    v: a hand holding an open door
+  - n: Stop at a point you can explain to yourself tomorrow
+    v: a hand opening a small notebook
+  - n: Leave the next step written down where you sit
+    v: a hand setting a cup down on a desk
+  - n: Count finished things, not hours spent looking busy
+    v: a pencil drawing a single straight line
+  - n: Repeat the same single block at the same hour tomorrow
+    v: a shoe placed at the edge of a path
+  - n: One finished thing changes the day more than ten started ones
+    v: a path opening into a wide field
+  - n: Finish it badly today, then finish it better tomorrow
+    v: a pen held above a blank page
+  theme: one-thing-at-a-time
