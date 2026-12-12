@@ -1,42 +1,21 @@
 # Isolated Cartoon Story Reel Pipeline
 
-This directory is a standalone pipeline. It does not import from or modify the existing ReelForge/English/Hindi pipelines.
+This is a standalone, manually triggered 3D cartoon story pipeline. It does not import, modify, or publish through the existing ReelForge, English, or Hindi pipelines.
 
-## Current implementation stage
+## Trial contract
+- English only; 40–45 seconds; vertical 9:16 output.
+- Blender-generated scene animation, with a distinct visual beat for each narration segment.
+- Articulated stylized characters, story props, camera reframing, and timed captions.
+- Zero paid APIs; Edge TTS is used as a no-key narration backend.
+- Manual GitHub Actions dispatch and artifact download only; no automatic publishing.
+- All code, assets, outputs, and caches remain isolated under `cartoon_story/`.
 
-The first implementation establishes a manually triggered, artifact-only CI path and an isolated 3D scene renderer. It is a technical pilot, not a claim of production-grade character animation. Rendering time and voice quality must be benchmarked before increasing visual complexity.
+## Rendering and performance
+The renderer produces 8 fps animated 3D frames at 480×854, then FFmpeg upscales and encodes a 12 fps, 720×1280 MP4. This is a quality/performance compromise for free GitHub-hosted runners, not Pixar-level production. The first run must be reviewed for render time, character quality, motion continuity, captions, and audio sync.
 
-## Contract
-
-- English only for the current trial-and-error phase.
-- 40–45 seconds; vertical video.
-- 3D cartoon characters, simple gestures, camera changes and scene lighting.
-- Manual GitHub Actions dispatch only; no publishing integration.
-- No paid APIs, no existing repository secrets, no existing pipeline imports.
-- Generated English MP4 is uploaded as a workflow artifact.
-- All outputs and caches are isolated under `cartoon_story/` and `cartoon-story-` artifact/cache names.
-
-## Run locally (optional)
-
-Install Blender, FFmpeg and Python 3.11+, then:
-
+## Local run
+Install Blender, FFmpeg (including libass for subtitles), and Python 3.11+:
 ```bash
 python -m pip install -r requirements-cartoon.txt
 python cartoon_story/scripts/run_pipeline.py --language en --output cartoon_story/output
 ```
-
-The runner uses Edge TTS as an optional no-key voice backend. Its availability, voice quality and commercial-use terms must be independently checked before monetized use. If unavailable, the build fails clearly rather than silently producing a silent reel.
-
-## First pilot story
-
-The bundled story is a short emotional story about a child who learns that a small act of kindness can change someone's day. Edit only the isolated JSON story file to change the script.
-
-## Next gates
-
-1. Benchmark the 40–45 second render on GitHub-hosted Ubuntu.
-2. Review English narration delivery and pacing.
-3. Review character continuity, gestures and emotional readability.
-4. Only then expand the character rig, environments, and shot language.
-
-
-The renderer now uses eight 3D story keyframes with FFmpeg camera motion instead of rendering every output frame in Blender.
