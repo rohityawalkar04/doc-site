@@ -56,21 +56,46 @@ def main() -> None:
         check=True,
     )
     rendered_frames = sorted(frames_dir.glob("frame_*.png"))
-    expected_frames = duration * int(story["fps"])
-    if len(rendered_frames) != expected_frames:
+    shot_count = 8
+    if len(rendered_frames) != shot_count:
         raise SystemExit(
-            f"Blender did not render the complete scene: "
-            f"expected {expected_frames} PNG frames, found {len(rendered_frames)}."
+            f"Blender did not render all keyframes: "
+            f"expected {shot_count} PNG images, found {len(rendered_frames)}."
         )
+
     final_video = work / f"cartoon-story-{language}.mp4"
-    # Pad narration with silence if it is shorter than the visual timeline.
+    fps = int(story["fps"])
+    width, height = int(story["width"]), int(story["height"])
+    shot_frames = duration * fps // shot_count
+    inputs = []
+    filters = []
+    video_labels = []
+    for index, frame_path in enumerate(rendered_frames):
+        inputs.extend(["-loop", "1", "-framerate", str(fps),
+                       "-t", str(duration / shot_count), "-i", str(frame_path)])
+        label = f"v{index}"
+        filters.append(
+            f"[{index}:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
+            f"crop={width}:{height},"
+            f"zoompan=z='min(zoom+0.0007,1.07)':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+            f"d={shot_frames}:s={width}x{height}:fps={fps},setsar=1[{label}]"
+        )
+        video_labels.append(f"[{label}]")
+
+    filters.append(
+        "".join(video_labels) +
+        f"concat=n={shot_count}:v=1:a=0[vout]"
+    )
+    # Animate the rendered 3D keyframes with lightweight FFmpeg camera motion.
     subprocess.run(
-        [ffmpeg, "-y", "-framerate", str(int(story["fps"])),
-         "-i", str(frames_dir / "frame_%04d.png"), "-i", str(audio_path),
-         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
-         "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac",
-         "-b:a", "128k", "-af", f"apad,atrim=0:{duration}",
-         "-t", str(duration), "-movflags", "+faststart", str(final_video)],
+        [ffmpeg, "-y", *inputs, "-i", str(audio_path),
+         "-filter_complex", ";".join(filters),
+         "-map", "[vout]", "-map", f"{shot_count}:a:0",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+         "-af", f"apad,atrim=0:{duration}", "-t", str(duration),
+         "-movflags", "+faststart", str(final_video)],
         check=True,
     )
     subprocess.run(
