@@ -52,7 +52,7 @@ def main():
     with srt.open("w",encoding="utf-8") as f:
         for i,line in enumerate(lines,1):
             start=(i-1)*duration/len(lines); end=i*duration/len(lines)
-            f.write(f"{i}\\n{stamp(start)} --> {stamp(end)}\\n{line}\\n\\n")
+            f.write(f"{i}\n{stamp(start)} --> {stamp(end)}\n{line}\n\n")
     video=a.output/"cartoon-story-en.mp4"
     # Encode the actual animated frames, not zoomed still images.
     run([ffmpeg,"-y","-framerate",str(frame_rate),"-i",str(frames/"frame_%04d.png"),
