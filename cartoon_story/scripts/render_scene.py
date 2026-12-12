@@ -93,11 +93,13 @@ def main():
     scene.render.resolution_percentage = 100
     scene.render.fps = fps
     scene.frame_end = frames
-    scene.render.image_settings.file_format = "FFMPEG"
-    scene.render.ffmpeg.format = "MPEG4"
-    scene.render.ffmpeg.codec = "H264"
-    scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-    scene.render.filepath = str(Path(args.output).resolve())
+    # Blender 5 removed the legacy FFMPEG image-output mode. Render a PNG
+    # image sequence instead; FFmpeg assembles it into the final MP4.
+    frames_dir = Path(args.output).resolve().parent / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.filepath = str(frames_dir / "frame_")
 
     blue = material("Aarav_blue", (0.12, 0.36, 0.78))
     warm = material("Elder_warm", (0.78, 0.43, 0.22))
