@@ -1,11 +1,6 @@
 name: Cartoon Story Reel (Isolated)
 
 on:
-  push:
-    paths:
-      - ".github/workflows/cartoon-story.yml"
-      - "cartoon_story/**"
-      - "requirements-cartoon.txt"
   workflow_dispatch:
     inputs:
       language:
@@ -21,12 +16,12 @@ permissions:
 
 concurrency:
   group: cartoon-story-${{ github.ref }}-${{ inputs.language }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   render-cartoon-story:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
