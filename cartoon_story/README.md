@@ -37,3 +37,6 @@ The bundled story is a short emotional story about a child who learns that a sma
 2. Review English narration delivery and pacing.
 3. Review character continuity, gestures and emotional readability.
 4. Only then expand the character rig, environments, and shot language.
+
+
+The renderer now uses eight 3D story keyframes with FFmpeg camera motion instead of rendering every output frame in Blender.
