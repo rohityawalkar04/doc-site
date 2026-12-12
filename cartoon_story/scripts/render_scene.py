@@ -91,6 +91,9 @@ def main():
         raise RuntimeError(f"No supported Eevee render engine found: {sorted(available_engines)}")
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.resolution_percentage = 100
+    # Render only a small set of high-quality story keyframes; FFmpeg animates them.
+    if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = 8
     scene.render.fps = fps
     scene.frame_end = frames
     # Blender 5 removed the legacy FFMPEG image-output mode. Render a PNG
@@ -154,8 +157,16 @@ def main():
     world.color = (0.12, 0.16, 0.24)
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "Medium High Contrast"
-    scene.frame_set(1)
-    bpy.ops.render.render(animation=True)
+    # Eight representative story moments replace hundreds of expensive full frames.
+    shot_count = 8
+    for shot in range(shot_count):
+        frame = max(1, min(frames, round((shot + 0.5) * frames / shot_count)))
+        scene.frame_set(frame)
+        # Subtle reframing makes the stills feel like separate camera shots.
+        camera.location.x = (-0.22, 0.12, -0.08, 0.18, -0.16, 0.10, -0.10, 0.0)[shot]
+        camera.data.ortho_scale = (6.2, 6.0, 6.3, 5.9, 6.1, 5.8, 6.2, 5.9)[shot]
+        scene.render.filepath = str(frames_dir / f"frame_{shot + 1:04d}.png")
+        bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
