@@ -8,12 +8,12 @@ The first implementation establishes a manually triggered, artifact-only CI path
 
 ## Contract
 
+- English only for the current trial-and-error phase.
 - 40–45 seconds; vertical video.
-- Separate Hindi and English renders.
 - 3D cartoon characters, simple gestures, camera changes and scene lighting.
 - Manual GitHub Actions dispatch only; no publishing integration.
 - No paid APIs, no existing repository secrets, no existing pipeline imports.
-- Generated MP4s are uploaded as workflow artifacts.
+- Generated English MP4 is uploaded as a workflow artifact.
 - All outputs and caches are isolated under `cartoon_story/` and `cartoon-story-` artifact/cache names.
 
 ## Run locally (optional)
@@ -22,7 +22,7 @@ Install Blender, FFmpeg and Python 3.11+, then:
 
 ```bash
 python -m pip install -r requirements-cartoon.txt
-python cartoon_story/scripts/run_pipeline.py --language both --output cartoon_story/output
+python cartoon_story/scripts/run_pipeline.py --language en --output cartoon_story/output
 ```
 
 The runner uses Edge TTS as an optional no-key voice backend. Its availability, voice quality and commercial-use terms must be independently checked before monetized use. If unavailable, the build fails clearly rather than silently producing a silent reel.
@@ -34,6 +34,6 @@ The bundled story is a short emotional story about a child who learns that a sma
 ## Next gates
 
 1. Benchmark the 40–45 second render on GitHub-hosted Ubuntu.
-2. Review Hindi pronunciation and English delivery.
+2. Review English narration delivery and pacing.
 3. Review character continuity, gestures and emotional readability.
 4. Only then expand the character rig, environments, and shot language.
