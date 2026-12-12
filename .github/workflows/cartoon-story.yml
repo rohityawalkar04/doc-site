@@ -1,6 +1,11 @@
 name: Cartoon Story Reel (Isolated)
 
 on:
+  push:
+    paths:
+      - ".github/workflows/cartoon-story.yml"
+      - "cartoon_story/**"
+      - "requirements-cartoon.txt"
   workflow_dispatch:
     inputs:
       language:
