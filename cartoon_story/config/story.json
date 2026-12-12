@@ -1,0 +1,36 @@
+{
+  "duration_seconds": 42,
+  "fps": 12,
+  "width": 720,
+  "height": 1280,
+  "title": {
+    "en": "A Small Kindness",
+    "hi": "छोटी सी kindness"
+  },
+  "voices": {
+    "en": "en-US-AvaNeural",
+    "hi": "hi-IN-SwaraNeural"
+  },
+  "scripts": {
+    "en": [
+      "Every morning, Aarav passed the same old man sitting alone.",
+      "One day, he noticed the man was trying to fix a broken paper kite.",
+      "Aarav was already late. He stopped anyway.",
+      "They worked together. A little tape, a little patience, and a lot of laughter.",
+      "The kite finally rose into the sky.",
+      "The old man's eyes lit up. He had not smiled like that in weeks.",
+      "Aarav reached school late, but carried something bigger than a perfect record.",
+      "Never underestimate a small kindness. It may become someone's brightest moment."
+    ],
+    "hi": [
+      "हर सुबह, आरव एक बुज़ुर्ग व्यक्ति को अकेले बैठे देखता था।",
+      "एक दिन उसने देखा, वे अपनी टूटी हुई पतंग ठीक करने की कोशिश कर रहे थे।",
+      "आरव को देर हो रही थी। फिर भी वह रुक गया।",
+      "दोनों ने मिलकर पतंग ठीक की। थोड़ा धागा, थोड़ा धैर्य और ढेर सारी हँसी।",
+      "आख़िरकार पतंग आसमान में उड़ने लगी।",
+      "बुज़ुर्ग की आँखों में चमक लौट आई। कई दिनों बाद उनके चेहरे पर मुस्कान थी।",
+      "आरव स्कूल देर से पहुँचा, लेकिन अपने साथ एक अनमोल एहसास लेकर।",
+      "एक छोटी सी दयालुता को कभी छोटा मत समझो। यह किसी का दिन रोशन कर सकती है।"
+    ]
+  }
+}
