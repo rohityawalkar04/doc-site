@@ -34,6 +34,7 @@ def main() -> None:
     story = json.loads(STORY_PATH.read_text(encoding="utf-8"))
     languages = ("en", "hi") if args.language == "both" else (args.language,)
     args.output.mkdir(parents=True, exist_ok=True)
+    duration = int(story["duration_seconds"])
 
     for language in languages:
         lines = story["scripts"][language]
@@ -53,12 +54,14 @@ def main() -> None:
             check=True,
         )
         final_video = work / f"cartoon-story-{language}.mp4"
+        # Pad the narration tail with silence instead of truncating the 42s animation
+        # when the spoken script is shorter than the visual timeline.
         subprocess.run(
             [ffmpeg, "-y", "-i", str(silent_video), "-i", str(audio_path),
              "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
              "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac",
-             "-b:a", "128k", "-shortest", "-movflags", "+faststart",
-             str(final_video)],
+             "-b:a", "128k", "-af", f"apad,atrim=0:{duration}",
+             "-t", str(duration), "-movflags", "+faststart", str(final_video)],
             check=True,
         )
         subprocess.run(
