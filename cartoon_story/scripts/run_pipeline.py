@@ -45,17 +45,21 @@ def main() -> None:
     asyncio.run(make_voice(narration, voice, audio_path))
 
     scene_script = CARTOON / "scripts" / "render_scene.py"
-    silent_video = work / "silent.mp4"
+    frames_dir = work / "frames"
+    if frames_dir.exists():
+        shutil.rmtree(frames_dir)
+    frames_dir.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [blender, "-b", "--python", str(scene_script), "--",
-         "--language", language, "--output", str(silent_video),
+         "--language", language, "--output", str(work / "silent.mp4"),
          "--story", str(STORY_PATH)],
         check=True,
     )
     final_video = work / f"cartoon-story-{language}.mp4"
     # Pad narration with silence if it is shorter than the visual timeline.
     subprocess.run(
-        [ffmpeg, "-y", "-i", str(silent_video), "-i", str(audio_path),
+        [ffmpeg, "-y", "-framerate", str(int(story["fps"])),
+         "-i", str(frames_dir / "frame_%04d.png"), "-i", str(audio_path),
          "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264",
          "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac",
          "-b:a", "128k", "-af", f"apad,atrim=0:{duration}",
