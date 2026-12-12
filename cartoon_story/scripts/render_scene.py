@@ -81,7 +81,14 @@ def main():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    # Ubuntu runners may ship Blender versions before EEVEE Next was introduced.
+    available_engines = {item.identifier for item in scene.render.bl_rna.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in available_engines:
+        scene.render.engine = "BLENDER_EEVEE"
+    else:
+        raise RuntimeError(f"No supported Eevee render engine found: {sorted(available_engines)}")
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.resolution_percentage = 100
     scene.render.fps = fps
