@@ -213,12 +213,7 @@ def main():
         else:
             key(kite,s,loc=(1.6,-.2,4.6)); key(kite,e,loc=(1.6,-.2,5.1))
             key(aarav["head"],s,rot=(0,0,0)); key(aarav["head"],e,rot=(0,0,.18))
-    # Keep all animation interpolation smooth and render the complete timeline.
-    for obj in scene.objects:
-        if obj.animation_data and obj.animation_data.action:
-            for fc in obj.animation_data.action.fcurves:
-                for kp in fc.keyframe_points:
-                    kp.interpolation="BEZIER"
+    # Blender's default Bezier interpolation keeps the keyed motion smooth.
     for frame in range(1,total+1):
         scene.frame_set(frame)
         scene.render.filepath=str(Path(a.output).resolve().parent/"frames"/f"frame_{frame:04d}.png")
