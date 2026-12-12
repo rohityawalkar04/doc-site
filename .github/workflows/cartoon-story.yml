@@ -1,9 +1,6 @@
 name: Cartoon Story Reel (Isolated)
 
 on:
-  push:
-    paths:
-      - "cartoon_story/README.md"
   workflow_dispatch:
     inputs:
       language:
