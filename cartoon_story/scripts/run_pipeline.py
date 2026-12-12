@@ -55,6 +55,13 @@ def main() -> None:
          "--story", str(STORY_PATH)],
         check=True,
     )
+    rendered_frames = sorted(frames_dir.glob("frame_*.png"))
+    expected_frames = duration * int(story["fps"])
+    if len(rendered_frames) != expected_frames:
+        raise SystemExit(
+            f"Blender did not render the complete scene: "
+            f"expected {expected_frames} PNG frames, found {len(rendered_frames)}."
+        )
     final_video = work / f"cartoon-story-{language}.mp4"
     # Pad narration with silence if it is shorter than the visual timeline.
     subprocess.run(
