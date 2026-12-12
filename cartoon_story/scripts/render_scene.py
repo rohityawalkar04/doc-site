@@ -108,7 +108,7 @@ def animate_character(p, x, height, start, end, walk=False, gesture=False, kneel
         if walk:
             for f in range(start,end,8):
                 phase=(f-start)/8
-                key(leg,f,rot=(0,0,math.sin(phase*math.pi)*.28*(1 if side==1 else -1)))
+                key(leg,f,rot=(0,0,math.sin(phase*math.pi/2)*.28*(1 if side==1 else -1)))
     if kneel:
         key(p["torso"],mid,loc=(x,0,height*1.0),rot=(math.radians(-12),0,0))
         key(p["head"],mid,loc=(x,-.04,height*1.8),rot=(math.radians(18),0,0))
