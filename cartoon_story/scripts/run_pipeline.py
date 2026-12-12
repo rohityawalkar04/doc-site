@@ -71,8 +71,7 @@ def main() -> None:
     filters = []
     video_labels = []
     for index, frame_path in enumerate(rendered_frames):
-        inputs.extend(["-loop", "1", "-framerate", str(fps),
-                       "-t", str(duration / shot_count), "-i", str(frame_path)])
+        inputs.extend(["-loop", "1", "-framerate", "1", "-t", "1", "-i", str(frame_path)])
         label = f"v{index}"
         filters.append(
             f"[{index}:v]scale={width}:{height}:force_original_aspect_ratio=increase,"
