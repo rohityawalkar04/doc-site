@@ -1,14 +1,11 @@
 {
   "duration_seconds": 42,
-  "fps": 12,
+  "render_fps": 8,
+  "output_fps": 12,
   "width": 720,
   "height": 1280,
-  "title": {
-    "en": "A Small Kindness"
-  },
-  "voices": {
-    "en": "en-US-AvaNeural"
-  },
+  "title": {"en": "A Small Kindness"},
+  "voices": {"en": "en-US-AvaNeural"},
   "scripts": {
     "en": [
       "Every morning, Aarav passed the same old man sitting alone.",
