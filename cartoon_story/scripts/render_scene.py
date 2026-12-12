@@ -130,11 +130,8 @@ def main():
     key(elder, frames, location=(0.72, 0, 1.12))
     for frame in range(1, frames + 1, 48):
         key(kite, frame, rotation=(0, math.sin(frame/fps)*0.18, math.radians(25)))
-    for obj in (aarav, aarav_head, elder, elder_head, kite):
-        if obj.animation_data and obj.animation_data.action:
-            for fc in obj.animation_data.action.fcurves:
-                for point in fc.keyframe_points:
-                    point.interpolation = "BEZIER"
+    # Keep Blender's default keyframe interpolation. Blender 5 uses layered
+    # Actions and no longer exposes the legacy Action.fcurves collection.
 
     bpy.ops.object.camera_add(location=(0, -11.5, 2.4))
     camera = bpy.context.object
