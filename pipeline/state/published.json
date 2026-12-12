@@ -629,10 +629,17 @@
       "published_at_utc": "2026-12-11T15:53:05+00:00",
       "title": "The day is decided before the messages start",
       "video_id": "6hunoc8mBYA"
+    },
+    {
+      "topic_id": "silence-is-a-decision-with-a-long-invoice",
+      "published_at": "2026-12-12",
+      "published_at_utc": "2026-12-12T03:06:00+00:00",
+      "title": "Silence is a decision with a long invoice",
+      "video_id": "jCCFtP3jKnc"
     }
   ],
   "last_published": {
-    "reel": "2026-12-11",
+    "reel": "2026-12-12",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
