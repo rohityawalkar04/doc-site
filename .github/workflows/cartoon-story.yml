@@ -4,14 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       language:
-        description: Which language build to render
+        description: Language for the trial build
         required: true
         type: choice
         options:
-          - both
           - en
-          - hi
-        default: both
+        default: en
 
 permissions:
   contents: read
@@ -43,16 +41,16 @@ jobs:
       - name: Install isolated dependencies
         run: python -m pip install -r requirements-cartoon.txt
 
-      - name: Render selected language versions
+      - name: Render English trial version
         run: |
           python cartoon_story/scripts/run_pipeline.py \
-            --language "${{ inputs.language }}" \
+            --language "en" \
             --output cartoon_story/output
 
-      - name: Upload MP4 artifacts (manual publishing only)
+      - name: Upload MP4 artifact (manual publishing only)
         uses: actions/upload-artifact@v4
         with:
-          name: cartoon-story-${{ inputs.language }}-${{ github.run_number }}
+          name: cartoon-story-en-${{ github.run_number }}
           path: cartoon_story/output/**/*.mp4
           if-no-files-found: error
           retention-days: 7
