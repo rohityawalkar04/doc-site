@@ -658,6 +658,14 @@
       "published_at_utc": "2026-12-13T07:47:54+00:00",
       "title": "The crash is scheduled by the calendar you ignored",
       "video_id": "mdCA9QqVraA"
+    },
+    {
+      "topic_id": "the-outcome-is-a-rumour-the-effort-is-a-fact",
+      "published_at": "2026-12-13",
+      "published_at_utc": "2026-12-13T10:22:08+00:00",
+      "title": "The outcome is a rumour, the effort is a fact",
+      "video_id": "EfbmxatfAxU",
+      "schedule_slot_ist": "2026-12-13 14:00"
     }
   ],
   "last_published": {
