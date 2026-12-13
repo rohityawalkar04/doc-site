@@ -651,10 +651,17 @@
       "title": "The course was never the work",
       "video_id": "y6JXRU_PENw",
       "schedule_slot_ist": "2026-12-13 02:00"
+    },
+    {
+      "topic_id": "the-crash-is-scheduled-by-the-calendar-you-ignored",
+      "published_at": "2026-12-13",
+      "published_at_utc": "2026-12-13T07:47:54+00:00",
+      "title": "The crash is scheduled by the calendar you ignored",
+      "video_id": "mdCA9QqVraA"
     }
   ],
   "last_published": {
-    "reel": "2026-12-12",
+    "reel": "2026-12-13",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
