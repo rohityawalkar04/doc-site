@@ -666,10 +666,18 @@
       "title": "The outcome is a rumour, the effort is a fact",
       "video_id": "EfbmxatfAxU",
       "schedule_slot_ist": "2026-12-13 14:00"
+    },
+    {
+      "topic_id": "you-are-explaining-yourself-into-a-negotiation",
+      "published_at": "2026-12-14",
+      "published_at_utc": "2026-12-14T02:06:50+00:00",
+      "title": "You are explaining yourself into a negotiation",
+      "video_id": "YjgDeXnm8bk",
+      "schedule_slot_ist": "2026-12-14 06:00"
     }
   ],
   "last_published": {
-    "reel": "2026-12-13",
+    "reel": "2026-12-14",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
