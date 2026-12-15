@@ -681,10 +681,18 @@
       "published_at_utc": "2026-12-14T16:12:28+00:00",
       "title": "Write it down and the loop stops humming",
       "video_id": "HavuJ4gMM9k"
+    },
+    {
+      "topic_id": "stay-in-the-room-for-one-more-minute",
+      "published_at": "2026-12-15",
+      "published_at_utc": "2026-12-15T13:25:56+00:00",
+      "title": "Stay in the room for one more minute",
+      "video_id": "aVY_sVrlgIk",
+      "schedule_slot_ist": "2026-12-15 18:00"
     }
   ],
   "last_published": {
-    "reel": "2026-12-14",
+    "reel": "2026-12-15",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
