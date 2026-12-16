@@ -1,38 +1,41 @@
 {
-  "title": "The Boy Who Stopped Breaking Promises to Himself",
+  "title": "The Call He Kept Putting Off",
   "duration_seconds": 45,
   "voice": "en-US-AndrewNeural",
-  "protagonist": "The exact same 24-year-old South Asian man in every shot: warm medium-brown skin, short slightly wavy black hair, expressive dark brown eyes, charcoal hoodie, dark trousers, realistic natural proportions. Preserve identical face, hair, age and clothing across all scenes.",
+  "voice_rate": "+0%",
+  "voice_pitch": "-2Hz",
+  "protagonist": "One consistent 25-year-old South Asian man named Aarav, warm medium-brown skin, short slightly wavy black hair, expressive dark brown eyes, clean-shaven, wearing the exact same muted forest-green overshirt over a charcoal T-shirt and dark trousers in every scene. Keep identical facial structure, hairstyle, age and outfit across every shot. Cinematic stylized 3D animated feature-film character, realistic anatomy and expressive subtle facial acting.",
+  "visual_style": "Premium stylized 3D animated feature-film look, emotionally authentic acting, realistic skin and fabric shading, carefully composed cinematic frames, volumetric practical lighting, shallow depth of field, subtle film grain, rich but restrained color grade, 9:16 portrait framing. No text, no logos, no watermark, no extra fingers, no distorted faces.",
   "scenes": [
     {
       "seconds": 8,
-      "narration": "Every night, he made the same promise. Tomorrow, he would wake early, focus, and finally become someone he was proud of.",
-      "caption": "Every night, he promised himself: tomorrow.",
-      "visual": "Interior, small modern bedroom at 1 AM. The protagonist sits at a wooden desk in three-quarter profile, shoulders slumped, staring at an open notebook with unfinished goals. A phone glows beside his hand. Rain on the window, deep midnight blue and amber practical lamp light, intimate close-up, cinematic shallow depth of field. This is clearly a bedroom desk scene, not an alley or street."
+      "narration": "Dad called every Sunday. And every Sunday, Aarav said the same thing: I'll call you back when I'm less busy.",
+      "caption": "“I’ll call you when I’m less busy.”",
+      "visual": "Night interior, small apartment living room. Aarav sits at a cluttered desk with laptop open, phone vibrating beside a cold cup of coffee showing an incoming call but with no readable text or UI. He glances at it, tired and distracted, then turns back to the laptop. Over-the-shoulder medium shot, cool monitor light against a warm desk lamp, intimate and lonely."
     },
     {
       "seconds": 9,
-      "narration": "But morning came. He silenced the alarm, reached for his phone, and let another day slip away. Each broken promise made the next one harder.",
-      "caption": "Morning came. The excuses came back.",
-      "visual": "Same protagonist in the same bedroom at sunrise, sitting on the edge of an unmade bed, one hand turning off a ringing alarm clock on a bedside table, the other reaching toward a phone. Sleepy disappointed expression, warm sunrise stripes through curtains, medium side angle. Clearly show bed, alarm clock and bedside table; no alley, no outdoor street."
+      "narration": "Then one Sunday, the call didn't come. The silence felt strange. He opened their chat and saw the last message: Just wanted to hear your voice.",
+      "caption": "Then, one Sunday… the phone stayed silent.",
+      "visual": "Early morning in the same apartment. Aarav sits on the edge of his bed holding his phone with both hands, staring at it with a growing worried expression. Soft pale dawn light, close-up over his shoulder, screen glow reflected in his eyes but absolutely no legible text. Quiet, empty room, emotionally restrained."
     },
     {
       "seconds": 9,
-      "narration": "Then one morning, he stopped planning a perfect life. He chose one promise so small he could keep it: get out of bed and put his feet on the floor.",
-      "caption": "So he made one promise. Just one.",
-      "visual": "Same protagonist, close cinematic side view, sitting upright on the edge of the bed with both feet firmly touching the floor, hands resting on knees, looking toward a bright window with a nervous but determined expression. Golden sunrise, hopeful warm light, uncluttered bedroom, emotional close-up on face and hands. Distinct composition from previous shots."
+      "narration": "He called back. No answer. For the first time, he noticed how many little moments he'd traded for things that could wait.",
+      "caption": "Some moments don’t wait forever.",
+      "visual": "Aarav standing by the apartment window, phone held to his ear after an unanswered call, eyes moist but not crying dramatically. City waking up outside in soft focus. Tight profile close-up, a small reflection of his face in the glass, muted blue dawn shifting toward warm light."
     },
     {
       "seconds": 10,
-      "narration": "The next day, he kept it. He made his bed, finished one small task, and wrote it down. Nobody noticed. But he did.",
-      "caption": "One small promise. Kept.",
-      "visual": "Same protagonist now alert and focused at a clean wooden desk in a bright daytime home workspace. Over-the-shoulder composition showing his hand checking one completed item in a notebook, neatly made bed visible softly in background, gentle natural daylight, small genuine smile, cinematic medium shot. No phone in his hand."
+      "narration": "A few minutes later, his phone rang. Dad. Aarav answered before the second ring. And this time, he didn't rush the conversation.",
+      "caption": "This time, he stayed on the call.",
+      "visual": "Aarav seated by the window, phone to his ear, relief and affection slowly softening his face into a genuine smile. Warm sunlight reaches his face. Medium close-up with natural hand gesture, eyes listening, lived-in apartment details, gentle cinematic camera angle."
     },
     {
       "seconds": 9,
-      "narration": "He wasn't becoming perfect. He was becoming someone he could rely on. Confidence isn't built by what you promise. It's built by what you keep.",
-      "caption": "Self-trust is built one action at a time.",
-      "visual": "Same protagonist in charcoal hoodie walking with calm confidence along a real city park path at sunrise, trees framing the path, warm golden backlight, subtle breeze, relaxed shoulders and a quiet determined expression. Wide cinematic shot with depth and atmosphere. Clearly an outdoor park walkway, not a narrow alley."
+      "narration": "You don't always need more time. Sometimes, you just need to give someone the time you already have. Call them today.",
+      "caption": "Don’t wait for a quieter day. Call today.",
+      "visual": "Aarav walking outside in a sunlit neighborhood park, phone lowered in his hand, peaceful thoughtful expression and a faint smile. Warm golden-hour backlight, trees moving gently in the breeze, wide vertical shot with cinematic depth, hopeful but understated ending."
     }
   ]
 }
