@@ -38,11 +38,15 @@ def fetch_scene(prompt, style, dest, index):
             with Image.open(dest) as im:
                 im.verify()
             with Image.open(dest) as im:
-                if im.width < 640 or im.height < 1000:
-                    raise RuntimeError(f"Image resolution too small: {im.size}")
+                # Pollinations currently commonly returns portrait 576x1024 even when
+                # 720x1280 is requested. This is a valid 9:16 source and is safely
+                # upscaled by the scene renderer; reject only genuinely undersized art.
+                image_size = im.size
+                if im.width < 540 or im.height < 960:
+                    raise RuntimeError(f"Image resolution too small: {image_size}")
                 if max(ImageStat.Stat(im.convert("RGB")).stddev) < 8:
                     raise RuntimeError("Image appears blank or nearly uniform.")
-            print(f"Validated scene {index}: {im.size if 'im' in locals() else 'image'}")
+            print(f"Validated scene {index}: {image_size[0]}x{image_size[1]}")
             return
         except Exception as exc:
             last = exc
