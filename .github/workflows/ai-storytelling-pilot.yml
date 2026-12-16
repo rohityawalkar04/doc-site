@@ -1,6 +1,8 @@
 name: AI Storytelling Pilot (Isolated)
 
 on:
+  push:
+    branches: [ai-storytelling-pilot]
   workflow_dispatch:
 
 permissions:
