@@ -11,13 +11,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ai-storytelling-pilot-${{ github.sha }}
+  group: ai-storytelling-pilot-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
