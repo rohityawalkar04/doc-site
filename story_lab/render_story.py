@@ -152,8 +152,14 @@ def fetch_scene(prompt: str, dest: Path, index: int) -> None:
             return
         except Exception as exc:
             last = exc
+            status = getattr(getattr(exc, "response", None), "status_code", None)
             print(f"Scene {index}, attempt {attempt}/3 failed: {exc}", file=sys.stderr)
-            time.sleep(attempt * 3)
+            if status in (402, 403):
+                print(f"Scene {index}: provider quota/access denied; switching immediately to local illustration.", file=sys.stderr)
+                make_local_scene(dest, index)
+                return
+            if attempt < 3:
+                time.sleep(attempt * 3)
     print(f"Scene {index}: remote generation unavailable ({last}); using local illustrated fallback.", file=sys.stderr)
     make_local_scene(dest, index)
     with Image.open(dest) as im:
