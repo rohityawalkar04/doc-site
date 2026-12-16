@@ -1,0 +1,38 @@
+{
+  "title": "The Boy Who Stopped Breaking Promises to Himself",
+  "duration_seconds": 45,
+  "voice": "en-US-AndrewNeural",
+  "protagonist": "A 24-year-old South Asian man with warm medium-brown skin, short slightly wavy black hair, expressive dark brown eyes, a simple charcoal hoodie and dark trousers. Keep his face, hairstyle and clothes identical in every scene.",
+  "scenes": [
+    {
+      "seconds": 8,
+      "narration": "Every night, he made the same promise: tomorrow, I'll change.",
+      "caption": "Every night, he promised to change.",
+      "visual": "The protagonist sits alone at a small desk late at night, unfinished notebook and phone beside him, tired and disappointed expression, moody blue window light, intimate cinematic composition."
+    },
+    {
+      "seconds": 9,
+      "narration": "But every morning, he pressed snooze, made excuses, and let himself down again.",
+      "caption": "Then morning came. And the excuses returned.",
+      "visual": "The same protagonist in the same modest bedroom at sunrise, reaching toward a ringing alarm and turning away, warm morning light contrasting with his frustration, cinematic medium shot."
+    },
+    {
+      "seconds": 9,
+      "narration": "One day, he stopped trying to fix his whole life. He made one small promise: get out of bed.",
+      "caption": "So he made one promise. Just one.",
+      "visual": "The same protagonist sits on the edge of his bed, feet touching the floor, determined but nervous, soft golden sunrise, hopeful cinematic close-up."
+    },
+    {
+      "seconds": 10,
+      "narration": "The next day, he kept another. Then another. Small actions began to change how he saw himself.",
+      "caption": "One small promise. Then another.",
+      "visual": "The same protagonist writing in a notebook at a tidy desk in daylight, a simple checked task list, focused expression, warm natural light, cinematic over-the-shoulder composition."
+    },
+    {
+      "seconds": 9,
+      "narration": "He finally understood: self-trust isn't built by what you promise. It's built by what you do.",
+      "caption": "Self-trust is built by what you do.",
+      "visual": "The same protagonist walking confidently into a glowing sunrise on a quiet city street, relaxed shoulders and calm hopeful expression, cinematic wide shot, emotional uplifting ending."
+    }
+  ]
+}
