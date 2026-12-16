@@ -1,0 +1,49 @@
+name: AI Storytelling Pilot (Isolated)
+
+on:
+  push:
+    branches: [ai-storytelling-pilot]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-storytelling-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: story_lab/requirements.txt
+
+      - name: Install isolated dependencies
+        run: python -m pip install -r story_lab/requirements.txt
+
+      - name: Render AI storytelling pilot
+        run: python story_lab/render_story.py --output story_lab/output
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-storytelling-pilot-${{ github.run_number }}
+          path: story_lab/output/ai-storytelling-pilot.mp4
+          if-no-files-found: error
+          retention-days: 7
