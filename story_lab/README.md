@@ -1,14 +1,17 @@
 # AI Storytelling Pilot (Isolated)
 
-A standalone English-first cinematic Shorts builder. This directory and its workflow are independent of ReelForge, the existing cartoon-story workflow, and the long-form video pipeline.
+A standalone English-first cinematic Shorts builder. This pipeline remains independent of ReelForge, the existing cartoon-story workflow, and the long-form video pipeline.
 
 ## Pilot contract
-- 45 seconds, vertical 9:16, 720x1280, 12 fps.
-- Five cinematic AI-generated scene images with a shared protagonist description.
-- Gentle per-scene camera motion, Edge TTS narration, timed captions, and final audio/video validation.
-- Uses the public Pollinations image endpoint without repository secrets. It is a free public service, not an uptime guarantee; rate limits or service changes can fail a render.
-- Manual GitHub Actions trigger only. No YouTube credentials, uploads, schedules, or publishing.
-- MP4 is uploaded as a downloadable workflow artifact.
+- 45 seconds, vertical 9:16, 720x1280, 24 fps.
+- Five AI-generated cinematic scene images with a repeated protagonist identity and a shared visual style.
+- Slow camera movement and short cross-dissolves between scenes.
+- Edge TTS narration with configurable rate/pitch, readable timed captions, and an original synthesized ambient music bed.
+- Voice compression, audio limiting, H.264/AAC playback compatibility, and full-file decode validation.
+- If AI image generation fails, the render stops instead of silently publishing primitive placeholder artwork.
+- Uses the public Pollinations image endpoint without repository secrets. It is a free public service, not an uptime guarantee; rate limits or service changes can stop a render.
+- Manual publishing only. No YouTube credentials, uploads, schedules, or publishing.
+- MP4 is uploaded as a downloadable GitHub Actions artifact.
 
 ## Run locally
 Install Python 3.11+, FFmpeg, then:
@@ -18,4 +21,4 @@ python story_lab/render_story.py --output story_lab/output
 ```
 
 ## Review criteria
-Check character consistency, image quality, story clarity, narration pronunciation, caption timing, audio sync, render duration, and whether the ending delivers a clear emotional payoff. A successful build is not automatically a successful story; review the MP4 before publishing.
+A successful build is not automatically a successful story. Review character consistency (the image service cannot guarantee exact identity across independent generations), visual quality, story clarity, narration delivery, music level, caption timing, audio sync, and emotional payoff before publishing.
