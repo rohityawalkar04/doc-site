@@ -2,37 +2,37 @@
   "title": "The Boy Who Stopped Breaking Promises to Himself",
   "duration_seconds": 45,
   "voice": "en-US-AndrewNeural",
-  "protagonist": "A 24-year-old South Asian man with warm medium-brown skin, short slightly wavy black hair, expressive dark brown eyes, a simple charcoal hoodie and dark trousers. Keep his face, hairstyle and clothes identical in every scene.",
+  "protagonist": "The exact same 24-year-old South Asian man in every shot: warm medium-brown skin, short slightly wavy black hair, expressive dark brown eyes, charcoal hoodie, dark trousers, realistic natural proportions. Preserve identical face, hair, age and clothing across all scenes.",
   "scenes": [
     {
       "seconds": 8,
-      "narration": "Every night, he wrote a promise in his notebook. Tomorrow, he would wake early, focus, and finally become someone he was proud of.",
-      "caption": "Every night, he promised to change.",
-      "visual": "The protagonist sits alone at a small desk late at night, unfinished notebook and phone beside him, tired and disappointed expression, moody blue window light, intimate cinematic composition."
+      "narration": "Every night, he made the same promise. Tomorrow, he would wake early, focus, and finally become someone he was proud of.",
+      "caption": "Every night, he promised himself: tomorrow.",
+      "visual": "Interior, small modern bedroom at 1 AM. The protagonist sits at a wooden desk in three-quarter profile, shoulders slumped, staring at an open notebook with unfinished goals. A phone glows beside his hand. Rain on the window, deep midnight blue and amber practical lamp light, intimate close-up, cinematic shallow depth of field. This is clearly a bedroom desk scene, not an alley or street."
     },
     {
       "seconds": 9,
-      "narration": "But each morning, he hit snooze, scrolled his phone, and watched another day disappear. Every broken promise made the next one harder.",
-      "caption": "Then morning came. And the excuses returned.",
-      "visual": "The same protagonist in the same modest bedroom at sunrise, reaching toward a ringing alarm and turning away, warm morning light contrasting with his frustration, cinematic medium shot."
+      "narration": "But morning came. He silenced the alarm, reached for his phone, and let another day slip away. Each broken promise made the next one harder.",
+      "caption": "Morning came. The excuses came back.",
+      "visual": "Same protagonist in the same bedroom at sunrise, sitting on the edge of an unmade bed, one hand turning off a ringing alarm clock on a bedside table, the other reaching toward a phone. Sleepy disappointed expression, warm sunrise stripes through curtains, medium side angle. Clearly show bed, alarm clock and bedside table; no alley, no outdoor street."
     },
     {
       "seconds": 9,
-      "narration": "One quiet morning, he changed the goal. No perfect routine. No dramatic comeback. Just one promise small enough to keep: get out of bed.",
+      "narration": "Then one morning, he stopped planning a perfect life. He chose one promise so small he could keep it: get out of bed and put his feet on the floor.",
       "caption": "So he made one promise. Just one.",
-      "visual": "The same protagonist sits on the edge of his bed, feet touching the floor, determined but nervous, soft golden sunrise, hopeful cinematic close-up."
+      "visual": "Same protagonist, close cinematic side view, sitting upright on the edge of the bed with both feet firmly touching the floor, hands resting on knees, looking toward a bright window with a nervous but determined expression. Golden sunrise, hopeful warm light, uncluttered bedroom, emotional close-up on face and hands. Distinct composition from previous shots."
     },
     {
       "seconds": 10,
-      "narration": "The next day, he made his bed. Then he finished one task. Nobody noticed, but something important was changing inside him.",
-      "caption": "One small promise. Then another.",
-      "visual": "The same protagonist writing in a notebook at a tidy desk in daylight, a simple checked task list, focused expression, warm natural light, cinematic over-the-shoulder composition."
+      "narration": "The next day, he kept it. He made his bed, finished one small task, and wrote it down. Nobody noticed. But he did.",
+      "caption": "One small promise. Kept.",
+      "visual": "Same protagonist now alert and focused at a clean wooden desk in a bright daytime home workspace. Over-the-shoulder composition showing his hand checking one completed item in a notebook, neatly made bed visible softly in background, gentle natural daylight, small genuine smile, cinematic medium shot. No phone in his hand."
     },
     {
       "seconds": 9,
-      "narration": "He wasn't becoming perfect. He was becoming someone he could rely on. Confidence doesn't grow from promises you make. It grows from promises you keep.",
-      "caption": "Self-trust is built by what you do.",
-      "visual": "The same protagonist walking confidently into a glowing sunrise on a quiet city street, relaxed shoulders and calm hopeful expression, cinematic wide shot, emotional uplifting ending."
+      "narration": "He wasn't becoming perfect. He was becoming someone he could rely on. Confidence isn't built by what you promise. It's built by what you keep.",
+      "caption": "Self-trust is built one action at a time.",
+      "visual": "Same protagonist in charcoal hoodie walking with calm confidence along a real city park path at sunrise, trees framing the path, warm golden backlight, subtle breeze, relaxed shoulders and a quiet determined expression. Wide cinematic shot with depth and atmosphere. Clearly an outdoor park walkway, not a narrow alley."
     }
   ]
 }
