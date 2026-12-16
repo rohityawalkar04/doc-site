@@ -135,7 +135,7 @@ def fetch_scene(prompt: str, dest: Path, index: int) -> None:
     last = None
     for attempt in range(1, 4):
         try:
-            response = requests.get(url, timeout=(20, 120), headers={"User-Agent":"StoryLab/1.0"})
+            response = requests.get(url, timeout=(10, 30), headers={"User-Agent":"StoryLab/1.0"})
             response.raise_for_status()
             if not response.headers.get("content-type", "").startswith("image/"):
                 raise RuntimeError("Image service returned a non-image response.")
