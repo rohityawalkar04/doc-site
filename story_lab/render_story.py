@@ -131,7 +131,7 @@ def fetch_scene(prompt: str, dest: Path, index: int) -> None:
         "beautiful cinematic lighting, coherent composition. " + prompt +
         " No text, no logos, no watermark. Character identity must match the supplied description."
     )
-    url = "https://image.pollinations.ai/prompt/" + quote(full, safe="") + "?width=720&height=1280&model=flux&nologo=true"
+    url = "https://image.pollinations.ai/prompt/" + quote(full, safe="") + "?width=720&height=1280&model=flux&nologo=true&seed=" + str(index * 7919)
     last = None
     for attempt in range(1, 4):
         try:
@@ -202,11 +202,11 @@ def main() -> None:
     clips = []
     for i, (scene, img) in enumerate(zip(scenes, image_paths), 1):
         clip = work / f"clip_{i:02}.mp4"
-        frames = int(scene["seconds"]) * 12
+        frames = int(scene["seconds"]) * 24
         # Slow zoom and subtle drift make the still feel like a moving film shot.
         direction = "1" if i % 2 else "-1"
-        zoom = "min(zoom+0.0008,1.07)" if direction == "1" else "if(eq(on,1),1.0,max(zoom-0.0008,1.0))"
-        vf = f"scale=900:1600:force_original_aspect_ratio=increase,crop=900:1600,zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)+sin(on/35)*5':y='ih/2-(ih/zoom/2)':d={frames}:s=720x1280:fps=12,format=yuv420p"
+        zoom = "min(zoom+0.00035,1.07)" if direction == "1" else "if(eq(on,1),1.0,max(zoom-0.00035,1.0))"
+        vf = f"scale=900:1600:force_original_aspect_ratio=increase,crop=900:1600,zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)+sin(on/35)*5':y='ih/2-(ih/zoom/2)':d={frames}:s=720x1280:fps=24,format=yuv420p"
         run(["ffmpeg","-y","-loop","1","-i",str(img),"-vf",vf,"-frames:v",str(frames),
              "-an","-c:v","libx264","-preset","ultrafast","-crf","25",str(clip)])
         clips.append(clip)
@@ -225,8 +225,8 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     subtitles = str(srt.resolve()).replace("\\", "/").replace(":", "\\:")
     run(["ffmpeg","-y","-i",str(silent),"-i",str(voice_file),"-vf",
-         f"subtitles='{subtitles}':force_style='FontName=DejaVu Sans,FontSize=18,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=110'",
-         "-map","0:v:0","-map","1:a:0","-t",str(duration),"-r","12",
+         f"subtitles='{subtitles}':force_style='FontName=DejaVu Sans,FontSize=13,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00101010,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=155'",
+         "-map","0:v:0","-map","1:a:0","-t",str(duration),"-r","24",
          "-c:v","libx264","-preset","ultrafast","-crf","24","-pix_fmt","yuv420p",
          "-c:a","aac","-b:a","128k","-af",f"apad,atrim=0:{duration}",
          "-movflags","+faststart",str(output)])
