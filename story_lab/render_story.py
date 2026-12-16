@@ -21,7 +21,13 @@ def probe(path):
         "-of","json",str(path)], text=True)
     return json.loads(raw)
 
+# The anonymous Pollinations endpoint applies a per-IP free-generation cooldown.
+# Keep requests spaced out so consecutive scenes do not trip its 402 FREE_LIMIT response.
+LAST_IMAGE_SUCCESS_AT = 0.0
+FREE_IMAGE_COOLDOWN_SECONDS = 47
+
 def fetch_scene(prompt, style, dest, index):
+    global LAST_IMAGE_SUCCESS_AT
     full = f"{style} {prompt} Cinematic composition, expressive natural body language, emotionally readable face. " \
            "Same protagonist identity and exact outfit as all other scenes. No typography, captions, logos or watermark."
     # A fixed seed plus a repeated identity block gives the image model the best chance of preserving the character.
@@ -30,7 +36,30 @@ def fetch_scene(prompt, style, dest, index):
     last = None
     for attempt in range(1, 4):
         try:
-            response = requests.get(url, timeout=(15, 75), headers={"User-Agent":"StoryLab/2.0"})
+            # The public free endpoint allows roughly one fresh image per 45 seconds per IP.
+            wait = FREE_IMAGE_COOLDOWN_SECONDS - (time.monotonic() - LAST_IMAGE_SUCCESS_AT)
+            if LAST_IMAGE_SUCCESS_AT and wait > 0:
+                print(f"Pollinations free-tier cooldown: waiting {wait:.1f}s before scene {index}.")
+                time.sleep(wait)
+
+            response = requests.get(url, timeout=(15, 90), headers={"User-Agent":"StoryLab/2.0"})
+            if response.status_code == 402:
+                try:
+                    error = response.json().get("error", {})
+                    error_code = error.get("code", "")
+                    error_message = error.get("message", "Payment required")
+                except ValueError:
+                    error_code, error_message = "", "Payment required"
+                if error_code == "FREE_LIMIT" and attempt < 3:
+                    retry_after = response.headers.get("Retry-After", "")
+                    try:
+                        delay = max(FREE_IMAGE_COOLDOWN_SECONDS, float(retry_after))
+                    except (TypeError, ValueError):
+                        delay = FREE_IMAGE_COOLDOWN_SECONDS
+                    print(f"Pollinations free limit reached; retrying scene {index} in {delay:.0f}s.")
+                    time.sleep(delay)
+                    continue
+                raise RuntimeError(f"Pollinations returned HTTP 402 ({error_code or 'PAYMENT_REQUIRED'}): {error_message}")
             response.raise_for_status()
             if not response.headers.get("content-type","").startswith("image/"):
                 raise RuntimeError("Image provider did not return an image.")
@@ -38,20 +67,20 @@ def fetch_scene(prompt, style, dest, index):
             with Image.open(dest) as im:
                 im.verify()
             with Image.open(dest) as im:
-                # Pollinations currently commonly returns portrait 576x1024 even when
-                # 720x1280 is requested. This is a valid 9:16 source and is safely
-                # upscaled by the scene renderer; reject only genuinely undersized art.
+                # Pollinations commonly returns portrait 576x1024 even when 720x1280 is requested.
+                # This valid 9:16 source is safely upscaled by the scene renderer.
                 image_size = im.size
                 if im.width < 540 or im.height < 960:
                     raise RuntimeError(f"Image resolution too small: {image_size}")
                 if max(ImageStat.Stat(im.convert("RGB")).stddev) < 8:
                     raise RuntimeError("Image appears blank or nearly uniform.")
+            LAST_IMAGE_SUCCESS_AT = time.monotonic()
             print(f"Validated scene {index}: {image_size[0]}x{image_size[1]}")
             return
         except Exception as exc:
             last = exc
             print(f"Scene {index}, attempt {attempt}/3: {exc}", file=sys.stderr)
-            if attempt < 3:
+            if attempt < 3 and not (isinstance(exc, RuntimeError) and "HTTP 402" in str(exc)):
                 time.sleep(attempt * 4)
     # Do not silently ship primitive placeholder art as if it were the requested AI visual quality.
     raise RuntimeError(f"Scene {index} image generation failed after 3 attempts: {last}")
