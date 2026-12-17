@@ -697,10 +697,17 @@
       "title": "You are collecting tools and skipping the craft",
       "video_id": "v45y9c8zHfA",
       "schedule_slot_ist": "2026-12-16 10:00"
+    },
+    {
+      "topic_id": "the-private-promise-is-the-one-that-counts",
+      "published_at": "2026-12-17",
+      "published_at_utc": "2026-12-17T01:17:57+00:00",
+      "title": "The private promise is the one that counts",
+      "video_id": "Mx539tN3svw"
     }
   ],
   "last_published": {
-    "reel": "2026-12-16",
+    "reel": "2026-12-17",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
