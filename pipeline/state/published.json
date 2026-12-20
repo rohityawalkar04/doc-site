@@ -720,10 +720,17 @@
       "title": "The quiet ones are already working",
       "video_id": "RY8GTRoBcNU",
       "schedule_slot_ist": "2026-12-19 02:00"
+    },
+    {
+      "topic_id": "you-answered-the-loud-thing-and-lost-the-day",
+      "published_at": "2026-12-20",
+      "published_at_utc": "2026-12-20T00:47:36+00:00",
+      "title": "You answered the loud thing and lost the day",
+      "video_id": "mAsY1wgPqrY"
     }
   ],
   "last_published": {
-    "reel": "2026-12-19",
+    "reel": "2026-12-20",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
