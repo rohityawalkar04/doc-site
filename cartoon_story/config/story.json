@@ -4,18 +4,18 @@
   "output_fps": 12,
   "width": 720,
   "height": 1280,
-  "title": {"en": "A Small Kindness"},
-  "voices": {"en": "en-US-AvaNeural"},
+  "title": {"en": "The Procrastination Trap"},
+  "voices": {"en": "en-US-GuyNeural"},
   "scripts": {
     "en": [
-      "Every morning, Aarav passed the same old man sitting alone.",
-      "One day, he noticed the man was trying to fix a broken paper kite.",
-      "Aarav was already late. He stopped anyway.",
-      "They worked together. A little tape, a little patience, and a lot of laughter.",
-      "The kite finally rose into the sky.",
-      "The old man's eyes lit up. He had not smiled like that in weeks.",
-      "Aarav reached school late, but carried something bigger than a perfect record.",
-      "Never underestimate a small kindness. It may become someone's brightest moment."
+      "Your exam is tomorrow. And you haven't started.",
+      "Aarav said, just five minutes on his phone. Then an hour disappeared.",
+      "The books stayed closed. The clock kept moving. His stomach sank.",
+      "He wanted to study everything at once, so he started nothing.",
+      "Then he put the phone away and chose just one page.",
+      "Ten minutes became twenty. One problem became three. Small wins built momentum.",
+      "The next morning, he walked in nervous, but prepared.",
+      "You don't need a perfect plan. You need to start. One page. Right now."
     ]
   }
 }
