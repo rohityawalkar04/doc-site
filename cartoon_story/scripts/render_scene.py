@@ -36,8 +36,27 @@ def main():
     a=get_args(); cfg=json.loads(Path(a.story).read_text()); fps=int(cfg["render_fps"]); full_total=int(cfg["duration_seconds"])*fps; total=(a.preview_seconds*fps) if a.preview_seconds else full_total
     sc=bpy.context.scene; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     engines={e.identifier for e in sc.render.bl_rna.properties["engine"].enum_items}
-    sc.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
-    sc.render.resolution_x=480; sc.render.resolution_y=854; sc.render.resolution_percentage=100
+    # GitHub-hosted runners do not expose a GPU. Eevee was falling back to a very
+    # slow software path (~29 seconds per frame in CI). Workbench keeps the real
+    # 3D geometry, materials, camera and keyframed character animation, but uses
+    # a much lighter studio render path suitable for CPU-only CI.
+    if "BLENDER_WORKBENCH" in engines:
+        sc.render.engine="BLENDER_WORKBENCH"
+        shading=sc.display.shading
+        shading.light="STUDIO"
+        shading.studio_light="paint.sl"
+        shading.color_type="MATERIAL"
+        shading.show_shadows=True
+        shading.show_cavity=True
+        shading.cavity_type="BOTH"
+        shading.cavity_ridge_factor=1.15
+        shading.cavity_valley_factor=1.0
+    else:
+        sc.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
+        if hasattr(sc, "eevee") and hasattr(sc.eevee, "taa_render_samples"):
+            sc.eevee.taa_render_samples=8
+    # Render at 360x640 and upscale in FFmpeg to the final 720x1280 delivery size.
+    sc.render.resolution_x=360; sc.render.resolution_y=640; sc.render.resolution_percentage=100
     sc.render.fps=fps; sc.frame_start=1; sc.frame_end=total; sc.render.image_settings.file_format="PNG"
     sc.render.image_settings.color_mode="RGB"; sc.view_settings.view_transform="Standard"
     sc.view_settings.look="Medium High Contrast"; sc.render.filepath=str(Path(a.output).resolve().parent/"frames"/"frame_")
@@ -161,7 +180,7 @@ def main():
     for f in range(1,total+1):
         sc.frame_set(f); sc.render.filepath=str(Path(a.output).resolve().parent/"frames"/f"frame_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
-        if f % 24 == 0 or f == total:
+        if f % 8 == 0 or f == total:
             elapsed=time.perf_counter()-render_started
             print(f"[render-progress] frame={f}/{total} elapsed={elapsed:.1f}s avg_frame={elapsed/f:.2f}s",flush=True)
     print(f"[timing] BLENDER_RENDER_SECONDS={time.perf_counter()-render_started:.1f}",flush=True)
