@@ -6,7 +6,7 @@ from mathutils import Vector
 
 def get_args():
     argv=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
-    p=argparse.ArgumentParser(); p.add_argument("--story",required=True); p.add_argument("--output",required=True)
+    p=argparse.ArgumentParser(); p.add_argument("--story",required=True); p.add_argument("--output",required=True); p.add_argument("--preview-seconds",type=int,default=0)
     return p.parse_args(argv)
 
 def material(name,color,rough=.8,metal=0):
@@ -33,7 +33,7 @@ def key(o,f,loc=None,rot=None,scale=None):
     if scale is not None: o.scale=scale; o.keyframe_insert(data_path="scale",frame=f)
 
 def main():
-    a=get_args(); cfg=json.loads(Path(a.story).read_text()); fps=cfg["render_fps"]; total=cfg["duration_seconds"]*fps
+    a=get_args(); cfg=json.loads(Path(a.story).read_text()); fps=int(cfg["render_fps"]); full_total=int(cfg["duration_seconds"])*fps; total=(a.preview_seconds*fps) if a.preview_seconds else full_total
     sc=bpy.context.scene; bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     engines={e.identifier for e in sc.render.bl_rna.properties["engine"].enum_items}
     sc.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"
@@ -94,9 +94,10 @@ def main():
     bpy.ops.object.camera_add(location=(0,-10,3.0)); cam=bpy.context.object; cam.data.type="ORTHO"; sc.camera=cam
     target=Vector((0,0,1.9)); cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
     # Eight distinct timed beats: phone distraction, panic, decision, focused progress, exam morning.
-    beat=total/8
+    beat=full_total/8
     for i in range(8):
         s=int(1+i*beat); e=min(total,int((i+1)*beat)); mid=(s+e)//2
+        if s>total: continue
         zoom=[6.8,5.8,5.4,5.2,5.0,5.2,6.0,5.0][i]
         cam.data.ortho_scale=zoom; cam.data.keyframe_insert(data_path="ortho_scale",frame=s)
         cam.location.x=[0,.25,-.2,0,-.25,.2,0,0][i]; cam.keyframe_insert(data_path="location",frame=s)
@@ -153,8 +154,13 @@ def main():
         for fc in curves:
             for kp in fc.keyframe_points:
                 kp.interpolation = "BEZIER"
+    render_started=time.perf_counter()
     for f in range(1,total+1):
         sc.frame_set(f); sc.render.filepath=str(Path(a.output).resolve().parent/"frames"/f"frame_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
+        if f % 24 == 0 or f == total:
+            elapsed=time.perf_counter()-render_started
+            print(f"[render-progress] frame={f}/{total} elapsed={elapsed:.1f}s avg_frame={elapsed/f:.2f}s",flush=True)
+    print(f"[timing] BLENDER_RENDER_SECONDS={time.perf_counter()-render_started:.1f}",flush=True)
 
 if __name__=="__main__": main()
