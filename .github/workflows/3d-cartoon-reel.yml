@@ -16,6 +16,7 @@ on:
     paths:
       - "3d_cartoon_reel/**"
       - ".github/workflows/3d-cartoon-reel.yml"
+      - "cartoon_story/scripts/render_scene.py"
 
 permissions:
   contents: read
