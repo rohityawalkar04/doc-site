@@ -1,0 +1,70 @@
+name: 3D Cartoon Reel (Isolated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Pilot story to render
+        required: true
+        type: choice
+        options:
+          - procrastination
+        default: procrastination
+  push:
+    branches:
+      - main
+    paths:
+      - "3d_cartoon_reel/**"
+      - ".github/workflows/3d-cartoon-reel.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 3d-cartoon-reel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render 3D cartoon story
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-cartoon.txt
+
+      - name: Install isolated dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements-cartoon.txt
+
+      - name: Render 3D cartoon reel
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python 3d_cartoon_reel/scripts/run_pipeline.py \
+            --output 3d_cartoon_reel/output
+
+      - name: Verify output exists
+        run: |
+          test -s 3d_cartoon_reel/output/cartoon-story-en.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \
+            3d_cartoon_reel/output/cartoon-story-en.mp4
+
+      - name: Upload MP4 artifact for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3d-cartoon-reel-${{ github.run_number }}
+          path: 3d_cartoon_reel/output/**/*.mp4
+          if-no-files-found: error
+          retention-days: 7
