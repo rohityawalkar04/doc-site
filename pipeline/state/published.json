@@ -734,10 +734,17 @@
       "published_at_utc": "2026-12-21T01:28:14+00:00",
       "title": "Waiting for certainty is the delay",
       "video_id": "blEr5CvzT1Q"
+    },
+    {
+      "topic_id": "you-do-not-need-to-be-picked",
+      "published_at": "2026-12-22",
+      "published_at_utc": "2026-12-22T01:56:34+00:00",
+      "title": "You do not need to be picked",
+      "video_id": "ob-79NriYU4"
     }
   ],
   "last_published": {
-    "reel": "2026-12-21",
+    "reel": "2026-12-22",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
