@@ -10,6 +10,14 @@ on:
         options:
           - procrastination
         default: procrastination
+      mode:
+        description: Render a short preview or the complete reel
+        required: true
+        type: choice
+        options:
+          - preview
+          - full
+        default: preview
   push:
     branches:
       - main
@@ -17,6 +25,8 @@ on:
       - "3d_cartoon_reel/**"
       - ".github/workflows/3d-cartoon-reel.yml"
       - "cartoon_story/scripts/render_scene.py"
+      - "cartoon_story/scripts/run_pipeline.py"
+      - "cartoon_story/config/story.json"
 
 permissions:
   contents: read
@@ -30,14 +40,26 @@ jobs:
     name: Render 3D cartoon story
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      PYTHONUNBUFFERED: "1"
+      RENDER_MODE: ${{ inputs.mode || 'preview' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Cache Ubuntu Blender and FFmpeg packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-apt-blender-ffmpeg-v1
+
       - name: Install Blender and FFmpeg
         run: |
+          set -euo pipefail
+          START=$SECONDS
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg libegl1 libgl1
+          echo "SETUP_APT_SECONDS=$((SECONDS-START))"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -47,25 +69,37 @@ jobs:
           cache-dependency-path: requirements-cartoon.txt
 
       - name: Install isolated dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements-cartoon.txt
+        run: |
+          set -euo pipefail
+          START=$SECONDS
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-cartoon.txt
+          echo "SETUP_PIP_SECONDS=$((SECONDS-START))"
 
       - name: Render 3D cartoon reel
-        env:
-          PYTHONUNBUFFERED: "1"
         run: |
-          python 3d_cartoon_reel/scripts/run_pipeline.py \
-            --output 3d_cartoon_reel/output
+          set -euo pipefail
+          START=$SECONDS
+          if [ "$RENDER_MODE" = "preview" ]; then
+            python 3d_cartoon_reel/scripts/run_pipeline.py --preview-seconds 11 --output 3d_cartoon_reel/output
+            echo "OUTPUT_FILE=3d_cartoon_reel/output/cartoon-story-en-preview.mp4" >> "$GITHUB_ENV"
+          else
+            python 3d_cartoon_reel/scripts/run_pipeline.py --output 3d_cartoon_reel/output
+            echo "OUTPUT_FILE=3d_cartoon_reel/output/cartoon-story-en.mp4" >> "$GITHUB_ENV"
+          fi
+          echo "SETUP_AND_RENDER_TOTAL_SECONDS=$((SECONDS-START))"
 
       - name: Verify output exists
         run: |
-          test -s 3d_cartoon_reel/output/cartoon-story-en.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \
-            3d_cartoon_reel/output/cartoon-story-en.mp4
+          set -euo pipefail
+          test -s "$OUTPUT_FILE"
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$OUTPUT_FILE"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 "$OUTPUT_FILE"
 
       - name: Upload MP4 artifact for review
         uses: actions/upload-artifact@v4
         with:
-          name: 3d-cartoon-reel-${{ github.run_number }}
-          path: 3d_cartoon_reel/output/**/*.mp4
+          name: 3d-cartoon-reel-${{ github.run_number }}-${{ inputs.mode || 'preview' }}
+          path: ${{ env.OUTPUT_FILE }}
           if-no-files-found: error
           retention-days: 7
