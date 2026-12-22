@@ -93,14 +93,17 @@ def main():
     bpy.ops.object.light_add(type="AREA",location=(4,1,5)); fill=bpy.context.object; fill.data.energy=450; fill.data.size=4
     bpy.ops.object.camera_add(location=(0,-10,3.0)); cam=bpy.context.object; cam.data.type="ORTHO"; sc.camera=cam
     target=Vector((0,0,1.9)); cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
-    # Eight distinct timed beats: phone distraction, panic, decision, focused progress, exam morning.
-    beat=full_total/8
-    for i in range(8):
-        s=int(1+i*beat); e=min(total,int((i+1)*beat)); mid=(s+e)//2
+    # Scene timing and camera direction come from the explicit storyboard quality plan.
+    storyboard=cfg.get("storyboard", [])
+    if len(storyboard) != 8:
+        raise SystemExit(f"Expected 8 storyboard beats, got {len(storyboard)}.")
+    for i, scene in enumerate(storyboard):
+        s=max(1,1+int(float(scene["start_seconds"])*fps)); e=min(total,1+int(float(scene["end_seconds"])*fps)); mid=(s+e)//2
         if s>total: continue
-        zoom=[6.8,5.8,5.4,5.2,5.0,5.2,6.0,5.0][i]
+        zoom=float(scene["camera_scale"])
         cam.data.ortho_scale=zoom; cam.data.keyframe_insert(data_path="ortho_scale",frame=s)
-        cam.location.x=[0,.25,-.2,0,-.25,.2,0,0][i]; cam.keyframe_insert(data_path="location",frame=s)
+        cam.location.x=float(scene["camera_x"]); cam.keyframe_insert(data_path="location",frame=s)
+        print(f"[storyboard] scene={i+1} emotion={scene['emotion']} action={scene['action']} camera={scene['camera']}",flush=True)
         if i==0: # direct-to-problem hook; head drops toward phone
             key(head,s,rot=(.18,0,.12)); key(head,e,rot=(.32,0,.18)); key(phone,s,loc=(1.15,-.78,1.43)); key(phone,e,loc=(.65,-.78,1.48))
             key(arms[1],s,rot=(0,0,0)); key(arms[1],e,rot=(0,0,-.9))
