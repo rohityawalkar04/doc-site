@@ -136,9 +136,23 @@ def main():
             key(bag,s,loc=(-1.9,.7,.8)); key(bag,e,loc=(-1.4,.7,.8))
     # Smooth motion curves; render every frame to actual PNGs (not a Ken Burns still).
     for obj in sc.objects:
-        if obj.animation_data and obj.animation_data.action:
-            for fc in obj.animation_data.action.fcurves:
-                for kp in fc.keyframe_points: kp.interpolation="BEZIER"
+        anim = obj.animation_data
+        if not anim or not anim.action:
+            continue
+        action = anim.action
+        # Blender 4.3+ (including 5.x) stores curves in layered channelbags;
+        # Blender 4.2 and earlier expose action.fcurves directly.
+        curves = list(action.fcurves) if hasattr(action, "fcurves") else []
+        if not curves and hasattr(action, "layers"):
+            slot = getattr(anim, "action_slot", None)
+            for layer in action.layers:
+                for strip in layer.strips:
+                    bag = strip.channelbag(slot) if slot else None
+                    if bag:
+                        curves.extend(list(bag.fcurves))
+        for fc in curves:
+            for kp in fc.keyframe_points:
+                kp.interpolation = "BEZIER"
     for f in range(1,total+1):
         sc.frame_set(f); sc.render.filepath=str(Path(a.output).resolve().parent/"frames"/f"frame_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
