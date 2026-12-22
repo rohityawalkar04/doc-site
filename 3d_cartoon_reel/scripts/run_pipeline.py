@@ -20,6 +20,7 @@ DEFAULT_OUTPUT = ROOT / "3d_cartoon_reel" / "output"
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--preview-seconds", type=int, default=0)
     args = parser.parse_args()
     if not ENGINE.is_file():
         raise SystemExit(f"Shared Blender renderer is missing: {ENGINE}")
@@ -30,6 +31,8 @@ def main() -> int:
         "--language", "en",
         "--output", str(args.output),
     ]
+    if args.preview_seconds:
+        command += ["--preview-seconds", str(args.preview_seconds)]
     print("Starting isolated 3D Cartoon Reel render...", flush=True)
     return subprocess.run(command, cwd=ROOT, check=False).returncode
 
