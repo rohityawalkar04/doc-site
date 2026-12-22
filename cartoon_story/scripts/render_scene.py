@@ -1,5 +1,5 @@
 """Animated 3D procrastination story for the isolated cartoon reel pipeline."""
-import argparse, json, math, sys
+import argparse, json, math, sys, time
 from pathlib import Path
 import bpy
 from mathutils import Vector
