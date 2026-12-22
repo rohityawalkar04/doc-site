@@ -11,7 +11,7 @@ on:
           - procrastination
         default: procrastination
       mode:
-        description: Render a short preview or the complete reel
+        description: Render an 8-second optimized preview or the complete reel
         required: true
         type: choice
         options:
@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           START=$SECONDS
           if [ "$RENDER_MODE" = "preview" ]; then
-            python 3d_cartoon_reel/scripts/run_pipeline.py --preview-seconds 11 --output 3d_cartoon_reel/output
+            python 3d_cartoon_reel/scripts/run_pipeline.py --preview-seconds 8 --output 3d_cartoon_reel/output
             echo "OUTPUT_FILE=3d_cartoon_reel/output/cartoon-story-en-preview.mp4" >> "$GITHUB_ENV"
           else
             python 3d_cartoon_reel/scripts/run_pipeline.py --output 3d_cartoon_reel/output
