@@ -1,0 +1,79 @@
+name: Voice Audition Pack (Isolated)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-audition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audition:
+    name: Generate voice comparison samples
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Edge TTS
+        run: python -m pip install --disable-pip-version-check edge-tts
+
+      - name: Generate samples
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p voice-audition-output
+          TEXT="Your exam is tomorrow. You haven't studied—and your phone is still in your hand. Stop waiting for the perfect moment. Start with one page, and build your momentum."
+          voices=(
+            en-US-GuyNeural
+            en-US-AndrewNeural
+            en-US-BrianNeural
+            en-US-ChristopherNeural
+            en-US-EricNeural
+            en-US-RogerNeural
+            en-US-AriaNeural
+            en-US-JennyNeural
+            en-US-MichelleNeural
+            en-US-AnaNeural
+            en-US-EmmaNeural
+            en-US-AvaNeural
+          )
+          : > voice-audition-output/available-voices.txt
+          for voice in "${voices[@]}"; do
+            echo "Generating $voice"
+            if edge-tts --voice "$voice" --text "$TEXT" --write-media "voice-audition-output/$voice.mp3"; then
+              echo "$voice" >> voice-audition-output/available-voices.txt
+            else
+              echo "Skipped unavailable voice: $voice"
+              rm -f "voice-audition-output/$voice.mp3"
+            fi
+          done
+          test -s voice-audition-output/available-voices.txt
+          python - <<'PY'
+          from pathlib import Path
+          out = Path("voice-audition-output")
+          voices = [x.strip() for x in (out / "available-voices.txt").read_text().splitlines() if x.strip()]
+          labels = []
+          for voice in voices:
+              gender = "Female" if voice in {"en-US-AriaNeural","en-US-JennyNeural","en-US-MichelleNeural","en-US-AnaNeural","en-US-EmmaNeural","en-US-AvaNeural"} else "Male"
+              labels.append(f'<section><h2>{voice} <small>({gender})</small></h2><audio controls preload="none" src="{voice}.mp3"></audio></section>')
+          html = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Voice audition pack</title><style>body{font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px;background:#111;color:#eee}section{padding:14px 0;border-bottom:1px solid #444}h2{font-size:18px}small{color:#aaa}audio{width:100%}</style></head><body><h1>English voice audition</h1><p>Same script, same settings. Play each sample and compare tone, clarity, pace and emotional delivery.</p>""" + "".join(labels) + "</body></html>"
+          (out / "index.html").write_text(html)
+          PY
+
+      - name: Upload playable voice audition pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: english-voice-audition-pack
+          path: voice-audition-output/
+          if-no-files-found: error
+          retention-days: 14
