@@ -30,7 +30,7 @@ def main() -> int:
     check("eight_story_beats", len(lines) == 8 and len(scenes) == 8,
           f"scripts={len(lines)}, storyboard={len(scenes)}; expected 8 each")
     hook = lines[0].strip() if lines else ""
-    hook_words = re.findall(r"\\b[\\w']+\\b", hook)
+    hook_words = re.findall(r"\b[\w']+\b", hook)
     check("opening_hook", 5 <= len(hook_words) <= 22 and bool(re.search(r"[.!?]$", hook)),
           f"{len(hook_words)} words; opening must be concise and complete")
     cta = lines[-1].lower() if lines else ""
@@ -66,7 +66,7 @@ def main() -> int:
         "limitations": ["This is a deterministic pre-publish quality check, not a prediction of actual audience retention."]
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"[quality-gate] score={score}/100 status={plan['status']}", flush=True)
     for item in checks:
         print(f"[quality-gate] {'PASS' if item['passed'] else 'FAIL'} {item['name']}: {item['detail']}", flush=True)
