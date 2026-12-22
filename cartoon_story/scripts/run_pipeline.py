@@ -48,6 +48,8 @@ def main():
     if frames.exists(): shutil.rmtree(frames)
     frames.mkdir(parents=True)
     narration=work/("narration-preview.mp3" if a.preview_seconds else "narration.mp3")
+    plan_path=work/("story-plan-preview.json" if a.preview_seconds else "story-plan.json")
+    run_timed("Story hook and retention quality gate",[sys.executable,str(CARTOON/"scripts"/"story_quality_gate.py"),"--story",str(STORY),"--output",str(plan_path),*(["--preview-seconds",str(a.preview_seconds)] if a.preview_seconds else [])])
     stage=time.perf_counter()
     asyncio.run(make_voice(" ".join(lines),cfg["voices"]["en"],narration))
     print(f"[timing] Edge TTS: {time.perf_counter()-stage:.1f}s",flush=True)
