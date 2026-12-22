@@ -27,6 +27,7 @@ on:
       - "cartoon_story/scripts/render_scene.py"
       - "cartoon_story/scripts/run_pipeline.py"
       - "cartoon_story/config/story.json"
+      - "cartoon_story/scripts/story_quality_gate.py"
 
 permissions:
   contents: read
