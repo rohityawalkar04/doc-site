@@ -2,6 +2,11 @@ name: Voice Audition Pack (Isolated)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/voice-audition.yml"
 
 permissions:
   contents: read
