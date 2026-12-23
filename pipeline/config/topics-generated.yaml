@@ -2472,3 +2472,41 @@ topics:
   - n: Show it now, while changing it is still easy
     v: a finger pressing a small button
   theme: feedback
+- id: you-are-paying-for-a-five-minute-answer-in-days
+  title: You are paying for a five minute answer in days
+  angle: A guess is not free, it is a loan against your own time. The awkward moment of asking is short,
+    and the wrong assumption it avoids can last a month.
+  hashtags:
+  - '#communication'
+  - '#work'
+  - '#confidence'
+  - '#mindset'
+  - '#discipline'
+  beats:
+  - n: The question is small, and the cost of not asking is not
+    v: a person standing at the edge of a pool
+  - n: The awkwardness lasts a moment and the wrong guess lasts a month
+    v: a window with rain running down it
+  - n: Write the question as one sentence with the decision attached
+    v: a person standing up from a chair
+  - n: Name the two options you are choosing between out loud
+    v: a hand pointing at a single word
+  - n: Send it early in the day, when people are still generous
+    v: a small plant in a plain pot
+  - n: Say what you already tried, so the answer is cheap to give
+    v: a hand holding an open door
+  - n: Ask the person with the least to gain from flattering you
+    v: a hand opening a small notebook
+  - n: Set a time after which you stop waiting and choose
+    v: a hand setting a cup down on a desk
+  - n: Write down the answer before you act, while it is fresh
+    v: a pencil drawing a single straight line
+  - n: Thank them in one line and tell them what you did
+    v: a shoe placed at the edge of a path
+  - n: Keep a list of the questions you were afraid to ask
+    v: a small lamp switched on in a dark room
+  - n: Asking gets faster each time, and the shame gets smaller
+    v: a road curving toward the horizon
+  - n: Send the question you have been drafting for a week
+    v: a hand lifting a telephone
+  theme: asking
