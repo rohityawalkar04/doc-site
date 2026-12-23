@@ -691,7 +691,15 @@ def ffmpeg_available() -> bool:
     return shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
 
 
-PROBE_PROMPT = "a single plain grey circle"
+# The image validator intentionally rejects nearly uniform frames. A plain grey
+# circle is therefore a poor health probe: a correct minimalist result can fail
+# the variance check and trigger a needless provider fallback. Use a representative,
+# richly detailed scene so the probe tests actual image quality, not flat artwork.
+PROBE_PROMPT = (
+    "a richly detailed storybook illustration of a small wooden bridge over a "
+    "clear stream at sunrise, leafy trees, layered clouds, warm golden light, "
+    "visible wood grain, stones, ripples and varied natural colours"
+)
 
 
 def probe(cfg, tmp: Path) -> list[tuple[str, bool, str]]:

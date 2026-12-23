@@ -138,11 +138,13 @@ def compose(bank: dict, theme: dict, r: int, *, title_step: int) -> dict:
 
 
 def generate(cfg, *, when: date | None = None, avoid: set[str] | None = None,
-             attempts: int = 40) -> dict:
+             attempts: int | None = None) -> dict:
     """Compose a topic nobody has published. Raises SystemExit when it cannot.
 
-    `attempts` walks the rotation, which changes the theme, the framing and the
-    title together - so a used title moves on rather than blocking the night.
+    By default, walk the complete bank rotation. A fixed small attempt limit
+    incorrectly reported exhaustion when unused titles existed later in the
+    rotation (for example, 35 available titles but only 40 combinations checked).
+    `attempts` remains available as an explicit cap for tests and callers.
     `avoid` is for composing more than one topic in a single run: the ledger is
     not written until a reel publishes, so without it two calls on the same day
     would return the same topic.
@@ -155,8 +157,12 @@ def generate(cfg, *, when: date | None = None, avoid: set[str] | None = None,
     today = when or datetime.now(timezone.utc).date()
     base = int(today.strftime("%Y%m%d"))
     findings: list[str] = []
+    # One complete rotation visits every theme/title pair when title lists have
+    # the bank's declared minimum length. Do not cap the unattended pipeline at
+    # 40 probes: that can strand valid topics later in the deterministic cycle.
+    rotations = capacity(bank) if attempts is None else min(max(0, int(attempts)), capacity(bank))
 
-    for step in range(attempts):
+    for step in range(rotations):
         r = base + step
         theme = themes[r % len(themes)]
         topic = compose(bank, theme, r, title_step=r // len(themes))
@@ -173,9 +179,12 @@ def generate(cfg, *, when: date | None = None, avoid: set[str] | None = None,
         return topic
 
     raise SystemExit(
-        f"could not compose a runtime topic after {attempts} rotations.\n  "
+        f"could not compose a runtime topic after checking all {rotations} "
+        f"available rotation(s).\n  "
         + "\n  ".join(findings[:6])
-        + f"\n  Extend {BANK} (more titles, more themes) - the rotation has run dry."
+        + f"\n  Bank capacity: {capacity(bank)} title slot(s); "
+          f"unused according to the local ledger/topic files: {remaining(cfg)[0]}. "
+          f"Extend {BANK} only when the full bank is genuinely exhausted."
     )
 
 
