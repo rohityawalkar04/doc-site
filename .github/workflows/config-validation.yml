@@ -5,6 +5,7 @@ on:
     paths:
       - "pipeline/config/**"
       - "pipeline/src/reelforge/validation.py"
+      - "pipeline/src/reelforge/topics.py"
       - "pipeline/src/reelforge/visuals.py"
       - "pipeline/src/reelforge/health.py"
       - "pipeline/src/reelforge/pipeline.py"
@@ -18,6 +19,7 @@ on:
     paths:
       - "pipeline/config/**"
       - "pipeline/src/reelforge/validation.py"
+      - "pipeline/src/reelforge/topics.py"
       - "pipeline/src/reelforge/visuals.py"
       - "pipeline/src/reelforge/health.py"
       - "pipeline/src/reelforge/pipeline.py"
