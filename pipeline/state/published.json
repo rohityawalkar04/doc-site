@@ -764,10 +764,18 @@
       "title": "You are paying for a five minute answer in days",
       "video_id": "C_byGa6DVnQ",
       "schedule_slot_ist": "2026-12-24 02:00"
+    },
+    {
+      "topic_id": "finish-one-thing-before-you-touch-the-next",
+      "published_at": "2026-12-24",
+      "published_at_utc": "2026-12-24T08:26:45+00:00",
+      "title": "Finish one thing before you touch the next",
+      "video_id": "GROy5vze_J0",
+      "schedule_slot_ist": "2026-12-24 10:00"
     }
   ],
   "last_published": {
-    "reel": "2026-12-23",
+    "reel": "2026-12-24",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
