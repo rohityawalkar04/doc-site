@@ -788,10 +788,18 @@
       "title": "You are not keeping the peace, you are keeping the distance",
       "video_id": "z51PpnPcWgY",
       "schedule_slot_ist": "2026-12-25 02:00"
+    },
+    {
+      "topic_id": "talent-is-what-remains-after-the-dull-practice",
+      "published_at": "2026-12-25",
+      "published_at_utc": "2026-12-25T01:15:54+00:00",
+      "title": "Talent is what remains after the dull practice",
+      "video_id": "GUne39TDipM",
+      "schedule_slot_ist": "2026-12-25 06:00"
     }
   ],
   "last_published": {
-    "reel": "2026-12-24",
+    "reel": "2026-12-25",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
