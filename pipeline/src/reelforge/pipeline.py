@@ -41,20 +41,20 @@ def next_topic(cfg, store: state.Store, fmt: str = "reel") -> dict:
 
 
 def _scene_pause(cfg, idx: int, total: int) -> float:
-    """Intentional musical breath after each scene for calm, high-gravitas pacing."""
-    base = float(cfg.get("audio.tail_pad", 0.36))
+    """Unmistakable musical breath after each scene for calm, contemplative pacing."""
+    base = float(cfg.get("audio.tail_pad", 0.75))
     if not cfg.get("audio.cinematic_bgm", False) or total < 4:
         return base
     turn_idx = max(1, int(total * 0.42))
     climax_idx = min(total - 1, turn_idx + 1)
     if idx == total - 1:
-        return float(cfg.get("audio.outro_pad", 1.20))
+        return float(cfg.get("audio.outro_pad", 1.45))
     if idx == climax_idx:
-        return float(cfg.get("audio.climax_pause", 0.65))
+        return float(cfg.get("audio.climax_pause", 1.15))
     if idx == turn_idx:
-        return float(cfg.get("audio.turn_pause", 0.58))
-    if idx in (1, 2):
-        return max(base, 0.44)
+        return float(cfg.get("audio.turn_pause", 1.00))
+    if idx in (1, 2, total - 2):
+        return max(base, float(cfg.get("audio.pivot_pause", 0.85)))
     return base
 
 

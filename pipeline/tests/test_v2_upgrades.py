@@ -91,11 +91,12 @@ class V2CaptionsAndProsodyTests(unittest.TestCase):
 
     def test_dynamic_prosody_and_scene_pauses_slow_for_climax(self):
         cfg = config.load()
-        rate_climax, pitch_climax = voice._scene_prosody(cfg, 4, 8, "-5%", "-4Hz")
-        self.assertEqual(rate_climax, "-8%")
+        rate_climax, pitch_climax = voice._scene_prosody(cfg, 4, 8, "-10%", "-4Hz")
+        self.assertEqual(rate_climax, "-12%")
         self.assertEqual(pitch_climax, "-5Hz")
+        self.assertGreaterEqual(pipeline._scene_pause(cfg, 0, 8), 0.70)
         self.assertGreater(pipeline._scene_pause(cfg, 4, 8), pipeline._scene_pause(cfg, 0, 8))
-        self.assertGreaterEqual(pipeline._scene_pause(cfg, 7, 8), 1.0)
+        self.assertGreaterEqual(pipeline._scene_pause(cfg, 7, 8), 1.40)
 
     def test_all_curated_gita_grit_topics_pass_editorial_gates(self):
         cfg = config.load()

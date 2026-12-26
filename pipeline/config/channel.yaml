@@ -127,12 +127,12 @@ formats:
 # engine: edge  -> fastest to working, no key.
 # engine: kokoro -> Apache-2.0 local model, clean rights.
 voice:
-  # V2.1 Gita & Grit gravitas: calm, deep storytelling voice (~150-160 WPM) with
-  # beat-aware slowing on the turning point, Gita insight, and closing punchline.
+  # V2.2 Gita & Grit gravitas: calm, deep storytelling voice (~145-155 WPM) with
+  # beat-aware slowing (-9% to -12%) and unmistakable pauses between thoughts.
   engine: edge
   piper_model: assets/piper/en_US-ryan-high.onnx
   name: en-US-ChristopherNeural
-  rate: "-5%"
+  rate: "-10%"
   pitch: "-4Hz"
   dynamic_pacing: true
   kokoro_voice: af_heart
@@ -217,12 +217,13 @@ audio:
   music_volume: 0.22
   target_lufs: -14
   duck: true
-  cinematic_bgm: true       # V2.1 layered Tanpura + 3-act dark strings + SFX
-  intro_pad: 0.45           # opening musical breath before Scene 1 hook
-  tail_pad: 0.36            # natural breathing room between scenes
-  turn_pause: 0.58          # dramatic hold after turning point
-  climax_pause: 0.65        # breath after core Gita insight
-  outro_pad: 1.20           # warm dawn resolve after final line
+  cinematic_bgm: true       # V2.2 layered Tanpura + 3-act dark strings + calm SFX
+  intro_pad: 0.55           # opening musical breath before Scene 1 hook
+  tail_pad: 0.75            # unmistakable reflective pause between thoughts
+  pivot_pause: 0.85         # pause on narrative pivot scenes
+  turn_pause: 1.00          # dramatic hold after turning point
+  climax_pause: 1.15        # deep breath + bansuri after core Gita insight
+  outro_pad: 1.45           # warm dawn resolve after final line
 
 # ---- output ---------------------------------------------------------------------
 paths:

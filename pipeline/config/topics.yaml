@@ -6,6 +6,36 @@
 # Mythology is parked in config/topics-mythology.yaml; restore it with
 #   cp config/topics-mythology.yaml config/topics.yaml
 topics:
+- id: gita-preparation-trap-v2
+  kind: gita_grit
+  title: The Preparation Trap - Why Preparing Keeps You Stuck
+  hook_title: THE PREPARATION TRAP
+  source: Bhagavad Gita 2.47
+  angle: Consuming tutorials feels like momentum while avoiding the discomfort of beginning. Even Arjuna stalled on Kurukshetra until Krishna cut through delay with pure action.
+  cta: Be honest, how many saved tutorials are sitting untouched in your bookmarks right now?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#BhagavadGita'
+  - '#Discipline'
+  - '#Mindset'
+  beats:
+  - n: You don't watch fifty tutorials because you want to learn.
+    v: close-up of an ancient Indian warrior's weathered hands hesitating over an ornate wooden bow in swirling golden dust and twilight mist
+  - n: You watch them because preparing feels safe, and starting exposes you.
+    v: a focused young person sitting alone at a wooden desk late at night illuminated by warm laptop glow with tall stacks of untouched notebooks in deep shadow
+  - n: Even Arjuna tried to stall on Kurukshetra with brilliant-sounding excuses.
+    v: heroic silhouette of warrior Arjuna standing beside a grand wooden chariot facing a vast foggy ancient battlefield at dawn with glowing embers
+  - n: Krishna didn't hand him another plan. He shattered the delay.
+    v: radiant noble silhouette of Lord Krishna as divine charioteer standing tall on a grand wooden war chariot holding chariot reins with one hand and pointing forward with the other, peacock feather crown silhouette, no flute, warm golden rays piercing thick indigo battlefield mist
+  - n: You have a right to the action, never to feeling ready first.
+    v: a single blazing golden shaft of dawn light slicing through dark indigo storm clouds onto an ancient carved stone pathway leading forward
+  - n: One messy attempt today teaches more than a hundred saved videos.
+    v: angled close-up of a person's determined hand pushing a dark laptop lid closed on a rustic wooden desk beside a clean open blank sketchbook and brass fountain pen under a warm amber desk lamp
+  - n: Close the guide. Put the ugly first version into the world tonight.
+    v: macro close-up of a hand holding a brass fountain pen nib drawing a single bold luminous golden ink stroke on dark textured parchment
+  - n: Step onto the field before you feel ready. Readiness only arrives after the first strike.
+    v: determined lone figure seen from behind walking purposefully out of deep shadows through a grand stone archway into a radiant golden dawn horizon
 - id: gita-preparation-trap
   kind: gita_grit
   title: Why Preparing Feels Safe (And Keeps You Stuck)
