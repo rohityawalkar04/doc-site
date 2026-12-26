@@ -6,28 +6,29 @@ the audiences search differently.
 """
 from __future__ import annotations
 
-YT_EXTRA = ["#Shorts"]
+YT_EXTRA = ["#Shorts", "#GitaAndGrit"]
 IG_EXTRA = ["#reels", "#reelsinstagram", "#explore"]
 
 
+def _plain(text: str) -> str:
+    return (text or "").replace("\u2014", ", ").replace("\u2013", "-").strip()
+
+
 def _source_line(meta: dict) -> str:
-    src = (meta.get("source") or "").strip()
+    src = _plain(meta.get("source") or "")
     return f"\n\nSource: {src}" if src else ""
 
 
 def youtube_meta(meta: dict) -> dict:
-    tags = [h.lstrip("#") for h in meta.get("hashtags", [])]
-    description = (meta.get("description") or "").strip()
-    if meta.get("cta"):
-        description += "\n\n" + meta["cta"].strip()
-    description += _source_line(meta)
-    # #Shorts is a promise about the file: vertical, under three minutes. Putting
-    # it on a 16:9 long-form video suppresses the normal player and looks like a
-    # mistake, so the format decides.
     extras = [] if meta.get("format") == "video" else YT_EXTRA
-    hashtags = list(dict.fromkeys(meta.get("hashtags", []) + extras))
-    description += "\n\n" + " ".join(hashtags[:12])
-    title = meta["title"][:100]
+    hashtags = list(dict.fromkeys(list(meta.get("hashtags") or []) + extras))
+    tags = [h.lstrip("#") for h in hashtags]
+    description = _plain(meta.get("description") or "")
+    if meta.get("cta"):
+        description += "\n\n" + _plain(meta["cta"])
+    description += _source_line(meta)
+    description += "\n\n" + " ".join(hashtags[:8])
+    title = _plain(meta["title"])[:100]
     return {"title": title, "description": description.strip(), "tags": tags[:15],
             "format": meta.get("format") or "reel"}
 

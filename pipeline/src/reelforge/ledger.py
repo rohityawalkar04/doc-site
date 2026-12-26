@@ -177,12 +177,11 @@ def is_published(topic_id: str) -> bool:
     return str(topic_id) in load()
 
 
-# IST slots, polled by a five-minute watchdog. A slot is publishable only until
-# the next one starts: six slots a day is exactly YouTube's default six-upload
-# daily cap (6 x 1,600 of 10,000 units), so a missed slot is missed - it is never
-# drained later, because a backlog would spend a day's quota in an hour.
+# Prime IST publishing slots (12:00 IST lunch/US early morning, 20:00 IST India
+# prime evening/US morning). Focusing on two high-retention daily uploads keeps
+# channel distribution healthy and leaves ample YouTube API quota headroom.
 IST = ZoneInfo("Asia/Kolkata")
-REEL_SCHEDULE_TIMES = ("02:00", "06:00", "10:00", "14:00", "18:00", "22:00")
+REEL_SCHEDULE_TIMES = ("12:00", "20:00")
 
 
 def _ist(now: datetime | None = None) -> datetime:

@@ -116,20 +116,43 @@ def _piper_scene(text: str, model: Path, out_path: Path) -> list[dict]:
     return _even_words(text, seconds)
 
 
+def _scene_prosody(cfg, index: int, total: int, base_rate: str, base_pitch: str) -> tuple[str, str]:
+    """Return (rate, pitch) for this scene.
+
+    When `voice.dynamic_pacing` is enabled on vertical reels, slow slightly and
+    deepen pitch on the turning point, climax, and closing line so key insights
+    land with calm authority instead of rushing past.
+    """
+    if not cfg.get("voice.dynamic_pacing", False) or total < 4:
+        return base_rate, base_pitch
+    turn_idx = max(1, int(total * 0.42))
+    climax_idx = min(total - 1, turn_idx + 1)
+    if index == climax_idx:
+        return "-8%", "-5Hz"
+    if index == total - 1:
+        return "-7%", "-5Hz"
+    if index == turn_idx:
+        return "-6%", "-5Hz"
+    if index == 0:
+        return "-4%", "-3Hz"
+    return base_rate, base_pitch
+
+
 def synthesise(cfg, scenes: list[dict], audio_dir: Path) -> list[dict]:
     """Writes one audio file per scene. Returns scenes with audio_path + words."""
     audio_dir.mkdir(parents=True, exist_ok=True)
     engine = cfg.get("voice.engine", "edge")
-    voice = cfg.get("voice.name", "en-US-AndrewNeural")
-    rate = cfg.get("voice.rate", "+0%")
-    pitch = cfg.get("voice.pitch", "+0Hz")
+    voice = cfg.get("voice.name", "en-US-ChristopherNeural")
+    base_rate = str(cfg.get("voice.rate", "-5%"))
+    base_pitch = str(cfg.get("voice.pitch", "-4Hz"))
     piper_model = ensure_piper_model(cfg) if engine == "piper" else None
 
     out: list[dict] = []
     total = len(scenes)
     for i, scene in enumerate(scenes, 1):
         ts = time.time()
-        print(f"    voice {i}/{total} ({engine}) ...", flush=True)
+        rate, pitch = _scene_prosody(cfg, i - 1, total, base_rate, base_pitch)
+        print(f"    voice {i}/{total} ({engine}, rate={rate}, pitch={pitch}) ...", flush=True)
         if engine == "piper":
             path = audio_dir / f"scene_{i:02d}.wav"
             words = _piper_scene(scene["narration"], piper_model, path)

@@ -45,12 +45,14 @@ formats:
     publish: {thumbnail: false}
   hindi:
     # Natural-speed narration with slightly slower TTS and restrained music.
-    audio: {playback_speed: 1.0, music_volume: 0.14, target_lufs: -14}
+    audio: {playback_speed: 1.0, music_volume: 0.14, target_lufs: -14, cinematic_bgm: false, tail_pad: 0.30}
     visuals:
       width: 1080
       height: 1920
       provider: ai_cartoon
       ai_backend: cloudflare
+      scrim: false
+      xfade_seconds: 0
       style_prompt: >-
         cinematic photorealistic Indian rural storytelling, premium film still,
         natural skin and fabric textures, expressive authentic faces, atmospheric
@@ -74,6 +76,7 @@ formats:
       name: hi-IN-MadhurNeural
       rate: "-4%"
       pitch: "-3Hz"
+      dynamic_pacing: false
       piper_model: assets/piper/hi_IN-rohan-medium.onnx
     captions:
       enabled: false
@@ -83,6 +86,8 @@ formats:
       uppercase: false
       per_word: false
       accent_hook: false
+      brand_badge: ""
+      hook_title: false
       max_words_per_line: 4
       max_chars_per_line: 24
       primary: "&H004DD8FF"
@@ -97,11 +102,13 @@ formats:
       out: out/hindi
       db: work/hindi-reelforge.db
   video:
+    audio: {cinematic_bgm: false, tail_pad: 0.30, target_lufs: -16}
+    voice: {dynamic_pacing: false}
     visuals:
       width: 1920
       height: 1080
-      # Longer shots: a 1.6x zoom over a three-second scene is busy; the same rate
-      # held for eight seconds drifts. Slower reads as deliberate at this length.
+      scrim: false
+      xfade_seconds: 0
       zoom_rate: 0.0009
     script:
       min_scenes: 30
@@ -111,78 +118,71 @@ formats:
     captions:
       mode: srt                       # soft track: cheap, indexable, switchable
       srt_chars: 84
+      brand_badge: ""
+      hook_title: false
     publish:
       thumbnail: true                 # 16:9 thumbnail, set on upload
 
 # ---- voice ----------------------------------------------------------------------
-# engine: edge  -> fastest to working, no key. Microsoft voices; not clearly
-#                  licensed for commercial reuse. Fine for testing.
-# engine: kokoro -> Apache-2.0 local model, clean rights. Requires `pip install kokoro soundfile`.
+# engine: edge  -> fastest to working, no key.
+# engine: kokoro -> Apache-2.0 local model, clean rights.
 voice:
-  # engine: edge is what is in use, locally and in CI (the runner has no GPU and
-  # no model cache). It is the best-sounding of the three and needs no download.
-  # If a runner starts throttling it - the observed failure mode is NoAudioReceived
-  # after a handful of scenes - switch to piper, which the workflow already caches
-  # (assets/piper, key piper-en_US-ryan-high-v1) and which has no rate limit:
-  #   engine: piper   piper_model: assets/piper/en_US-ryan-high.onnx
-  # kokoro is the Apache-2.0 path if licensing of the Microsoft voices matters.
+  # V2.1 Gita & Grit gravitas: calm, deep storytelling voice (~150-160 WPM) with
+  # beat-aware slowing on the turning point, Gita insight, and closing punchline.
   engine: edge
   piper_model: assets/piper/en_US-ryan-high.onnx
-  name: en-US-AndrewNeural    # the five-minute-rule voice
-  rate: "+0%"              # +8% shaved ~8% off duration; natural pace clears 30s
-  pitch: "+0Hz"
+  name: en-US-ChristopherNeural
+  rate: "-5%"
+  pitch: "-4Hz"
+  dynamic_pacing: true
   kokoro_voice: af_heart
 
 # ---- captions -------------------------------------------------------------------
 captions:
   enabled: true
   # auto -> ASS karaoke if this ffmpeg has libass, else Pillow PNG cards.
-  # Homebrew's ffmpeg 8 has no libass, so `auto` resolves to png here.
   mode: auto
   font: Anton
-  size: 88
+  size: 112
   uppercase: true
-  # Phrase cards, as used on the-five-minute-rule. "all" or "hook" re-enable
-  # word-by-word highlighting, at ~2.5x the overlay count.
   per_word: false
   accent_hook: false
   max_words_per_line: 3
-  max_chars_per_line: 20
-  primary: "&H004DD8FF"     # ASS &HAABBGGRR - spoken word colour (warm yellow)
+  max_chars_per_line: 18
+  primary: "&H004DD8FF"     # ASS &HAABBGGRR - spoken word colour (warm gold)
   secondary: "&H00FFFFFF"   # unspoken word colour
-  outline: "&H00101010"
-  outline_width: 7
-  y: 1230                   # vertical centre of the caption block, of 1920
-  slide_px: 22              # cards rise this many px on entry (0 disables)
+  outline: "&H000A0A0E"
+  outline_width: 8
+  shadow: 4
+  y: 1340                   # Shorts safe zone: clear of bottom UI & middle art
+  brand_badge: "GITA & GRIT"
+  hook_title: true
+  slide_px: 22
   slide_s: 0.18
 
 # ---- visuals --------------------------------------------------------------------
 visuals:
-  # provider: procedural -> ffmpeg gradients, zero keys, good for testing
-  #           ai_cartoon -> free AI illustrations (Pollinations), animated
-  #           pexels     -> licensed stock video/images (needs PEXELS_API_KEY)
-  #           local      -> whatever you drop in assets/broll/
   provider: ai_cartoon
-  animate: true            # slow zoom/pan on stills; a slideshow is not a reel
+  animate: true            # 2x-oversampled smooth Ken Burns motion
 
-  # Appended to every scene's visual_query. Flat illustration asks the model for
-  # shapes and outlines rather than photoreal mush, and "no text" matters because
-  # image models render lettering as garbage.
+  # V2.1 dark-gold chiaroscuro painted graphic novel art direction: rich shadows,
+  # warm golden rim lighting, atmospheric dust/embers, dark lower third for crisp
+  # white/gold caption contrast.
   style_prompt: >-
-    flat vector illustration, thick bold outlines, simple geometric shapes,
-    limited warm palette, one clear subject, uncluttered plain background,
-    cinematic vertical composition, no text, no words, no letters, no watermark,
-    no user interface, no logos
+    dramatic dark-gold chiaroscuro painted graphic novel frame, rich deep
+    charcoal-indigo shadows, warm golden rim lighting, expressive painterly ink
+    linework, atmospheric dust and floating golden embers, dark clean lower third
+    for readability, cinematic vertical 9:16 composition, no text, no words, no
+    letters, no watermark, no user interface, no logos
+  ai_frame_prompt: >-
+    dramatic dark-gold chiaroscuro painted graphic novel illustration, wholesome
+    timeless epic atmosphere, deep shadows, warm golden rim light, no text, no logo:
 
-  # Empirical limits of the free tier (Nov 2026): model flux returns 402,
-  # sana works but is throttled so hard that ~1 in 5 requests succeeds. It is a
-  # fallback, not the default.
-  ai_backend: local_sd     # local_sd | pollinations
+  ai_backend: local_sd     # local_sd | pollinations | cloudflare
   local_model: stabilityai/sdxl-turbo
-  local_steps: 2           # turbo checkpoints: guidance 0.0, 1-4 steps
+  local_steps: 2
   ai_model: sana
-  # 512x768 is ~5.6s/image. 832x1216 hits an MPS memory cliff at ~110s/image,
-  # which is a 20x regression for 2.5x the pixels. Both axes must be /8.
+  cf_steps: 6
   ai_width: 512
   ai_height: 768
   ai_retries: 4
@@ -190,9 +190,6 @@ visuals:
   ai_timeout: 120
 
   pexels_orientation: portrait
-  # Only used by the procedural fallback. Warm charcoal rather than navy, so a
-  # degraded scene at least stays in the channel's palette (white captions need
-  # a dark ground to read against).
   palette:
     - "#1a1512"
     - "#2e2318"
@@ -202,25 +199,30 @@ visuals:
   fps: 30
   width: 1080
   height: 1920
-  crf: 20
-  preset: ultrafast        # per-scene b-roll; speed matters, quality does not
-  grain: false             # temporal noise costs ~3x encode time; off by default
-  # Refuse to build if more than this many scenes fall back to gradients. One
-  # degraded scene among twelve is tolerable; thirteen is a different channel.
+  crf: 18
+  preset: fast
+  grain: false
   max_procedural: 1
-  zoom_rate: 0.0016
-  zoom_max: 1.28
-  final_preset: veryfast   # the one encode that ships
-  final_crf: 19
+  zoom_rate: 0.0014
+  zoom_max: 1.15
+  xfade_seconds: 0.24
+  scrim: true
+  final_preset: medium     # high-quality final encode
+  final_crf: 18
 
 # ---- audio ----------------------------------------------------------------------
 audio:
   sample_rate: 48000
   music_dir: assets/music
   music_volume: 0.22
-  target_lufs: -16
+  target_lufs: -14
   duck: true
-  tail_pad: 0.30            # seconds of silence after each scene's last word
+  cinematic_bgm: true       # V2.1 layered Tanpura + 3-act dark strings + SFX
+  intro_pad: 0.45           # opening musical breath before Scene 1 hook
+  tail_pad: 0.36            # natural breathing room between scenes
+  turn_pause: 0.58          # dramatic hold after turning point
+  climax_pause: 0.65        # breath after core Gita insight
+  outro_pad: 1.20           # warm dawn resolve after final line
 
 # ---- output ---------------------------------------------------------------------
 paths:

@@ -104,7 +104,32 @@ def preflight(cfg) -> list[str]:
         quota = youtube_mod.quota_check(cfg)
         if quota:
             problems.append(quota)
+        elif youtube_mod.recent_videos(cfg) is None:
+            problems.append(
+                "YouTube channel uploads could not be verified via API or RSS feed; "
+                "refusing to spend render quota before upload verification works."
+            )
     return problems
+
+
+def _prune_ai_cache(reel_id: str) -> int:
+    """Remove cached AI images for a reel that has already published.
+
+    The Actions cache is append-only; keeping historical published reels makes
+    it grow unboundedly toward the 10 GB eviction limit. Retaining only
+    unpublished/failed reel images keeps retries free while keeping cache small.
+    """
+    cache_dir = ROOT / "assets" / "cache" / "ai"
+    if not cache_dir.is_dir() or not reel_id:
+        return 0
+    removed = 0
+    for path in cache_dir.glob(f"{reel_id}--*.jpg"):
+        try:
+            path.unlink()
+            removed += 1
+        except OSError:
+            pass
+    return removed
 
 
 def record_now() -> bool:
@@ -374,6 +399,9 @@ def main() -> int:
                 print(f"\nSTOPPED (unrecorded) after {len(ledger.load())} recorded. "
                       f"{left} reel(s) still queued.")
                 return 1
+            pruned = _prune_ai_cache(reel_id)
+            if pruned:
+                print(f"  pruned {pruned} published illustration(s) from AI cache", flush=True)
 
     print(f"\nledger now holds {len(ledger.load())} published topic(s)")
     return 0

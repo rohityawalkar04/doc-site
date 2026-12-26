@@ -35,19 +35,71 @@ FEED = "https://www.youtube.com/feeds/videos.xml?channel_id={cid}"
 ATOM = "{http://www.w3.org/2005/Atom}"
 
 
-def recent_videos(cfg, timeout: float = 15.0, attempts: int = 3) -> list[dict] | None:
-    """Recent channel uploads with stable video IDs, from the zero-quota RSS feed.
+def _recent_videos_api(cfg, max_results: int = 50) -> list[dict] | None:
+    """Fetch recent uploads via YouTube Data API (1 quota unit, immune to RSS 503s).
 
-    None means the feed could not be verified; callers must fail closed.
+    Every YouTube channel's uploads playlist ID is its channel ID with 'UC'
+    replaced by 'UU'. Uses the existing `youtube.readonly` OAuth scope.
+    Returns None when OAuth credentials are absent or the API call fails so the
+    caller can fall back to the public RSS feed.
+    """
+    cid = str(cfg.get("publish.youtube.channel_id", "") or "").strip()
+    if not cid or not cid.startswith("UC"):
+        return None
+    token = Path(cfg.path(os.environ.get("YT_TOKEN", "secrets/yt_token.json")))
+    if not token.exists():
+        return None
+    uploads_playlist = "UU" + cid[2:]
+    try:
+        svc = _service(cfg)
+        resp = svc.playlistItems().list(
+            part="snippet",
+            playlistId=uploads_playlist,
+            maxResults=min(50, max(1, int(max_results))),
+        ).execute()
+    except Exception as e:  # noqa: BLE001 - fall back to RSS if API cannot answer
+        print(f"     ! YouTube Data API playlist lookup failed ({type(e).__name__}: "
+              f"{str(e)[:120]}); falling back to public RSS feed", flush=True)
+        return None
+
+    videos: list[dict] = []
+    for item in resp.get("items") or []:
+        snippet = item.get("snippet") or {}
+        title = str(snippet.get("title") or "").strip()
+        rid = (snippet.get("resourceId") or {}).get("videoId")
+        video_id = str(rid or "").strip()
+        if title and video_id:
+            videos.append({
+                "title": title,
+                "video_id": video_id,
+                "url": f"https://youtu.be/{video_id}",
+            })
+    return videos
+
+
+def recent_videos(cfg, timeout: float = 15.0, attempts: int = 3) -> list[dict] | None:
+    """Recent channel uploads with stable video IDs.
+
+    Prefers the authenticated YouTube Data API uploads playlist (1 quota unit,
+    50-video window, unaffected by datacenter IP 503 throttling on public RSS),
+    and falls back to the zero-quota public RSS feed when OAuth is unavailable.
+    None means neither source could be verified; callers must fail closed.
     """
     cid = str(cfg.get("publish.youtube.channel_id", "") or "").strip()
     if not cid:
         return None
+
+    api_videos = _recent_videos_api(cfg)
+    if api_videos is not None:
+        return api_videos
+
     url = FEED.format(cid=cid)
     yt_ns = "{http://www.youtube.com/xml/schemas/2015}"
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; ReelForge/2.1)"}
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as r:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 body = r.read()
             root = ET.fromstring(body)
             videos = []
@@ -71,7 +123,7 @@ def recent_videos(cfg, timeout: float = 15.0, attempts: int = 3) -> list[dict] |
 
 
 def recent_titles(cfg, timeout: float = 15.0, attempts: int = 3) -> list[str] | None:
-    """Compatibility wrapper returning titles from the channel's public RSS feed."""
+    """Compatibility wrapper returning titles from the channel's recent uploads."""
     videos = recent_videos(cfg, timeout=timeout, attempts=attempts)
     return None if videos is None else [video["title"] for video in videos]
 

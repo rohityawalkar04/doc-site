@@ -6,6 +6,306 @@
 # Mythology is parked in config/topics-mythology.yaml; restore it with
 #   cp config/topics-mythology.yaml config/topics.yaml
 topics:
+- id: gita-preparation-trap
+  kind: gita_grit
+  title: Why Preparing Feels Safe (And Keeps You Stuck)
+  hook_title: THE PREPARATION TRAP
+  source: Bhagavad Gita 2.47
+  angle: Consuming tutorials feels like momentum while avoiding the discomfort of beginning. Even Arjuna stalled on Kurukshetra until Krishna cut through delay with pure action.
+  cta: Be honest, how many saved tutorials are sitting untouched in your bookmarks right now?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#BhagavadGita'
+  - '#Discipline'
+  - '#Mindset'
+  beats:
+  - n: You don't watch fifty tutorials because you want to learn.
+    v: close-up of an ancient Indian warrior's weathered hands hesitating over an ornate wooden bow in swirling golden dust and twilight mist
+  - n: You watch them because preparing feels safe, and starting exposes you.
+    v: a focused young person sitting alone at a wooden desk late at night illuminated by warm laptop glow with tall stacks of untouched notebooks in deep shadow
+  - n: Even Arjuna tried to stall on Kurukshetra with brilliant-sounding excuses.
+    v: heroic silhouette of warrior Arjuna standing beside a grand wooden chariot facing a vast foggy ancient battlefield at dawn with glowing embers
+  - n: Krishna didn't hand him another plan. He shattered the delay.
+    v: radiant noble silhouette of Lord Krishna as divine charioteer with peacock feather crown pointing forward as warm golden rays pierce thick indigo battlefield mist
+  - n: You have a right to the action, never to feeling ready first.
+    v: a single blazing golden shaft of dawn light slicing through dark indigo storm clouds onto an ancient carved stone pathway leading forward
+  - n: One messy attempt today teaches more than a hundred saved videos.
+    v: angled close-up of determined hands firmly closing a glowing laptop lid on a rustic wooden desk and pulling forward a clean open notebook and brass pen
+  - n: Close the guide. Put the ugly first version into the world tonight.
+    v: macro close-up of a hand holding a brass fountain pen nib drawing a single bold luminous golden ink stroke on dark textured parchment
+  - n: Step onto the field before you feel ready. Readiness only arrives after the first strike.
+    v: determined lone figure seen from behind walking purposefully out of deep shadows through a grand stone archway into a radiant golden dawn horizon
+- id: gita-arjuna-gandiva-trembled
+  kind: gita_grit
+  title: Why Even The Strongest Freeze Before Starting
+  hook_title: WHY WARRIORS FREEZE
+  source: Bhagavad Gita 1.30
+  angle: Fear at the edge of a big leap does not mean you are weak. Even Arjuna's legendary bow Gandiva slipped from his hands before the first arrow flew.
+  cta: What is the one leap you have been hesitating to take this week?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#BhagavadGita'
+  - '#Courage'
+  - '#Discipline'
+  beats:
+  - n: If your hands shake before something big, you are not weak.
+    v: close-up of tense clenched hands gripping a wooden railing overlooking a vast shadowed valley before dawn with glowing golden mist
+  - n: You only freeze when the moment actually matters to your future.
+    v: lone figure standing at the edge of a high dark stone cliff looking across a foggy canyon lit by distant amber light
+  - n: On the edge of battle, even Arjuna's mighty bow slipped from his grasp.
+    v: ancient warrior Arjuna kneeling on a wooden chariot floor as an ornate golden bow rests beside his trembling palms in twilight dust
+  - n: The greatest archer alive felt his throat dry and his legs give way.
+    v: dramatic side silhouette of an ancient Indian warrior bowing his head in heavy indigo battlefield fog with faint firelight behind him
+  - n: Courage was never the absence of that tremble in your chest.
+    v: warm flickering golden flame burning steadily inside a carved brass lamp against pitch-black swirling wind
+  - n: Courage is lifting the bow while your knees still want to retreat.
+    v: strong determined warrior hand firmly lifting an ornate wooden bow upward as bright golden embers rise into the dark sky
+  - n: Stop waiting for your fear to vanish before you take the step.
+    v: a heavy stone boot stepping forward onto a rain-slick dark cobbled path reflecting warm golden torchlight
+  - n: Walk forward with the fear beside you, and watch it lose its voice.
+    v: lone warrior silhouette striding steadily forward through parting dark storm clouds into blazing golden sunrise light
+- id: gita-karna-borrowed-approval
+  kind: gita_grit
+  title: Stop Seeking Approval From People Who Built Nothing
+  hook_title: THE APPROVAL TRAP
+  source: Mahabharata, Adi Parva
+  angle: Chasing validation from rooms that will never clap for you drains decades of potential. Build quiet mastery that needs nobody's permission.
+  cta: Whose approval are you finally ready to stop waiting for?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#Mahabharata'
+  - '#SelfRespect'
+  - '#Mindset'
+  beats:
+  - n: You are exhausted because you keep auditioning for rooms that never clapped.
+    v: lone person standing under a harsh spotlight on an empty dark wooden stage facing rows of shadowed empty seats
+  - n: Every hour spent proving your worth steals an hour from building it.
+    v: hourglass resting on a dark timber desk with glowing golden sand slipping rapidly into deep shadow
+  - n: Even Karna, gifted beyond measure, spent a lifetime chasing borrowed respect.
+    v: noble ancient warrior wearing gleaming golden armour standing alone in twilight mist outside a grand royal courtyard gate
+  - n: He traded his peace for the applause of people who used his strength.
+    v: dramatic silhouette of a solitary archer standing beneath towering dark palace pillars lit by cold blue moonlight and distant embers
+  - n: A crowd can hand you a title, and take it back by sundown.
+    v: ornate bronze crown resting precariously on the edge of a weathered stone ledge above swirling dark fog
+  - n: Nobody can strip away the skill you forged when the lights were off.
+    v: blacksmith hammer striking glowing molten gold steel on a dark iron anvil sending bright sparks into deep shadow
+  - n: Stop explaining your vision to people who never risked anything themselves.
+    v: calm determined figure turning away from chattering shadows toward a quiet glowing wooden doorway
+  - n: Build in silence until your craft speaks louder than any approval ever could.
+    v: solitary craftsman standing proudly beside a glowing forge as golden morning rays stream through a tall stone window
+- id: gita-nishkama-karma-action
+  kind: gita_grit
+  title: Why Obsessing Over Results Kills Your Best Work
+  hook_title: RELEASE THE OUTCOME
+  source: Bhagavad Gita 2.47
+  angle: Checking the scoreboard after every rep destroys focus and joy. Nishkama Karma frees your full energy by anchoring you solely to the quality of the work.
+  cta: Do you struggle more with starting the work, or obsessing over the results?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#BhagavadGita'
+  - '#Focus'
+  - '#KarmaYoga'
+  beats:
+  - n: Checking the scoreboard every five minutes is ruining your best work.
+    v: tired person staring anxiously at a dim glowing desk clock in a dark quiet room while an unfinished canvas waits behind them
+  - n: When you obsess over the outcome, half your mind stops doing the craft.
+    v: archer pulling a bowstring while nervously glancing away from the distant golden target into shadowed woods
+  - n: On Kurukshetra, Krishna gave Arjuna the cleanest mental reset in human history.
+    v: luminous golden silhouette of Lord Krishna raising a calm open palm beneath parted storm clouds with warm light rays
+  - n: Pour everything into the work in front of you, and drop the harvest.
+    v: steady hands planting a single glowing seed into rich dark soil bathed in a narrow beam of golden sunlight
+  - n: You own the effort, the focus, and the integrity of every single rep.
+    v: sculptor chiseling clean sharp lines into dark stone with fine golden dust illuminated by warm workshop light
+  - n: You never owned the timing, the applause, or the algorithm.
+    v: calm stone riverbank at dusk with dark ripples flowing steadily beneath a glowing golden sky
+  - n: The moment you release the outcome, your anxiety turns back into sharpness.
+    v: razor-sharp arrow tip gleaming in warm golden sunlight poised calmly on a wooden bowstring against deep shadow
+  - n: Do the work so cleanly today that the effort itself becomes the reward.
+    v: artisan stepping back from a finished golden carving on a dark workbench as warm dawn light fills the studio
+- id: gita-ekalavya-unpicked-craft
+  kind: gita_grit
+  title: Nobody Is Coming To Pick You
+  hook_title: BUILD WITHOUT PERMISSION
+  source: Mahabharata, Adi Parva
+  angle: Waiting for a gatekeeper to invite you wastes years. Ekalavya turned rejection into quiet, relentless forest practice until his mastery could not be ignored.
+  cta: What skill are you building right now without waiting for permission?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#Mahabharata'
+  - '#Grit'
+  - '#SelfImprovement'
+  beats:
+  - n: Waiting to be chosen is the politest way to waste five years.
+    v: closed heavy ornate wooden gate towering in twilight shadow with a lone figure standing patiently outside in mist
+  - n: Most gatekeepers are protecting yesterday, not looking for tomorrow's builder.
+    v: ancient stone archway sealed with iron bars casting long dark shadows across a dusty courtyard
+  - n: When young Ekalavya was turned away from the royal academy, he didn't argue.
+    v: young forest archer seen from behind walking quietly away from a grand torchlit palace into deep dark woods
+  - n: He walked into the silent forest, shaped a clay mentor, and drew his bow.
+    v: humble clay statue resting under a banyan tree lit by a warm earthen lamp as an archer practices in deep forest shadow
+  - n: Thousand arrows before sunrise, with no teacher watching and no crowd cheering.
+    v: dozens of wooden arrows clustered tightly in the exact center of a weathered tree trunk bathed in amber dawn mist
+  - n: No credential ever built what obsessive daily solitude quietly forged in him.
+    v: weathered calloused hands wrapping leather around an ancient bow grip beside a small glowing campfire at night
+  - n: You already hold the tools, the hours, and the quiet room to train.
+    v: simple dark wooden desk with an open notebook, sharp pen, and a single warm glowing lamp in complete stillness
+  - n: Stop knocking on locked doors. Build your own forest until the world finds you.
+    v: solitary archer standing tall on a misty forest ridge silhouetted against a blazing golden sunrise sky
+- id: gita-hanuman-forgotten-leap
+  kind: gita_grit
+  title: You Forgot What You Are Actually Capable Of
+  hook_title: THE FORGOTTEN LEAP
+  source: Valmiki Ramayana, Kishkindha Kanda
+  angle: Long seasons of comfort make strong people forget their own strength. Hanuman remembered his power only when he stood up and took the leap across the ocean.
+  cta: What giant leap have you been convincing yourself is too big?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#Ramayana'
+  - '#Hanuman'
+  - '#Mindset'
+  beats:
+  - n: You didn't lose your ambition. You simply sat still long enough to forget it.
+    v: lone figure sitting quietly on a dark rocky shoreline staring out at a vast stormy black ocean under heavy clouds
+  - n: Comfort shrinks your memory until ordinary problems start looking like mountains.
+    v: tiny dim lantern sitting beside a towering shadowy wall of mist blocking a narrow stone path
+  - n: At the edge of the ocean to Lanka, even mighty Hanuman sat silent and unsure.
+    v: powerful noble silhouette of Hanuman resting quietly on a rugged coastal cliff facing roaring dark waves at twilight
+  - n: One wise reminder broke the spell, and he remembered who he truly was.
+    v: warm golden aura beginning to glow softly around a towering heroic silhouette atop a windswept rocky mountain peak
+  - n: Your confidence will never return while you keep thinking about the ocean.
+    v: dramatic top-down view of dark crashing ocean waves below a steep weathered cliff bathed in faint amber light
+  - n: Strength wakes up the exact second your feet leave the safe shoreline.
+    v: heroic silhouette launching upward off a high stone cliff into swirling golden clouds and rising embers
+  - n: Stop measuring the size of the gap against how tired you feel today.
+    v: dramatic shaft of bright golden sunlight breaking across turbulent dark sea clouds toward a distant glowing shore
+  - n: Stand up, take the first impossible step, and remember what lives inside you.
+    v: radiant golden sunrise illuminating a vast open horizon over calm glistening waters as embers drift skyward
+- id: gita-chanakya-silent-work
+  kind: gita_grit
+  title: Why Announcing Your Goals Secretly Kills Them
+  hook_title: BUILD IN SILENCE
+  source: Chanakya Niti
+  angle: Talking about unfinished plans gives your brain fake pride before the work is done. Chanakya taught to guard your intention like a secret until execution finishes.
+  cta: Are you keeping your next big move quiet, or telling everyone first?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#Chanakya'
+  - '#Discipline'
+  - '#Focus'
+  beats:
+  - n: Every time you announce a big goal, you leak the hunger needed to build it.
+    v: glass lantern with a crack letting warm golden firelight escape slowly into a dark foggy night
+  - n: People praise your plan, and your mind celebrates a victory that never happened.
+    v: glowing golden trophy shadow cast on a dark wall by a small empty wooden cup on a table
+  - n: Centuries ago, Chanakya warned rulers to never reveal an unfinished intention.
+    v: sharp silhouette of sage strategist Chanakya seated beside an oil lamp studying rolled palm-leaf scrolls in deep shadow
+  - n: Guard your plan in silence, and let only the finished outcome speak.
+    v: sealed wax-stamped scroll resting quietly on a dark carved stone desk beneath warm golden lamplight
+  - n: When nobody knows what you are building, nobody's doubt can touch it.
+    v: quiet dimly lit stone workshop behind closed heavy timber doors with warm amber light glowing beneath the threshold
+  - n: Your energy stays locked inside the work instead of performing for spectators.
+    v: intense close-up of steady hands sketching clean architectural blueprints by warm candlelight in deep focus
+  - n: Disappear for ninety quiet days and pour every ounce into one craft.
+    v: calendar pages turning gently beside a glowing brass lamp in a calm nocturnal study filled with warm shadows
+  - n: Say nothing today. Let the noise come only after the work stands complete.
+    v: grand finished stone temple tower emerging majestically out of dark morning mist bathed in radiant golden dawn light
+- id: gita-sthitaprajna-calm-storm
+  kind: gita_grit
+  title: How To Stay Calm When Everything Breaks
+  hook_title: CALM IN THE STORM
+  source: Bhagavad Gita 2.56
+  angle: Real composure is not ignoring chaos, it is refusing to let panic drive your next move. The Gita compares the steady mind to an ocean receiving wild rivers without overflowing.
+  cta: When chaos hits your day, what helps you stay steady?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#BhagavadGita'
+  - '#Stoicism'
+  - '#MentalStrength'
+  beats:
+  - n: Most people lose their battles in the ten seconds after something goes wrong.
+    v: shattered earthen clay vessel lying on dark wet stone with golden torchlight flickering wildly across storm rain
+  - n: One setback hits, panic grabs the wheel, and one mistake becomes five.
+    v: small wooden boat tilting sharply on violent dark storm waves beneath crackling golden lightning in indigo clouds
+  - n: In the Gita, Krishna describes the person with steady wisdom in chaos.
+    v: serene glowing silhouette of a sage seated in still meditation on a dark mountain rock while storm clouds swirl overhead
+  - n: Like a deep ocean that receives wild rivers, yet never overflows its shore.
+    v: vast calm deep-indigo ocean absorbing rushing amber mountain rivers beneath a dramatic golden twilight sky
+  - n: Chaos outside only destroys you once you invite it inside your decisions.
+    v: single calm glass candle flame glowing unshaken inside a brass lantern while dark rain streaks past outside
+  - n: When a crisis strikes today, breathe once before you touch a single button.
+    v: close-up of calm composed hands resting steadily on a dark wooden table beside a quiet cup of warm tea
+  - n: Separate what actually broke from the disaster story your mind is inventing.
+    v: single sharp beam of golden light cutting cleanly through tangled dark mist onto a clear straight stone road
+  - n: Stay unshaken in the storm, and you automatically lead everyone else through it.
+    v: tall composed figure standing calmly atop a stone watchtower looking over calming golden waters at dawn
+- id: gita-abhimanyu-complete-exit
+  kind: gita_grit
+  title: Why Half-Learned Skills Fail Under Pressure
+  hook_title: MASTER THE EXIT
+  source: Mahabharata, Drona Parva
+  angle: Starting fast feels exciting, but shallow knowledge breaks when pressure peaks. Abhimanyu knew how to pierce the Chakravyuha yet lacked the exit. Finish what you study.
+  cta: Which half-finished skill do you need to finally master all the way through?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#Mahabharata'
+  - '#Mastery'
+  - '#Discipline'
+  beats:
+  - n: Starting fast looks impressive until the first real wall hits back.
+    v: glowing golden spark racing into a towering dark concentric stone labyrinth shrouded in twilight smoke
+  - n: Half-learned skills feel sharp in comfort and snap cleanly under real pressure.
+    v: forged steel sword blade showing a hairline glowing crack resting on a shadowed anvil in faint firelight
+  - n: Young Abhimanyu knew the secret to breaking straight into the deadly Chakravyuha.
+    v: fearless young ancient warrior charging boldly with sword and shield into swirling golden dust and concentric rings of shadows
+  - n: Courage carried him deep inside, yet he had never learned the way out.
+    v: lone warrior silhouette surrounded by towering dark concentric shields in dramatic amber battlefield smoke
+  - n: That is the hidden cost of jumping from one new thing to the next.
+    v: dark wooden study table scattered with five half-open books and unfinished sketches fading into deep indigo shadow
+  - n: Beginners collect exciting openings. Masters study the hard middle and the exit.
+    v: focused craftsman calmly inspecting a single finished intricate golden mechanism under a warm focused desk lamp
+  - n: Pick one craft this season and stay long past the boring plateau.
+    v: weathered chisel carving fine polished detail into a dark stone pillar bathed in steady warm golden light
+  - n: Never enter a hard arena halfway. Learn the exit before the gates close.
+    v: lone figure emerging triumphantly out of a massive dark stone maze archway into blazing golden dawn light
+- id: gita-bhishma-unseen-vow
+  kind: gita_grit
+  title: Self-Respect Lives In The Promises Nobody Sees
+  hook_title: THE UNSEEN VOW
+  source: Mahabharata, Adi Parva
+  angle: You lose trust in yourself every time you break a quiet private promise. Like Bhishma's unshakable vow, real grit is honoring your word when nobody is watching.
+  cta: What is one small promise to yourself you will not break today?
+  hashtags:
+  - '#Shorts'
+  - '#GitaAndGrit'
+  - '#Mahabharata'
+  - '#SelfDiscipline'
+  - '#Grit'
+  beats:
+  - n: You don't distrust the world. You distrust the promises you keep breaking to yourself.
+    v: cracked antique bronze mirror resting on a dark timber shelf reflecting faint warm golden candlelight
+  - n: Every skipped habit teaches your own mind that your word is negotiable.
+    v: empty worn leather journal lying closed beside an extinguished candle in deep charcoal-indigo twilight shadows
+  - n: Bhishma earned a name that shook kingdoms for one reason alone.
+    v: majestic elder warrior silhouette standing tall like a mountain cliff against roaring dark ocean spray and golden sky
+  - n: Once he gave his word, no throne, no comfort, and no storm bent it.
+    v: single massive ancient oak tree rooted firmly into dark rock withstanding fierce twilight wind beneath warm golden clouds
+  - n: You don't need a grand heroic oath to rebuild your self-respect today.
+    v: simple smooth dark river stone resting solidly on a flat slate slab illuminated by a soft golden sunbeam
+  - n: You need one small private vow kept cleanly when nobody is watching.
+    v: lone runner lacing worn shoes in a quiet dark hallway before sunrise with warm amber light near the door
+  - n: Make the promise small enough to keep, and sacred enough never to break.
+    v: hand firmly lighting a brass oil lamp on a dark wooden table sending steady golden warmth across the room
+  - n: Keep your word to yourself tonight, and feel your spine straighten by morning.
+    v: tall resolute silhouette standing calmly at an open balcony facing a brilliant golden sunrise over misty hills
 - id: not-lazy-one-feeling
   kind: motivation
   title: You are not lazy. You are avoiding one feeling.

@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import captions, captions_png, captions_srt, config, ledger, llm, render, state, visuals, voice
+from . import audio_fx, captions, captions_png, captions_srt, config, ledger, llm, render, state, visuals, voice
 from .text import slug  # noqa: F401 - re-exported: callers import pipeline.slug
 
 
@@ -40,6 +40,24 @@ def next_topic(cfg, store: state.Store, fmt: str = "reel") -> dict:
     return topic
 
 
+def _scene_pause(cfg, idx: int, total: int) -> float:
+    """Intentional musical breath after each scene for calm, high-gravitas pacing."""
+    base = float(cfg.get("audio.tail_pad", 0.36))
+    if not cfg.get("audio.cinematic_bgm", False) or total < 4:
+        return base
+    turn_idx = max(1, int(total * 0.42))
+    climax_idx = min(total - 1, turn_idx + 1)
+    if idx == total - 1:
+        return float(cfg.get("audio.outro_pad", 1.20))
+    if idx == climax_idx:
+        return float(cfg.get("audio.climax_pause", 0.65))
+    if idx == turn_idx:
+        return float(cfg.get("audio.turn_pause", 0.58))
+    if idx in (1, 2):
+        return max(base, 0.44)
+    return base
+
+
 def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
     reel_id = slug(topic["title"])
     work = cfg.work / reel_id
@@ -61,6 +79,7 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         "advisory": script.get("_advisory"),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "schedule_slot_ist": os.environ.get("REEL_SCHEDULE_SLOT_IST") or None,
+        "hook_title": str(topic.get("hook_title") or script.get("title") or topic["title"]),
         **{k: v for k, v in script.items() if not k.startswith("_")},
     }
     store.add_reel(reel_id, str(topic["id"]), script["title"], meta)
@@ -88,34 +107,61 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
     t = time.time()
     scenes = voice.synthesise(cfg, script["scenes"], work / "audio")
 
-    tail = float(cfg.get("audio.tail_pad", 0.30))
+    use_dsp = bool(cfg.get("audio.cinematic_bgm", False)) and audio_fx.dsp_available()
+    intro_pad = float(cfg.get("audio.intro_pad", 0.45)) if use_dsp else 0.0
+    n_scenes = len(scenes)
     offset = 0.0
-    for scene in scenes:
-        spoken = voice.duration(scene["audio_path"])
+    for idx, scene in enumerate(scenes):
+        if use_dsp:
+            trimmed_wav, spoken, lead_cut = audio_fx.trim_voice_file(
+                Path(scene["audio_path"]), work / "audio" / f"trimmed_{idx + 1:02d}.wav"
+            )
+            scene["audio_path"] = str(trimmed_wav)
+            if lead_cut > 0 and scene.get("words"):
+                adj = []
+                for w in scene["words"]:
+                    ws = max(0.0, float(w["start"]) - lead_cut)
+                    we = max(ws + 0.05, min(spoken, float(w["end"]) - lead_cut))
+                    adj.append({"w": w["w"], "start": round(ws, 4), "end": round(we, 4)})
+                scene["words"] = adj
+        else:
+            spoken = voice.duration(scene["audio_path"])
+
+        pause = _scene_pause(cfg, idx, n_scenes)
+        lead = intro_pad if idx == 0 else 0.0
+        scene["intro_pad"] = round(lead, 3)
         scene["spoken"] = round(spoken, 3)
-        scene["seconds"] = round(spoken + tail, 3)
+        scene["seconds"] = round(lead + spoken + pause, 3)
         scene["offset"] = round(offset, 3)
+        scene["speech_offset"] = round(offset + lead, 3)
+        scene["speech_end"] = round(offset + lead + spoken, 3)
         offset = round(offset + scene["seconds"], 3)
     total = round(offset, 3)
     log(f"    voice done: {total:.1f}s of audio in {time.time() - t:.1f}s")
 
+    xfade_s = float(cfg.get("visuals.xfade_seconds", 0.0))
+    if len(scenes) <= 1:
+        xfade_s = 0.0
+
     log(f"{'4/7' if ai_provider else '3/7'} visuals")
     t = time.time()
-    audio_parts, video_parts = [], []
+    audio_parts, video_parts, clip_durs = [], [], []
     used_visuals: set[str] = set()
     for i, scene in enumerate(scenes, 1):
         tv = time.time()
         log(f"    scene {i}/{len(scenes)}: {scene['visual_query']!r}")
         visual_out = work / "visual" / f"s{i:02d}.mp4"
+        # Extend non-final clips by xfade_s so smooth dissolves land exactly on scene cuts.
+        render_sec = scene["seconds"] + (xfade_s if i < len(scenes) else 0.0)
         if ai_provider:
             image, who = prepared_ai[i - 1]
             vid = visuals.render_prepared_image(
-                cfg, image, scene["seconds"], visual_out, i - 1
+                cfg, image, render_sec, visual_out, i - 1
             )
             store.bump_visual(who)
         else:
             vid, who = visuals.for_scene(
-                cfg, store, i - 1, scene["seconds"], scene["visual_query"],
+                cfg, store, i - 1, render_sec, scene["visual_query"],
                 visual_out, used=used_visuals, reel=reel_id,
             )
         if not vid.is_file() or vid.stat().st_size < 5000:
@@ -123,8 +169,12 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         log(f"      -> {who} ({time.time() - tv:.1f}s)")
         scene["visual"] = who
         video_parts.append(vid)
+        clip_durs.append(scene["seconds"])
         audio_parts.append(
-            render.scene_audio(scene["audio_path"], scene["seconds"], work / "parts" / f"a{i:02d}.m4a")
+            render.scene_audio(
+                scene["audio_path"], scene["seconds"], work / "parts" / f"a{i:02d}.m4a",
+                intro_pad=float(scene.get("intro_pad", 0.0)),
+            )
         )
 
     log(f"    done in {time.time() - t:.1f}s")
@@ -135,7 +185,15 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
 
     log("5/7 assemble")
     t = time.time()
-    video_track = render.concat(video_parts, work / "video_track.mp4", work / "v.txt", with_audio=False)
+    if xfade_s > 0:
+        turn_idx = max(1, int(len(scenes) * 0.42)) if len(scenes) >= 4 else None
+        video_track = render.concat_xfade(
+            video_parts, clip_durs, work / "video_track.mp4",
+            xfade_dur=xfade_s, fps=int(cfg.get("visuals.fps", 30)),
+            reveal_index=turn_idx,
+        )
+    else:
+        video_track = render.concat(video_parts, work / "video_track.mp4", work / "v.txt", with_audio=False)
     voice_track = render.concat(audio_parts, work / "voice_track.m4a", work / "a.txt", with_audio=True)
     log(f"    done in {time.time() - t:.1f}s")
 
@@ -151,8 +209,12 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         else:
             use_ass = mode == "ass" or (mode == "auto" and render.has_filter("ass"))
             if use_ass:
-                captions_obj = captions.build(cfg, scenes, work / "captions.ass")
-                print("      mode=ass (libass available, per-word karaoke)")
+                captions_obj = captions.build(
+                    cfg, scenes, work / "captions.ass",
+                    hook_title=meta.get("hook_title"),
+                    total_seconds=total,
+                )
+                print("      mode=ass (libass available, V2.1 gold karaoke)")
             else:
                 captions_obj = captions_png.render(cfg, scenes, work / "caps")
                 print(f"      mode=png ({len(captions_obj)} caption cards)")
@@ -160,11 +222,35 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
 
     log("7/7 final render")
     t = time.time()
-    music = render.find_music(cfg) or render.ensure_music_bed(work)
+    scrim = None
+    if cfg.get("visuals.scrim", False):
+        scrim = render.make_scrim(
+            int(cfg.get("visuals.width", 1080)),
+            int(cfg.get("visuals.height", 1920)),
+            work / "scrim.png",
+        )
+
+    music = render.find_music(cfg, reel_id=reel_id)
+    pre_mixed = False
+    final_audio = voice_track
+    if music is None and use_dsp:
+        bgm_wav = audio_fx.build_cinematic_bgm(
+            total, scenes, work / "cinematic_bgm.wav", reel_id=reel_id
+        )
+        final_audio = audio_fx.master_voice_and_bgm(
+            voice_track, bgm_wav, work / "master.wav",
+            target_lufs=float(cfg.get("audio.target_lufs", -14.0)),
+        )
+        pre_mixed = True
+    elif music is None:
+        music = render.ensure_music_bed(work, seconds=max(30.0, total + 2.0))
+
     out = cfg.out / f"{reel_id}.mp4"
     out.parent.mkdir(parents=True, exist_ok=True)
-    render.final(video_track, voice_track, captions_obj, music, out, cfg, total,
-                 subtitles=subtitles)
+    render.final(
+        video_track, final_audio, captions_obj, music, out, cfg, total,
+        subtitles=subtitles, scrim=scrim, pre_mixed=pre_mixed,
+    )
     if not out.is_file() or out.stat().st_size < 100_000:
         raise RuntimeError("final MP4 is missing or unexpectedly small; refusing to publish")
 

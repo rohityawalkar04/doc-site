@@ -33,9 +33,8 @@ class AiQuotaExhausted(RuntimeError):
     only when the cache has no reusable image.
     """
 
-# Zoom/pan variants, cycled per scene. A reel where every shot pushes in at the
-# same speed reads as static even though it is moving.
-MOTIONS = ("in", "out", "left", "right", "in", "out")
+# Zoom/pan variants, cycled per scene for deliberate cinematic rhythm.
+MOTIONS = ("in_fast", "out", "right", "in_dramatic", "in", "out", "in", "out_epic")
 
 GRADIENT_ANGLES = [(0, 0, 1080, 1920), (1080, 0, 0, 1920), (0, 1920, 1080, 0), (540, 0, 540, 1920)]
 
@@ -67,8 +66,6 @@ def procedural(cfg, index: int, seconds: float, out: Path) -> Path:
         f"gradients=s={w}x{h}:c0={_hex(cols[0])}:c1={_hex(cols[1])}:c2={_hex(cols[2])}"
         f":nb_colors=3:x0={x0}:y0={y0}:x1={x1}:y1={y1}:speed={speed}:d={seconds:.3f}:r={fps}"
     )
-    # `noise` is temporal and costs roughly 3x the encode time. Off by default;
-    # gradient banding is barely visible at this bitrate.
     vf = "vignette=PI/4.2,format=yuv420p"
     if cfg.get("visuals.grain", False):
         vf = "noise=alls=7:allf=t+u," + vf
@@ -115,50 +112,53 @@ def from_video(cfg, src: Path, seconds: float, out: Path) -> Path:
 
 
 def from_image(cfg, src: Path, seconds: float, out: Path, motion: str = "in") -> Path:
-    """Animate a still with a slow zoom or pan.
+    """Animate a still with 2x-oversampled zero-jitter Ken Burns zoom or pan.
 
-    Cheap motion, but it is the difference between "a slideshow" and "a video".
     Uses `on` (output frame index) rather than the accumulating `zoom` variable
-    so each shot's motion is deterministic and reproducible.
+    so each shot's motion is smooth, deterministic, and reproducible.
     """
     fps = int(cfg.get("visuals.fps", 30))
     w = int(cfg.get("visuals.width", 1080))
     h = int(cfg.get("visuals.height", 1920))
-    frames = max(2, int(seconds * fps))
-    over = 1.6  # headroom for the crop, so panning never reveals an edge
+    frames = max(2, int(round(seconds * fps)))
+    ow, oh = w * 2, h * 2
     centre = "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-    rate = float(cfg.get("visuals.zoom_rate", 0.0024))
-    zmax = float(cfg.get("visuals.zoom_max", 1.34))
 
-    if motion == "out":
-        z = f"'max({zmax:.3f}-{rate}*on,1.001)'"
+    if motion == "in_fast":
+        z = f"'1.00+0.13*(on/{frames})'"
         pos = centre
+    elif motion == "in_dramatic":
+        z = f"'1.00+0.14*(on/{frames})'"
+        pos = f"x='iw/2-(iw/zoom/2)':y='(ih/2-(ih/zoom/2))-(ih*0.02)*(on/{frames})'"
+    elif motion == "out":
+        z = f"'1.12-0.11*(on/{frames})'"
+        pos = centre
+    elif motion == "out_epic":
+        z = f"'1.14-0.13*(on/{frames})'"
+        pos = f"x='iw/2-(iw/zoom/2)':y='(ih/2-(ih/zoom/2))+(ih*0.015)*(1-on/{frames})'"
     elif motion == "left":
-        z = f"'{(zmax + 0.02):.3f}'"
-        pos = f"x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)'"
+        z = "'1.12'"
+        pos = f"x='(iw-iw/zoom)*(0.85-0.70*(on/{frames}))':y='ih/2-(ih/zoom/2)'"
     elif motion == "right":
-        z = f"'{(zmax + 0.02):.3f}'"
-        pos = f"x='(iw-iw/zoom)*(on/{frames})':y='ih/2-(ih/zoom/2)'"
+        z = "'1.12'"
+        pos = f"x='(iw-iw/zoom)*(0.15+0.70*(on/{frames}))':y='ih/2-(ih/zoom/2)'"
     else:  # "in"
-        z = f"'min(1.0+{rate}*on,{zmax})'"
+        z = f"'1.00+0.10*(on/{frames})'"
         pos = centre
 
     vf = (
-        f"scale={int(w * over)}:{int(h * over)}:force_original_aspect_ratio=increase:flags=lanczos,"
-        f"crop={int(w * over)}:{int(h * over)},setsar=1,"
+        f"scale={ow}:{oh}:force_original_aspect_ratio=increase:flags=lanczos,"
+        f"crop={ow}:{oh},setsar=1,"
         f"zoompan=z={z}:{pos}:d=1:s={w}x{h}:fps={fps},"
-        # Generated images arrive at 512x768, so this is a ~2x upscale. Lanczos
-        # plus a light unsharp keeps flat-vector edges crisp instead of mushy.
-        f"unsharp=5:5:0.7:3:3:0.0,"
-        # JPEG sources are full-range (yuvj420p). Without this conversion the
-        # full range leaks into the output and contrast shifts on upload.
+        f"eq=contrast=1.05:saturation=1.08:brightness=-0.01,"
+        f"unsharp=5:5:0.45:3:3:0.0,"
         f"scale=in_range=full:out_range=limited,format=yuv420p"
     )
     _run([
         "ffmpeg", "-y", "-loop", "1", "-framerate", str(fps), "-i", str(src),
-        "-vf", vf, "-t", f"{seconds:.3f}", "-r", str(fps),
-        "-c:v", "libx264", "-preset", str(cfg.get("visuals.preset", "ultrafast")),
-        "-crf", str(cfg.get("visuals.crf", 20)), "-pix_fmt", "yuv420p",
+        "-vf", vf, "-t", f"{seconds:.4f}", "-r", str(fps),
+        "-c:v", "libx264", "-preset", str(cfg.get("visuals.preset", "fast")),
+        "-crf", str(cfg.get("visuals.crf", 18)), "-pix_fmt", "yuv420p",
         str(out),
     ])
     return out

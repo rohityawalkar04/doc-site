@@ -175,6 +175,7 @@ def _problems(script: dict, cfg) -> tuple[list[str], list[str]]:
 
 def _clean_text(s: str) -> str:
     s = str(s or "").strip()
+    s = s.replace("\u2014", ", ").replace("\u2013", "-")
     s = re.sub(r"^[\"'“”‘’]+|[\"'“”‘’]+$", "", s)
     s = re.sub(r"\s+", " ", s)
     # Strip list markers only ("- ", "1. ", "2) "). A bare leading digit is
@@ -223,14 +224,14 @@ def _normalise(raw: dict, topic: dict, cfg) -> dict:
         hashtags = [h if h.startswith("#") else f"#{h}" for h in (topic.get("hashtags") or [])]
         hashtags = [re.sub(r"[^#\w]", "", h) for h in hashtags if h.strip("#")]
     if len(hashtags) < 5:
-        hashtags += ["#shorts", "#motivation", "#mindset", "#wisdom"]
+        hashtags += ["#Shorts", "#GitaAndGrit", "#BhagavadGita", "#Discipline", "#Mindset"]
 
     return {
         "title": _clean_text(raw.get("title")) or topic["title"],
         "description": _clean_text(raw.get("description")) or topic.get("angle", "").strip(),
         "caption": _clean_text(raw.get("caption")) or topic["title"],
         "hashtags": hashtags[:9],
-        "cta": _clean_text(raw.get("cta")),
+        "cta": _clean_text(raw.get("cta") or topic.get("cta") or ""),
         "source": (topic.get("source") or "").strip(),
         "scenes": split,
     }
@@ -265,12 +266,10 @@ def _from_beats(topic: dict) -> dict:
         "title": topic["title"],
         "description": (topic.get("angle") or "").strip().replace("\n", " "),
         "caption": topic["title"],
-        # Per-topic tags must survive: a Ramayana reel and a Greek one do not
-        # share a search audience, so a global default is actively wrong.
         "hashtags": topic.get("hashtags") or [
-            "#shorts", "#motivation", "#wisdom", "#mindset",
+            "#Shorts", "#GitaAndGrit", "#BhagavadGita", "#Discipline", "#Mindset",
         ],
-        "cta": "",
+        "cta": _clean_text(topic.get("cta") or ""),
         "scenes": scenes,
     }
 

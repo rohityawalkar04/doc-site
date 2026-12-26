@@ -43,6 +43,8 @@ DIST = {
     "boto3": "boto3",
     "requests": "requests",
     "piper": "piper-tts",
+    "numpy": "numpy",
+    "scipy": "scipy",
 }
 
 # Lazy imports for optional backends. Deliberately not in requirements.txt:

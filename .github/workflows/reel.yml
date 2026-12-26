@@ -12,9 +12,9 @@ name: reel
 
 on:
   schedule:
-    # Check every five minutes. The ledger, not cron timing, decides whether
-    # one of the six daily IST publishing slots is due.
-    - cron: "*/5 * * * *"
+    # Poll every 20 minutes. The durable IST ledger decides whether one of the
+    # two prime daily publishing slots (12:00 IST, 20:00 IST) is due.
+    - cron: "*/20 * * * *"
   workflow_dispatch:
     inputs:
       count:
