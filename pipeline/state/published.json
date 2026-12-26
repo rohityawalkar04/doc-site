@@ -812,10 +812,18 @@
       "title": "Sleep is the cheapest performance tool you own",
       "video_id": "1c1MTT-Q8Kk",
       "schedule_slot_ist": "2026-12-26 02:00"
+    },
+    {
+      "topic_id": "score-the-day-by-what-you-did-not-what-came-back",
+      "published_at": "2026-12-26",
+      "published_at_utc": "2026-12-26T00:43:23+00:00",
+      "title": "Score the day by what you did, not what came back",
+      "video_id": "VX-aqXYGF-Y",
+      "schedule_slot_ist": "2026-12-26 06:00"
     }
   ],
   "last_published": {
-    "reel": "2026-12-25",
+    "reel": "2026-12-26",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
