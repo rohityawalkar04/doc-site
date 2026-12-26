@@ -17,10 +17,8 @@ name: video
 # headroom later in the day.
 
 on:
-  schedule:
-    # The 23:00 slot is decided by videos/state/published.json, not by cron
-    # timing; this only polls. GitHub's scheduler is best-effort.
-    - cron: "*/10 * * * *"
+  # GitHub Actions 10-minute polling cron removed to eliminate wasted runs and
+  # scheduler throttling. Trigger manually via workflow_dispatch when ready.
   workflow_dispatch:
     inputs:
       publish:

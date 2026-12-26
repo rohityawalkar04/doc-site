@@ -19,7 +19,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{font},{size},{primary},{secondary},{outline},&H80000000,0,0,0,0,100,100,1.0,0,1,{border},{shadow},5,80,80,0,1
-Style: HookTitle,{font},82,&H0052D6FF,&H0052D6FF,{outline},&H90000000,0,0,0,0,100,100,2.0,0,1,7,4,8,60,60,170,1
+Style: HookTitle,{font},82,&H0052D6FF,&H0052D6FF,{outline},&H90000000,0,0,0,0,100,100,2.0,0,1,7,4,8,60,60,210,1
 Style: Brand,Inter,34,&H45F5E6C8,&H45F5E6C8,{outline},&H00000000,-1,0,0,0,100,100,4.0,0,1,2,1,8,60,60,105,1
 
 [Events]

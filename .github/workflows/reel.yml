@@ -11,10 +11,9 @@ name: reel
 # The publisher is serialised and re-checks the ledger before every publish.
 
 on:
-  schedule:
-    # Poll every 20 minutes. The durable IST ledger decides whether one of the
-    # two prime daily publishing slots (12:00 IST, 20:00 IST) is due.
-    - cron: "*/20 * * * *"
+  # GitHub Actions cron removed (unreliable/throttled). Publishing is triggered
+  # directly via workflow_dispatch at 12:00 IST and 20:00 IST by the Antigravity
+  # scheduler, or manually whenever needed.
   workflow_dispatch:
     inputs:
       count:
