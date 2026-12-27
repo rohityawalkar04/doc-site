@@ -41,20 +41,20 @@ def next_topic(cfg, store: state.Store, fmt: str = "reel") -> dict:
 
 
 def _scene_pause(cfg, idx: int, total: int) -> float:
-    """Unmistakable musical breath after each scene for calm, contemplative pacing."""
-    base = float(cfg.get("audio.tail_pad", 0.75))
+    """Shorts-first scene breath: crisp routine gaps with a deliberate hold on the turn."""
+    base = float(cfg.get("audio.tail_pad", 0.38))
     if not cfg.get("audio.cinematic_bgm", False) or total < 4:
         return base
     turn_idx = max(1, int(total * 0.42))
     climax_idx = min(total - 1, turn_idx + 1)
     if idx == total - 1:
-        return float(cfg.get("audio.outro_pad", 1.45))
+        return float(cfg.get("audio.outro_pad", 0.85))
     if idx == climax_idx:
-        return float(cfg.get("audio.climax_pause", 1.15))
+        return float(cfg.get("audio.climax_pause", 0.65))
     if idx == turn_idx:
-        return float(cfg.get("audio.turn_pause", 1.00))
+        return float(cfg.get("audio.turn_pause", 0.70))
     if idx in (1, 2, total - 2):
-        return max(base, float(cfg.get("audio.pivot_pause", 0.85)))
+        return max(base, float(cfg.get("audio.pivot_pause", 0.45)))
     return base
 
 
@@ -108,7 +108,7 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
     scenes = voice.synthesise(cfg, script["scenes"], work / "audio")
 
     use_dsp = bool(cfg.get("audio.cinematic_bgm", False)) and audio_fx.dsp_available()
-    intro_pad = float(cfg.get("audio.intro_pad", 0.45)) if use_dsp else 0.0
+    intro_pad = float(cfg.get("audio.intro_pad", 0.0)) if use_dsp else 0.0
     n_scenes = len(scenes)
     offset = 0.0
     for idx, scene in enumerate(scenes):

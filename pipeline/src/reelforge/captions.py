@@ -26,7 +26,13 @@ Style: Brand,Inter,34,&H45F5E6C8,&H45F5E6C8,{outline},&H00000000,-1,0,0,0,100,10
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
-PUNCT_BREAK = re.compile(r"[.!?;,]$")
+PUNCT_BREAK = re.compile(r"[.!?;,:]$")
+HANGING_WORDS = frozenset({
+    "a", "an", "the", "to", "of", "in", "on", "at", "by", "for", "from",
+    "with", "into", "onto", "and", "or", "but", "as", "is", "are", "was",
+    "were", "be", "its", "your", "his", "her", "their", "our", "my",
+    "this", "that", "these", "those", "you", "they", "we", "he", "she",
+})
 
 
 def _ts(seconds: float) -> str:
@@ -43,6 +49,10 @@ def _escape(text: str) -> str:
     return text.replace("\\", "").replace("{", "(").replace("}", ")").replace("\n", " ")
 
 
+def _norm_word(raw: str) -> str:
+    return re.sub(r"[^a-zA-Z']", "", raw or "").lower()
+
+
 def _chunks(words: list[dict], max_words: int, max_chars: int) -> list[list[dict]]:
     out: list[list[dict]] = []
     cur: list[dict] = []
@@ -51,8 +61,18 @@ def _chunks(words: list[dict], max_words: int, max_chars: int) -> list[list[dict
         text = " ".join(x["w"] for x in cand)
         too_long = len(cand) > max_words or len(text) > max_chars
         if cur and too_long:
-            out.append(cur)
-            cur = [w]
+            # Avoid stranding a hanging article/preposition/pronoun at the end of a chunk.
+            if (
+                len(cur) >= 2
+                and not PUNCT_BREAK.search(cur[-1]["w"])
+                and _norm_word(cur[-1]["w"]) in HANGING_WORDS
+            ):
+                carry = cur.pop()
+                out.append(cur)
+                cur = [carry, w]
+            else:
+                out.append(cur)
+                cur = [w]
         else:
             cur = cand
         if PUNCT_BREAK.search(w["w"]):
@@ -102,16 +122,16 @@ def build(cfg, scenes: list[dict], out_path: Path, *,
     brand = str(cfg.get("captions.brand_badge", "") or "").strip()
     if brand and h > w:
         lines.append(
-            f"Dialogue: 2,{_ts(0.15)},{_ts(max(1.0, est_total - 0.35))},Brand,,0,0,0,,"
-            r"{\fad(350,500)}" + _escape(brand.upper())
+            f"Dialogue: 2,{_ts(0.05)},{_ts(max(1.0, est_total - 0.35))},Brand,,0,0,0,,"
+            r"{\fad(200,400)}" + _escape(brand.upper())
         )
 
     if cfg.get("captions.hook_title", False) and hook_title and h > w:
         banner = _short_hook_banner(hook_title)
         if banner:
             lines.append(
-                f"Dialogue: 3,{_ts(0.08)},{_ts(2.65)},HookTitle,,0,0,0,,"
-                r"{\fscx92\fscy92\t(0,160,\fscx100\fscy100)\fad(140,350)}" + banner
+                f"Dialogue: 3,{_ts(0.0)},{_ts(2.55)},HookTitle,,0,0,0,,"
+                r"{\fscx94\fscy94\t(0,140,\fscx100\fscy100)\fad(80,300)}" + banner
             )
 
     # Flatten chunks so each caption smoothly holds into brief pauses without flickering off.

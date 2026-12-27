@@ -119,22 +119,23 @@ def _piper_scene(text: str, model: Path, out_path: Path) -> list[dict]:
 def _scene_prosody(cfg, index: int, total: int, base_rate: str, base_pitch: str) -> tuple[str, str]:
     """Return (rate, pitch) for this scene.
 
-    When `voice.dynamic_pacing` is enabled on vertical reels, keep delivery
-    calm and deliberate (~145-155 WPM), slowing further on the turning point,
-    core Gita insight, and closing line so every thought lands cleanly.
+    When `voice.dynamic_pacing` is enabled on vertical reels, open with crisp
+    authority (-5%) for strong Shorts retention, hold calm storytelling (-6%)
+    through the body, and ease slightly (-7%) on the core Gita insight and
+    closing line so key thoughts land cleanly.
     """
     if not cfg.get("voice.dynamic_pacing", False) or total < 4:
         return base_rate, base_pitch
     turn_idx = max(1, int(total * 0.42))
     climax_idx = min(total - 1, turn_idx + 1)
     if index == climax_idx:
-        return "-12%", "-5Hz"
+        return "-7%", "-4Hz"
     if index == total - 1:
-        return "-12%", "-5Hz"
+        return "-7%", "-4Hz"
     if index == turn_idx:
-        return "-11%", "-5Hz"
+        return "-6%", "-4Hz"
     if index == 0:
-        return "-9%", "-3Hz"
+        return "-5%", "-2Hz"
     return base_rate, base_pitch
 
 
@@ -143,8 +144,8 @@ def synthesise(cfg, scenes: list[dict], audio_dir: Path) -> list[dict]:
     audio_dir.mkdir(parents=True, exist_ok=True)
     engine = cfg.get("voice.engine", "edge")
     voice = cfg.get("voice.name", "en-US-ChristopherNeural")
-    base_rate = str(cfg.get("voice.rate", "-10%"))
-    base_pitch = str(cfg.get("voice.pitch", "-4Hz"))
+    base_rate = str(cfg.get("voice.rate", "-6%"))
+    base_pitch = str(cfg.get("voice.pitch", "-3Hz"))
     piper_model = ensure_piper_model(cfg) if engine == "piper" else None
 
     out: list[dict] = []

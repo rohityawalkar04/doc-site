@@ -91,12 +91,33 @@ class V2CaptionsAndProsodyTests(unittest.TestCase):
 
     def test_dynamic_prosody_and_scene_pauses_slow_for_climax(self):
         cfg = config.load()
-        rate_climax, pitch_climax = voice._scene_prosody(cfg, 4, 8, "-10%", "-4Hz")
-        self.assertEqual(rate_climax, "-12%")
-        self.assertEqual(pitch_climax, "-5Hz")
-        self.assertGreaterEqual(pipeline._scene_pause(cfg, 0, 8), 0.70)
-        self.assertGreater(pipeline._scene_pause(cfg, 4, 8), pipeline._scene_pause(cfg, 0, 8))
-        self.assertGreaterEqual(pipeline._scene_pause(cfg, 7, 8), 1.40)
+        self.assertEqual(float(cfg.get("audio.intro_pad", -1.0)), 0.0)
+        rate_hook, pitch_hook = voice._scene_prosody(cfg, 0, 8, "-6%", "-3Hz")
+        self.assertEqual(rate_hook, "-5%")
+        self.assertEqual(pitch_hook, "-2Hz")
+        rate_climax, pitch_climax = voice._scene_prosody(cfg, 4, 8, "-6%", "-3Hz")
+        self.assertEqual(rate_climax, "-7%")
+        self.assertEqual(pitch_climax, "-4Hz")
+        self.assertAlmostEqual(pipeline._scene_pause(cfg, 0, 8), 0.38, places=2)
+        self.assertGreater(pipeline._scene_pause(cfg, 3, 8), pipeline._scene_pause(cfg, 0, 8))
+        self.assertGreaterEqual(pipeline._scene_pause(cfg, 7, 8), 0.80)
+
+    def test_clause_aware_captions_avoid_hanging_function_words(self):
+        words = [
+            {"w": w, "start": i * 0.2, "end": (i + 1) * 0.2}
+            for i, w in enumerate(["bow", "slipped", "from", "his", "grasp."])
+        ]
+        chunks = captions._chunks(words, max_words=3, max_chars=18)
+        texts = [" ".join(w["w"] for w in c) for c in chunks]
+        self.assertEqual(texts[0], "bow slipped")
+        self.assertFalse(any(c[-1]["w"].lower() in {"from", "the", "its"} for c in chunks))
+
+    def test_style_prompt_includes_full_bleed_and_indian_iconography_guardrails(self):
+        cfg = config.load()
+        style = str(cfg.get("visuals.style_prompt", "")).lower()
+        self.assertIn("no white borders", style)
+        self.assertIn("no western hats", style)
+        self.assertIn("no feathered headdress", style)
 
     def test_all_curated_gita_grit_topics_pass_editorial_gates(self):
         cfg = config.load()
