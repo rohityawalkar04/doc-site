@@ -841,10 +841,17 @@
       "published_at_utc": "2026-12-26T14:35:57+00:00",
       "title": "Why Even The Strongest Freeze Before Starting",
       "video_id": "YpdnqIw9BFQ"
+    },
+    {
+      "topic_id": "gita-karna-borrowed-approval",
+      "published_at": "2026-12-27",
+      "published_at_utc": "2026-12-27T06:35:25+00:00",
+      "title": "Stop Seeking Approval From People Who Built Nothing",
+      "video_id": "sV_r8cnhMm8"
     }
   ],
   "last_published": {
-    "reel": "2026-12-26",
+    "reel": "2026-12-27",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
