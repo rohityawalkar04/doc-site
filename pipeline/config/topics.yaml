@@ -170,14 +170,14 @@ topics:
   - '#Grit'
   - '#SelfImprovement'
   beats:
+  - n: Rejected by every royal guru, young Ekalavya built a clay statue and beat them all.
+    v: humble clay guru statue resting under a banyan tree lit by a warm earthen lamp as an ancient Indian forest archer practices with a curved wooden bow in deep shadow
   - n: Waiting to be chosen is the politest way to waste five years.
     v: closed heavy ornate wooden gate towering in twilight shadow with a lone figure standing patiently outside in mist
-  - n: Most gatekeepers are protecting yesterday, not looking for tomorrow's builder.
+  - n: Most gatekeepers protect yesterday, not tomorrow's hungry builder.
     v: ancient stone archway sealed with iron bars casting long dark shadows across a dusty courtyard
-  - n: When young Ekalavya was turned away from the royal academy, he didn't argue.
+  - n: When royal doors slammed shut, Ekalavya walked into the silent forest without arguing.
     v: young ancient Indian forest archer in simple dhoti seen from behind walking quietly away from a grand torchlit palace into deep dark woods
-  - n: He walked into the silent forest, shaped a clay mentor, and drew his bow.
-    v: humble clay guru statue resting under a banyan tree lit by a warm earthen lamp as an ancient Indian forest archer practices with a curved wooden bow in deep shadow
   - n: Thousand arrows before sunrise, with no teacher watching and no crowd cheering.
     v: dozens of wooden arrows clustered tightly in the exact center of a weathered tree trunk bathed in amber dawn mist
   - n: No credential ever built what obsessive daily solitude quietly forged in him.
@@ -200,15 +200,15 @@ topics:
   - '#Hanuman'
   - '#Mindset'
   beats:
-  - n: You didn't lose your ambition. You simply sat still long enough to forget it.
-    v: lone figure sitting quietly on a dark rocky shoreline staring out at a vast stormy black ocean under heavy clouds
-  - n: Comfort shrinks your memory until ordinary problems start looking like mountains.
-    v: tiny dim lantern sitting beside a towering shadowy wall of mist blocking a narrow stone path
-  - n: At the edge of the ocean to Lanka, even mighty Hanuman sat silent and unsure.
+  - n: Before leaping to Lanka, even mighty Hanuman sat silent and doubted his own strength.
     v: powerful noble silhouette of Lord Hanuman with mace resting quietly on a rugged coastal cliff facing roaring dark waves at twilight
-  - n: One wise reminder broke the spell, and he remembered who he truly was.
+  - n: You did not lose your power. You sat still long enough to forget it.
+    v: lone figure sitting quietly on a dark rocky shoreline staring out at a vast stormy black ocean under heavy clouds
+  - n: Comfort shrinks your memory until ordinary obstacles start looking like impossible oceans.
+    v: tiny dim lantern sitting beside a towering shadowy wall of mist blocking a narrow stone path
+  - n: One wise reminder broke the spell, and Hanuman remembered who he truly was.
     v: warm golden aura beginning to glow softly around a towering heroic silhouette atop a windswept rocky mountain peak
-  - n: Your confidence will never return while you keep thinking about the ocean.
+  - n: Your confidence will never return while you keep staring at the ocean.
     v: dramatic top-down view of dark crashing ocean waves below a steep weathered cliff bathed in faint amber light
   - n: Strength wakes up the exact second your feet leave the safe shoreline.
     v: heroic silhouette launching upward off a high stone cliff into swirling golden clouds and rising embers
@@ -230,12 +230,12 @@ topics:
   - '#Discipline'
   - '#Focus'
   beats:
+  - n: Chanakya warned kings that revealing an unfinished plan destroys it before it starts.
+    v: sharp silhouette of Indian sage strategist Chanakya with topknot seated beside a brass oil lamp studying rolled palm-leaf scrolls in deep shadow
   - n: Every time you announce a big goal, you leak the hunger needed to build it.
     v: glass lantern with a crack letting warm golden firelight escape slowly into a dark foggy night
   - n: People praise your plan, and your mind celebrates a victory that never happened.
     v: glowing golden trophy shadow cast on a dark wall by a small empty wooden cup on a table
-  - n: Centuries ago, Chanakya warned rulers to never reveal an unfinished intention.
-    v: sharp silhouette of Indian sage strategist Chanakya with topknot seated beside a brass oil lamp studying rolled palm-leaf scrolls in deep shadow
   - n: Guard your plan in silence, and let only the finished outcome speak.
     v: sealed wax-stamped scroll resting quietly on a dark carved stone desk beneath warm golden lamplight
   - n: When nobody knows what you are building, nobody's doubt can touch it.
@@ -260,14 +260,14 @@ topics:
   - '#Stoicism'
   - '#MentalStrength'
   beats:
+  - n: In the middle of war, Krishna compared a steady mind to an unshaken ocean.
+    v: vast calm deep-indigo ocean absorbing rushing amber mountain rivers beneath a dramatic golden twilight sky
   - n: Most people lose their battles in the ten seconds after something goes wrong.
     v: shattered earthen clay vessel lying on dark wet stone with golden torchlight flickering wildly across storm rain
   - n: One setback hits, panic grabs the wheel, and one mistake becomes five.
     v: small wooden boat tilting sharply on violent dark storm waves beneath crackling golden lightning in indigo clouds
-  - n: In the Gita, Krishna describes the person with steady wisdom in chaos.
+  - n: Krishna called true composure Sthitaprajna, absorbing wild storms without ever overflowing.
     v: serene glowing silhouette of an Indian sage seated in lotus meditation on a dark mountain rock while storm clouds swirl overhead
-  - n: Like a deep ocean that receives wild rivers, yet never overflows its shore.
-    v: vast calm deep-indigo ocean absorbing rushing amber mountain rivers beneath a dramatic golden twilight sky
   - n: Chaos outside only destroys you once you invite it inside your decisions.
     v: single calm glass candle flame glowing unshaken inside a brass lantern while dark rain streaks past outside
   - n: When a crisis strikes today, breathe once before you touch a single button.
@@ -290,14 +290,14 @@ topics:
   - '#Mastery'
   - '#Discipline'
   beats:
-  - n: Starting fast looks impressive until the first real wall hits back.
-    v: glowing golden spark racing into a towering dark concentric stone labyrinth shrouded in twilight smoke
+  - n: Young Abhimanyu broke into Mahabharata's deadliest trap, yet one missing lesson cost everything.
+    v: fearless young ancient Indian Mahabharata prince warrior Abhimanyu in traditional dhoti and golden armlets charging boldly with bow and round shield into swirling golden dust and concentric rings of shadows
+  - n: Courage carried him inside the Chakravyuha, yet he never learned the exit.
+    v: lone ancient Indian warrior prince silhouette in traditional dhoti surrounded by towering dark concentric shields and wooden chariot wheels in dramatic amber battlefield smoke
   - n: Half-learned skills feel sharp in comfort and snap cleanly under real pressure.
     v: forged steel sword blade showing a hairline glowing crack resting on a shadowed anvil in faint firelight
-  - n: Young Abhimanyu knew the secret to breaking straight into the deadly Chakravyuha.
-    v: fearless young ancient Indian Mahabharata prince warrior Abhimanyu in traditional dhoti and golden armlets charging boldly with bow and round shield into swirling golden dust and concentric rings of shadows
-  - n: Courage carried him deep inside, yet he had never learned the way out.
-    v: lone ancient Indian warrior prince silhouette in traditional dhoti surrounded by towering dark concentric shields and wooden chariot wheels in dramatic amber battlefield smoke
+  - n: Starting fast looks impressive until the first real wall locks behind you.
+    v: glowing golden spark racing into a towering dark concentric stone labyrinth shrouded in twilight smoke
   - n: That is the hidden cost of jumping from one new thing to the next.
     v: dark wooden study table scattered with five half-open books and unfinished sketches fading into deep indigo shadow
   - n: Beginners collect exciting openings. Masters study the hard middle and the exit.
@@ -320,13 +320,13 @@ topics:
   - '#SelfDiscipline'
   - '#Grit'
   beats:
-  - n: You don't distrust the world. You distrust the promises you keep breaking to yourself.
+  - n: Bhishma shook entire kingdoms for one reason, no throne or storm ever broke his word.
+    v: majestic white-bearded ancient Indian elder warrior Bhishma in flowing white robes standing tall bare-headed on a rocky cliff against roaring dark ocean spray and golden sky
+  - n: You do not distrust the world. You distrust the promises you break to yourself.
     v: cracked antique bronze mirror resting on a dark timber shelf reflecting faint warm golden candlelight
   - n: Every skipped habit teaches your own mind that your word is negotiable.
     v: empty worn leather journal lying closed beside an extinguished candle in deep charcoal-indigo twilight shadows
-  - n: Bhishma earned a name that shook kingdoms for one reason alone.
-    v: majestic white-bearded ancient Indian elder warrior Bhishma in flowing white robes standing tall bare-headed on a rocky cliff against roaring dark ocean spray and golden sky
-  - n: Once he gave his word, no throne, no comfort, and no storm bent it.
+  - n: Real grit begins the day your private vow stands taller than your mood.
     v: single massive ancient oak tree rooted firmly into dark rock withstanding fierce twilight wind beneath warm golden clouds
   - n: You don't need a grand heroic oath to rebuild your self-respect today.
     v: simple smooth dark river stone resting solidly on a flat slate slab illuminated by a soft golden sunbeam

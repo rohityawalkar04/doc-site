@@ -140,9 +140,12 @@ def publish(cfg, store: state.Store, reel_id: str, platforms: list[str],
             results[platform] = {"dry_run": True}
             continue
 
+        recorded_title = meta.get("title")
         try:
             if platform == "youtube":
-                out = youtube.upload(cfg, video, meta_mod.youtube_meta(meta))
+                yt_payload = meta_mod.youtube_meta(meta)
+                recorded_title = yt_payload["title"]
+                out = youtube.upload(cfg, video, yt_payload)
             elif platform == "instagram":
                 out = instagram.publish(cfg, video, meta_mod.instagram_meta(meta))
             else:
@@ -157,7 +160,7 @@ def publish(cfg, store: state.Store, reel_id: str, platforms: list[str],
         # re-uploads reels that are already live. Record the title and the id the
         # platform accepted, so the ledger can be reconciled against the channel
         # later - a list of topic ids cannot be joined to anything.
-        ledger.add(reel.get("topic_id"), title=meta.get("title"),
+        ledger.add(reel.get("topic_id"), title=recorded_title,
                    video_id=out.get("remote_id") if platform == "youtube" else None,
                    fmt=str(meta.get("format") or "reel"),
                    schedule_slot_ist=meta.get("schedule_slot_ist"))

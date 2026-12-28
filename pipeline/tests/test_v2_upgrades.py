@@ -129,6 +129,14 @@ class V2CaptionsAndProsodyTests(unittest.TestCase):
             self.assertEqual(blocking, [], f"blocking issues in {topic['id']}: {blocking}")
             yt = meta_mod.youtube_meta(script)
             self.assertIn("#GitaAndGrit", yt["description"])
+            self.assertIn("#Shorts", yt["title"])
+            self.assertLessEqual(len(yt["title"]), 100)
+            desc_hashtags = [w for w in yt["description"].split() if w.startswith("#")]
+            self.assertGreaterEqual(len(desc_hashtags), 12)
+            self.assertLessEqual(len(desc_hashtags), 15)
+            tags_len = sum(len(t) for t in yt["tags"]) + max(0, len(yt["tags"]) - 1)
+            self.assertGreaterEqual(tags_len, 350)
+            self.assertLessEqual(tags_len, 490)
             self.assertNotIn("\u2014", yt["title"] + yt["description"])
 
 
