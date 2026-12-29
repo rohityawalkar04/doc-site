@@ -32,6 +32,10 @@ HANGING_WORDS = frozenset({
     "with", "into", "onto", "and", "or", "but", "as", "is", "are", "was",
     "were", "be", "its", "your", "his", "her", "their", "our", "my",
     "this", "that", "these", "those", "you", "they", "we", "he", "she",
+    "every", "all", "some", "any", "each", "no", "not", "never", "without",
+    "until", "before", "after", "when", "where", "who", "what", "why", "how",
+    "only", "just", "very", "most", "finds", "makes", "takes", "gives",
+    "holds", "keeps", "shows", "leaves", "turns", "built",
 })
 
 
@@ -56,23 +60,25 @@ def _norm_word(raw: str) -> str:
 def _chunks(words: list[dict], max_words: int, max_chars: int) -> list[list[dict]]:
     out: list[list[dict]] = []
     cur: list[dict] = []
-    for w in words:
+    for idx, w in enumerate(words):
         cand = cur + [w]
         text = " ".join(x["w"] for x in cand)
-        too_long = len(cand) > max_words or len(text) > max_chars
+        is_last_in_clause = (idx == len(words) - 1) or bool(PUNCT_BREAK.search(w["w"]))
+        # Allow a single short final word to stay attached rather than creating a 1-word orphan.
+        eff_max_words = max_words + (1 if is_last_in_clause and len(w["w"]) <= 6 else 0)
+        eff_max_chars = max_chars + (5 if is_last_in_clause and len(w["w"]) <= 6 else 0)
+        too_long = len(cand) > eff_max_words or len(text) > eff_max_chars
         if cur and too_long:
-            # Avoid stranding a hanging article/preposition/pronoun at the end of a chunk.
-            if (
+            carry: list[dict] = []
+            # Walk back across chained function words (e.g. "Waiting to be" -> don't leave "Waiting to").
+            while (
                 len(cur) >= 2
                 and not PUNCT_BREAK.search(cur[-1]["w"])
                 and _norm_word(cur[-1]["w"]) in HANGING_WORDS
             ):
-                carry = cur.pop()
-                out.append(cur)
-                cur = [carry, w]
-            else:
-                out.append(cur)
-                cur = [w]
+                carry.insert(0, cur.pop())
+            out.append(cur)
+            cur = carry + [w]
         else:
             cur = cand
         if PUNCT_BREAK.search(w["w"]):

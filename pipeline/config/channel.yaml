@@ -124,17 +124,19 @@ formats:
       thumbnail: true                 # 16:9 thumbnail, set on upload
 
 # ---- voice ----------------------------------------------------------------------
-# engine: edge  -> fastest to working, no key.
+# engine: fal_minimax -> studio deep human narrator via fal.ai (~Rs 3/reel),
+#         automatically falls back to Edge Multilingual when FAL_KEY is unset.
+# engine: edge   -> fastest zero-cost fallback with exact word boundaries.
 # engine: kokoro -> Apache-2.0 local model, clean rights.
 voice:
-  # V2.3 Gita & Grit Shorts-first gravitas: frame-1 hook (-5% to -7% rate),
-  # resonant storytelling tone with tighter routine gaps and a single dramatic
-  # breath on the Gita turning point.
-  engine: edge
+  # V3 Gita & Grit deep cinematic documentary narrator: energetic frame-1 hook,
+  # warm natural storytelling body, resonant slight slow-down on the Gita turn.
+  engine: fal_minimax
+  fal_voice: Deep_Voice_Man
   piper_model: assets/piper/en_US-ryan-high.onnx
-  name: en-US-ChristopherNeural
-  rate: "-6%"
-  pitch: "-3Hz"
+  name: en-US-AndrewMultilingualNeural
+  rate: "-2%"
+  pitch: "+0Hz"
   dynamic_pacing: true
   kokoro_voice: af_heart
 
@@ -164,32 +166,36 @@ captions:
 # ---- visuals --------------------------------------------------------------------
 visuals:
   provider: ai_cartoon
-  animate: true            # 2x-oversampled smooth Ken Burns motion
+  animate: true            # 2x-oversampled smooth Ken Burns motion on still scenes
+  ai_motion_scenes: [0]    # Scene 1 Hook gets real Hailuo 02 Fast AI motion (~Rs 8.67)
 
-  # V2.3 dark-gold chiaroscuro painted graphic novel art direction: rich shadows,
-  # warm golden rim lighting, timeless Indian epic visual language, full-bleed
-  # edge-to-edge vertical framing with strict iconography and border guardrails.
+  # V3 Epic Stoic Cinema art direction: photorealistic 35mm golden-hour Indian
+  # epic film stills with real skin, bronze, wood, and volumetric sunlight
+  # textures - bright, vivid, full-bleed 9:16 with strict iconography guardrails.
   style_prompt: >-
-    dramatic dark-gold chiaroscuro painted graphic novel frame, rich deep
-    charcoal-indigo shadows, warm golden rim lighting, expressive painterly ink
-    linework, atmospheric dust and floating golden embers, timeless ancient
-    Indian epic aesthetic, centered subject, dark clean lower third for
-    readability, full-bleed edge-to-edge cinematic vertical 9:16 composition,
-    no white borders, no picture frames, no western hats, no cowboy hats, no
-    feathered headdress, no text, no words, no letters, no watermark, no user
-    interface, no brand logos
+    photorealistic 35mm IMAX epic Indian historical cinema film still, warm
+    golden-hour volumetric sunlight, crisp natural skin wood bronze and cloth
+    textures, vivid amber and deep bronze atmosphere, subtle floating golden
+    dust motes, shallow cinematic depth of field, centered hero subject with
+    clear facial visibility, rich contrast, full-bleed edge-to-edge vertical
+    9:16 photograph, no white borders, no grey borders, no picture frames, no
+    flat comic ink, no western hats, no cowboy hats, no feathered headdress,
+    no buddha statue, no text, no words, no letters, no watermark, no logos
   ai_frame_prompt: >-
-    dramatic dark-gold chiaroscuro painted graphic novel illustration, wholesome
-    timeless ancient Indian epic atmosphere, deep shadows, warm golden rim light,
-    full-bleed edge-to-edge, no borders, no western hats, no text, no logo:
+    photorealistic 35mm golden-hour ancient Indian epic film still, natural
+    cinematic lighting, authentic Vedic Indian attire, full-bleed edge-to-edge,
+    no borders, no western hats, no text, no logo:
 
-  ai_backend: local_sd     # local_sd | pollinations | cloudflare
+  ai_backend: gemini       # gemini (Nano Banana) -> fal (FLUX) -> cloudflare
+  gemini_model: gemini-2.5-flash-image
+  fal_model: fal-ai/flux/schnell
+  fal_steps: 4
   local_model: stabilityai/sdxl-turbo
   local_steps: 2
   ai_model: sana
   cf_steps: 6
-  ai_width: 512
-  ai_height: 768
+  ai_width: 768
+  ai_height: 1344
   ai_retries: 4
   ai_backoff: 5
   ai_timeout: 120
@@ -222,13 +228,13 @@ audio:
   music_volume: 0.22
   target_lufs: -14
   duck: true
-  cinematic_bgm: true       # V2.3 layered Tanpura + 3-act dark strings + calm SFX
+  cinematic_bgm: true       # V3 layered Tanpura + 3-act strings + calm SFX
   intro_pad: 0.0            # frame-1 Shorts hook: speech and captions start immediately
-  tail_pad: 0.38            # crisp reflective pause between routine thoughts
-  pivot_pause: 0.45         # gentle breath on narrative pivot scenes
-  turn_pause: 0.70          # signature dramatic hold on the Gita turning point
-  climax_pause: 0.65        # resonant hold after core Gita insight
-  outro_pad: 0.85           # clean, replay-friendly resolve after final line
+  tail_pad: 0.30            # tight Shorts pacing between beats
+  pivot_pause: 0.38         # gentle breath on narrative pivot scenes
+  turn_pause: 0.55          # signature dramatic hold on the Gita turning point
+  climax_pause: 0.50        # resonant hold after core Gita insight
+  outro_pad: 0.45           # crisp loop-friendly resolve after final line
 
 # ---- output ---------------------------------------------------------------------
 paths:

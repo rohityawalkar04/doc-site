@@ -150,13 +150,47 @@ def from_image(cfg, src: Path, seconds: float, out: Path, motion: str = "in") ->
         f"scale={ow}:{oh}:force_original_aspect_ratio=increase:flags=lanczos,"
         f"crop={ow}:{oh},setsar=1,"
         f"zoompan=z={z}:{pos}:d=1:s={w}x{h}:fps={fps},"
-        f"eq=contrast=1.05:saturation=1.08:brightness=-0.01,"
-        f"unsharp=5:5:0.45:3:3:0.0,"
+        f"eq=contrast=1.05:saturation=1.10:brightness=0.02,"
+        f"cas=0.25,unsharp=3:3:0.25:3:3:0.0,"
         f"scale=in_range=full:out_range=limited,format=yuv420p"
     )
     _run([
         "ffmpeg", "-y", "-loop", "1", "-framerate", str(fps), "-i", str(src),
         "-vf", vf, "-t", f"{seconds:.4f}", "-r", str(fps),
+        "-c:v", "libx264", "-preset", str(cfg.get("visuals.preset", "fast")),
+        "-crf", str(cfg.get("visuals.crf", 18)), "-pix_fmt", "yuv420p",
+        str(out),
+    ])
+    return out
+
+
+def _probe_video_duration(path: Path) -> float:
+    res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(path)],
+        capture_output=True, text=True, check=True,
+    )
+    return max(0.1, float(res.stdout.strip()))
+
+
+def from_ai_motion_video(cfg, src: Path, seconds: float, out: Path) -> Path:
+    """Time-fit and CAS-sharpen a Hailuo AI motion clip to exact scene length."""
+    fps = int(cfg.get("visuals.fps", 30))
+    w = int(cfg.get("visuals.width", 1080))
+    h = int(cfg.get("visuals.height", 1920))
+    sd = _probe_video_duration(src)
+    ratio = seconds / sd
+    vf = (
+        f"setpts={ratio:.6f}*PTS,fps={fps},"
+        f"scale={w}:{h}:flags=lanczos:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,"
+        f"eq=contrast=1.04:saturation=1.08:brightness=0.01,"
+        f"cas=0.55,unsharp=3:3:0.35:3:3:0.0,"
+        f"trim=duration={seconds:.4f},setpts=PTS-STARTPTS,"
+        f"scale=in_range=full:out_range=limited,format=yuv420p"
+    )
+    _run([
+        "ffmpeg", "-y", "-i", str(src), "-vf", vf, "-an",
+        "-t", f"{seconds:.4f}", "-r", str(fps),
         "-c:v", "libx264", "-preset", str(cfg.get("visuals.preset", "fast")),
         "-crf", str(cfg.get("visuals.crf", 18)), "-pix_fmt", "yuv420p",
         str(out),
@@ -257,8 +291,11 @@ def backend_order(cfg) -> list:
     One definition: `generate_image` walks it, and `probe` reports on it, so a
     health check can never promise a backend the build would not use.
     """
-    backend = cfg.get("visuals.ai_backend", "local_sd")
+    backend = str(cfg.get("visuals.ai_backend", "local_sd") or "local_sd").strip().lower()
     return {
+        "gemini": [_gen_gemini, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
+        "nano_banana": [_gen_gemini, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
+        "fal": [_gen_fal, _gen_gemini, _gen_cloudflare, _gen_pollinations, _gen_local],
         "local_sd": [_gen_local, _gen_cloudflare, _gen_pollinations],
         # Cloudflare is preferred in CI; Pollinations is the hosted fallback
         # when the daily Cloudflare allocation is exhausted or unavailable.
@@ -269,6 +306,8 @@ def backend_order(cfg) -> list:
 
 def _backend_name(gen) -> str:
     return {
+        _gen_gemini: "gemini nano banana",
+        _gen_fal: "fal.ai flux",
         _gen_local: "local diffusion",
         _gen_cloudflare: "cloudflare workers ai",
         _gen_pollinations: "pollinations",
@@ -277,6 +316,14 @@ def _backend_name(gen) -> str:
 
 def _backend_hint(gen, cfg) -> str:
     """Why this backend probably refused - the gate's message must be actionable."""
+    if gen is _gen_gemini:
+        if not _gemini_api_key():
+            return "GEMINI_API_KEY not set"
+        return "request refused or quota exhausted (see the lines above)"
+    if gen is _gen_fal:
+        if not os.environ.get("FAL_KEY", "").strip():
+            return "FAL_KEY not set"
+        return "fal.ai request refused or credits low (see the lines above)"
     if gen is _gen_cloudflare:
         missing = [k for k in ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN")
                    if not os.environ.get(k, "").strip()]
@@ -302,8 +349,8 @@ def build_prompt(cfg, query: str) -> str:
 
 
 _PIPE = None
-# Once Cloudflare reports its daily quota is exhausted, do not keep spending
-# requests on every remaining scene in this process.
+# Per-backend quota flags so exhausting Gemini or Cloudflare does not skip the others.
+_AI_QUOTA_EXHAUSTED_BACKENDS: set[str] = set()
 _AI_QUOTA_EXHAUSTED = False
 
 
@@ -518,7 +565,291 @@ def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None =
         print(f"    ! cloudflare returned no image: {str(body)[:200]}")
         return None
     dest.write_bytes(base64.b64decode(b64))
+    _trim_letterbox_bars(dest)
     return dest
+
+
+def _trim_letterbox_bars(path: Path) -> None:
+    """Crop uniform top/bottom/side border bars (grey, white, or black) up to 12%."""
+    try:
+        import numpy as np
+        from PIL import Image
+
+        with Image.open(path) as src:
+            rgb = src.convert("RGB")
+            arr = np.asarray(rgb, dtype=np.float32)
+            h, w, _ = arr.shape
+            if h < 256 or w < 256:
+                return
+            max_y = int(h * 0.12)
+            max_x = int(w * 0.10)
+
+            def _is_bar(strip: np.ndarray) -> bool:
+                return float(strip.std()) < 8.5
+
+            top = 0
+            while top < max_y and _is_bar(arr[top : top + 4, :, :]):
+                top += 4
+            bot = h
+            while (h - bot) < max_y and _is_bar(arr[bot - 4 : bot, :, :]):
+                bot -= 4
+            left = 0
+            while left < max_x and _is_bar(arr[:, left : left + 4, :]):
+                left += 4
+            right = w
+            while (w - right) < max_x and _is_bar(arr[:, right - 4 : right, :]):
+                right -= 4
+
+            if top > 0 or bot < h or left > 0 or right < w:
+                # Pad inward by 4px to remove any anti-aliased edge seam.
+                top = min(max_y, top + (4 if top > 0 else 0))
+                bot = max(h - max_y, bot - (4 if bot < h else 0))
+                left = min(max_x, left + (4 if left > 0 else 0))
+                right = max(w - max_x, right - (4 if right < w else 0))
+                if (right - left) >= 256 and (bot - top) >= 256:
+                    rgb.crop((left, top, right, bot)).save(path, format="JPEG", quality=94)
+    except Exception:  # noqa: BLE001 - best-effort border trim
+        return
+
+
+def _gemini_api_key() -> str:
+    for env_name in ("GEMINI_API_KEY", "NANO_BANANA_API_KEY", "GOOGLE_API_KEY"):
+        val = os.environ.get(env_name, "").strip()
+        if val:
+            return val
+    return ""
+
+
+def _gen_gemini(cfg, prompt: str, seed: int, dest: Path) -> Path | None:
+    """Google Gemini Nano Banana image generation (native 9:16 / 16:9)."""
+    import base64
+    import io
+    from PIL import Image
+
+    api_key = _gemini_api_key()
+    if not api_key:
+        return None
+
+    w = int(cfg.get("visuals.width", 1080))
+    h = int(cfg.get("visuals.height", 1920))
+    aspect = "9:16" if h > w else "16:9"
+    primary_model = str(cfg.get("visuals.gemini_model", "gemini-2.5-flash-image") or "gemini-2.5-flash-image")
+    models = [primary_model]
+    for fb in ("gemini-3.1-flash-image-preview", "gemini-2.5-flash-image"):
+        if fb not in models:
+            models.append(fb)
+
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseModalities": ["IMAGE"],
+            "imageConfig": {"aspectRatio": aspect},
+        },
+    }
+    timeout = int(cfg.get("visuals.gemini_timeout", 90))
+    all_quota = True
+
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            r = requests.post(
+                url,
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json=payload,
+                timeout=timeout,
+            )
+        except requests.RequestException as e:
+            print(f"    ! gemini ({model}) network error: {e}")
+            all_quota = False
+            continue
+
+        if r.status_code == 429:
+            print(f"    ! gemini ({model}) 429 quota/rate limit: {r.text[:160]}")
+            continue
+        all_quota = False
+        if r.status_code != 200:
+            print(f"    ! gemini ({model}) {r.status_code}: {r.text[:180]}")
+            continue
+
+        try:
+            body = r.json()
+        except ValueError:
+            print(f"    ! gemini ({model}) non-JSON response")
+            continue
+
+        raw_b64 = None
+        for cand in body.get("candidates") or []:
+            parts = (cand.get("content") or {}).get("parts") or []
+            for part in parts:
+                inline = part.get("inlineData") or part.get("inline_data") or {}
+                if inline.get("data"):
+                    raw_b64 = inline["data"]
+                    break
+            if raw_b64:
+                break
+
+        if not raw_b64:
+            print(f"    ! gemini ({model}) returned no image bytes")
+            continue
+
+        img_bytes = base64.b64decode(raw_b64)
+        with Image.open(io.BytesIO(img_bytes)) as im:
+            im.convert("RGB").save(dest, format="JPEG", quality=94)
+        _trim_letterbox_bars(dest)
+        print(f"    [gemini nano banana] {model} -> {dest.name} ({dest.stat().st_size // 1024} KB)")
+        return dest
+
+    if all_quota:
+        raise AiQuotaExhausted("Gemini Nano Banana returned 429 quota limit on all configured models.")
+    return None
+
+
+def _gen_fal(cfg, prompt: str, seed: int, dest: Path) -> Path | None:
+    """Photorealistic native-aspect stills via fal.ai (FLUX Schnell or Nano Banana)."""
+    import base64
+    import io
+    from PIL import Image
+
+    fal_key = os.environ.get("FAL_KEY", "").strip()
+    if not fal_key:
+        return None
+
+    w = int(cfg.get("visuals.width", 1080))
+    h = int(cfg.get("visuals.height", 1920))
+    model = str(cfg.get("visuals.fal_model", "fal-ai/flux/schnell") or "fal-ai/flux/schnell").strip()
+    url = f"https://fal.run/{model}"
+
+    if "nano-banana" in model:
+        payload = {
+            "prompt": prompt,
+            "aspect_ratio": "9:16" if h > w else "16:9",
+            "num_images": 1,
+            "output_format": "jpeg",
+            "sync_mode": True,
+        }
+    else:
+        payload = {
+            "prompt": prompt,
+            "image_size": {"width": 768, "height": 1344} if h > w else {"width": 1344, "height": 768},
+            "num_inference_steps": int(cfg.get("visuals.fal_steps", 4)),
+            "num_images": 1,
+            "output_format": "jpeg",
+            "sync_mode": True,
+            "seed": seed & 0x7FFFFFFF,
+        }
+
+    timeout = int(cfg.get("visuals.fal_timeout", 90))
+    for attempt in range(1, 3):
+        try:
+            r = requests.post(
+                url,
+                headers={"Authorization": f"Bearer {fal_key}", "Content-Type": "application/json"},
+                json=payload,
+                timeout=timeout,
+            )
+        except requests.RequestException as e:
+            print(f"    ! fal.ai ({model}) attempt {attempt} failed: {e}")
+            time.sleep(2 * attempt)
+            continue
+        if r.status_code == 402 or r.status_code == 429:
+            raise AiQuotaExhausted(f"fal.ai ({model}) HTTP {r.status_code}: {r.text[:160]}")
+        if r.status_code != 200:
+            print(f"    ! fal.ai ({model}) HTTP {r.status_code}: {r.text[:180]}")
+            time.sleep(2 * attempt)
+            continue
+        data = r.json()
+        images = data.get("images") or []
+        if not images or not images[0].get("url"):
+            print(f"    ! fal.ai ({model}) returned no image URL")
+            return None
+        img_url = str(images[0]["url"])
+        if img_url.startswith("data:"):
+            raw = base64.b64decode(img_url.split(",", 1)[1])
+        else:
+            raw = requests.get(img_url, timeout=60).content
+        with Image.open(io.BytesIO(raw)) as im:
+            im.convert("RGB").save(dest, format="JPEG", quality=94)
+        _trim_letterbox_bars(dest)
+        print(f"    [fal.ai] {model} -> {dest.name} ({dest.stat().st_size // 1024} KB)")
+        return dest
+    return None
+
+
+def _animate_scene_hailuo(cfg, image: Path, seconds: float, out: Path, query: str = "") -> Path | None:
+    """Animate a hero scene via fal.ai Hailuo 02 Fast I2V (~Rs 8.67/clip). Returns None on fallback."""
+    import base64
+    import io
+    from PIL import Image
+
+    fal_key = os.environ.get("FAL_KEY", "").strip()
+    if not fal_key:
+        return None
+
+    try:
+        with Image.open(image) as im:
+            rgb = im.convert("RGB")
+            if rgb.width > 768:
+                rgb.thumbnail((768, 1536), Image.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=92)
+        data_uri = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+        motion_prompt = (
+            "Photorealistic 35mm epic cinema motion. Subtle living movement: warm golden dust motes "
+            "drifting in volumetric sunlight, gentle wind stirring fabric and mist, slow deliberate "
+            "cinematic camera push-in, calm powerful atmosphere. Preserve exact faces, subjects, and framing."
+        )
+        if query:
+            motion_prompt = f"{query}. {motion_prompt}"
+
+        headers = {"Authorization": f"Bearer {fal_key}", "Content-Type": "application/json"}
+        i2v_url = str(
+            cfg.get("visuals.ai_motion_url", "https://queue.fal.run/fal-ai/minimax/hailuo-02-fast/image-to-video")
+        )
+        sub = requests.post(
+            i2v_url,
+            headers=headers,
+            json={
+                "prompt": motion_prompt[:500],
+                "image_url": data_uri,
+                "duration": "6",
+                "prompt_optimizer": True,
+            },
+            timeout=60,
+        )
+        if sub.status_code != 200:
+            print(f"    ! Hailuo I2V submit HTTP {sub.status_code}: {sub.text[:160]}; using Ken Burns")
+            return None
+        meta = sub.json()
+        status_url = meta.get("status_url")
+        response_url = meta.get("response_url")
+        if not status_url or not response_url:
+            return None
+
+        print(f"    [Hailuo AI Motion] queued {meta.get('request_id')} ...", flush=True)
+        deadline = time.time() + int(cfg.get("visuals.ai_motion_timeout", 240))
+        while time.time() < deadline:
+            time.sleep(4)
+            st = requests.get(status_url, headers={"Authorization": f"Bearer {fal_key}"}, timeout=30).json()
+            state = st.get("status")
+            if state == "COMPLETED":
+                res = requests.get(response_url, headers={"Authorization": f"Bearer {fal_key}"}, timeout=30).json()
+                vid_url = (res.get("video") or {}).get("url")
+                if not vid_url:
+                    return None
+                raw_mp4 = out.with_suffix(".raw_i2v.mp4")
+                _download(vid_url, raw_mp4)
+                from_ai_motion_video(cfg, raw_mp4, seconds, out)
+                raw_mp4.unlink(missing_ok=True)
+                print(f"    [Hailuo AI Motion] rendered {out.name} ({seconds:.2f}s)", flush=True)
+                return out
+            if state in ("FAILED", "CANCELLED"):
+                print(f"    ! Hailuo I2V {state}: {str(st)[:160]}; using Ken Burns")
+                return None
+        print("    ! Hailuo I2V timed out; using Ken Burns")
+    except Exception as exc:  # noqa: BLE001 - graceful fallback keeps CI green
+        print(f"    ! Hailuo I2V error ({type(exc).__name__}: {str(exc)[:120]}); using Ken Burns")
+    return None
 
 
 def _valid_ai_image(path: Path) -> tuple[bool, str]:
@@ -567,8 +898,20 @@ def prepare_ai_image(cfg, query: str, index: int, *, reel: str) -> tuple[Path, s
     return image, f"ai:{seed:08x}"
 
 
-def render_prepared_image(cfg, image: Path, seconds: float, out: Path, index: int) -> Path:
-    """Animate a previously verified still after voice duration is known."""
+def render_prepared_image(cfg, image: Path, seconds: float, out: Path, index: int, *, query: str = "") -> Path:
+    """Animate a previously verified still after voice duration is known.
+
+    Hero scenes listed in `visuals.ai_motion_scenes` (e.g. `[0]` for Scene 1 Hook)
+    use Hailuo 02 Fast AI Video Motion when `FAL_KEY` is configured on vertical
+    Shorts, with seamless fallback to 2x-oversampled Ken Burns.
+    """
+    motion_scenes = cfg.get("visuals.ai_motion_scenes") or []
+    w = int(cfg.get("visuals.width", 1080))
+    h = int(cfg.get("visuals.height", 1920))
+    if h > w and index in motion_scenes and os.environ.get("FAL_KEY", "").strip():
+        animated = _animate_scene_hailuo(cfg, image, seconds, out, query=query)
+        if animated is not None:
+            return animated
     motion = MOTIONS[index % len(MOTIONS)] if cfg.get("visuals.animate", True) else "in"
     return from_image(cfg, image, seconds, out, motion)
 
@@ -592,26 +935,29 @@ def generate_image(cfg, query: str, seed: int, dest: Path) -> Path | None:
 
     global _AI_QUOTA_EXHAUSTED
     for gen in backend_order(cfg):
-        if gen is _gen_cloudflare and _AI_QUOTA_EXHAUSTED:
+        bname = _backend_name(gen)
+        if bname in _AI_QUOTA_EXHAUSTED_BACKENDS or (gen is _gen_cloudflare and _AI_QUOTA_EXHAUSTED):
             continue
         try:
-            if gen is _gen_pollinations and cfg.get("visuals.ai_backend") == "cloudflare":
+            if gen is _gen_pollinations and cfg.get("visuals.ai_backend") in ("cloudflare", "gemini", "fal"):
                 # Anonymous fallback is best-effort; don't let throttling turn
                 # one scene into several minutes of retries.
                 img = gen(cfg, prompt, seed, dest, retries=1, timeout=45)
             else:
                 img = gen(cfg, prompt, seed, dest)
         except AiQuotaExhausted as e:
-            # The account quota is exhausted for the rest of the UTC day.
-            # Remember it and continue to the next configured provider.
-            _AI_QUOTA_EXHAUSTED = True
+            # This backend's quota is exhausted; skip it for the rest of this run
+            # and continue to the next configured provider cleanly.
+            _AI_QUOTA_EXHAUSTED_BACKENDS.add(bname)
+            if gen is _gen_cloudflare:
+                _AI_QUOTA_EXHAUSTED = True
             print(f"    ! {e}")
             continue
         if img is not None:
             valid, reason = _valid_ai_image(img)
             if valid:
                 return img
-            print(f"    ! { _backend_name(gen) } returned an unusable image: {reason}")
+            print(f"    ! {bname} returned an unusable image: {reason}")
             Path(img).unlink(missing_ok=True)
     return None
 

@@ -10,6 +10,7 @@ commercial reuse. `kokoro` (Apache-2.0) is the rights-clean path.
 from __future__ import annotations
 
 import asyncio
+import os
 import random
 import shutil
 import subprocess
@@ -120,8 +121,8 @@ def _scene_prosody(cfg, index: int, total: int, base_rate: str, base_pitch: str)
     """Return (rate, pitch) for this scene.
 
     When `voice.dynamic_pacing` is enabled on vertical reels, open with crisp
-    authority (-5%) for strong Shorts retention, hold calm storytelling (-6%)
-    through the body, and ease slightly (-7%) on the core Gita insight and
+    authority (-1% / +0Hz) for strong Shorts retention, hold natural storytelling
+    through the body, and ease gently (-5% / -2Hz) on the core Gita insight and
     closing line so key thoughts land cleanly.
     """
     if not cfg.get("voice.dynamic_pacing", False) or total < 4:
@@ -129,38 +130,119 @@ def _scene_prosody(cfg, index: int, total: int, base_rate: str, base_pitch: str)
     turn_idx = max(1, int(total * 0.42))
     climax_idx = min(total - 1, turn_idx + 1)
     if index == climax_idx:
-        return "-7%", "-4Hz"
-    if index == total - 1:
-        return "-7%", "-4Hz"
-    if index == turn_idx:
-        return "-6%", "-4Hz"
-    if index == 0:
         return "-5%", "-2Hz"
+    if index == total - 1:
+        return "-5%", "-2Hz"
+    if index == turn_idx:
+        return "-4%", "-1Hz"
+    if index == 0:
+        return "-1%", "+0Hz"
     return base_rate, base_pitch
+
+
+def _fal_minimax_speed(cfg, index: int, total: int) -> float:
+    """Return MiniMax Speech-02-HD speaking speed for scene index."""
+    if not cfg.get("voice.dynamic_pacing", False) or total < 4:
+        return 1.0
+    turn_idx = max(1, int(total * 0.42))
+    climax_idx = min(total - 1, turn_idx + 1)
+    if index == 0:
+        return 1.03
+    if index in (climax_idx, total - 1):
+        return 0.94
+    if index == turn_idx:
+        return 0.96
+    return 0.99
+
+
+def _fal_minimax_scene(text: str, voice_id: str, speed: float, out_path: Path) -> list[dict]:
+    """Synthesise studio-quality deep narration via fal.ai MiniMax Speech-02-HD."""
+    fal_key = os.environ.get("FAL_KEY", "").strip()
+    if not fal_key:
+        raise RuntimeError("FAL_KEY not set")
+
+    payload = {
+        "text": text,
+        "voice_setting": {
+            "voice_id": voice_id,
+            "speed": round(float(speed), 2),
+            "vol": 1.0,
+            "pitch": 0,
+        },
+        "output_format": "url",
+    }
+    last: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            r = requests.post(
+                "https://fal.run/fal-ai/minimax/speech-02-hd",
+                headers={"Authorization": f"Bearer {fal_key}", "Content-Type": "application/json"},
+                json=payload,
+                timeout=60,
+            )
+            if r.status_code != 200:
+                last = RuntimeError(f"HTTP {r.status_code}: {r.text[:160]}")
+                time.sleep(1.5 * attempt)
+                continue
+            data = r.json()
+            audio_url = (data.get("audio") or {}).get("url")
+            if not audio_url:
+                last = RuntimeError("no audio url in MiniMax response")
+                time.sleep(1.5 * attempt)
+                continue
+            ar = requests.get(audio_url, timeout=60)
+            ar.raise_for_status()
+            if len(ar.content) <= 2000:
+                last = RuntimeError("empty MiniMax audio payload")
+                continue
+            out_path.write_bytes(ar.content)
+            return _even_words(text, duration(out_path))
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            time.sleep(1.5 * attempt)
+    raise RuntimeError(f"fal_minimax TTS failed: {last}")
 
 
 def synthesise(cfg, scenes: list[dict], audio_dir: Path) -> list[dict]:
     """Writes one audio file per scene. Returns scenes with audio_path + words."""
     audio_dir.mkdir(parents=True, exist_ok=True)
-    engine = cfg.get("voice.engine", "edge")
-    voice = cfg.get("voice.name", "en-US-ChristopherNeural")
-    base_rate = str(cfg.get("voice.rate", "-6%"))
-    base_pitch = str(cfg.get("voice.pitch", "-3Hz"))
+    engine = str(cfg.get("voice.engine", "edge") or "edge").strip().lower()
+    voice = cfg.get("voice.name", "en-US-AndrewMultilingualNeural")
+    fal_voice = str(cfg.get("voice.fal_voice", "Deep_Voice_Man") or "Deep_Voice_Man")
+    base_rate = str(cfg.get("voice.rate", "-2%"))
+    base_pitch = str(cfg.get("voice.pitch", "+0Hz"))
     piper_model = ensure_piper_model(cfg) if engine == "piper" else None
+    use_fal_minimax = engine == "fal_minimax" and bool(os.environ.get("FAL_KEY", "").strip())
+    if engine == "fal_minimax" and not use_fal_minimax:
+        print("    ! FAL_KEY not set; falling back to Edge Multilingual voice cleanly", flush=True)
 
     out: list[dict] = []
     total = len(scenes)
     for i, scene in enumerate(scenes, 1):
         ts = time.time()
         rate, pitch = _scene_prosody(cfg, i - 1, total, base_rate, base_pitch)
-        print(f"    voice {i}/{total} ({engine}, rate={rate}, pitch={pitch}) ...", flush=True)
-        if engine == "piper":
+        if use_fal_minimax:
+            spd = _fal_minimax_speed(cfg, i - 1, total)
+            print(f"    voice {i}/{total} (fal_minimax, {fal_voice}, speed={spd:.2f}) ...", flush=True)
+            path = audio_dir / f"scene_{i:02d}.mp3"
+            try:
+                words = _fal_minimax_scene(scene["narration"], fal_voice, spd, path)
+            except Exception as exc:  # noqa: BLE001 - graceful Edge fallback keeps CI green
+                print(f"      ! fal_minimax failed ({exc}); falling back to edge ({voice})", flush=True)
+                words = asyncio.run(_edge_scene(scene["narration"], voice, rate, pitch, path))
+                if not words:
+                    words = _even_words(scene["narration"], duration(path))
+                time.sleep(SCENE_GAP)
+        elif engine == "piper":
+            print(f"    voice {i}/{total} ({engine}) ...", flush=True)
             path = audio_dir / f"scene_{i:02d}.wav"
             words = _piper_scene(scene["narration"], piper_model, path)
         elif engine == "kokoro":
+            print(f"    voice {i}/{total} ({engine}) ...", flush=True)
             path = audio_dir / f"scene_{i:02d}.wav"
             words = _kokoro_scene(scene["narration"], cfg.get("voice.kokoro_voice", "af_heart"), path)
         else:
+            print(f"    voice {i}/{total} (edge, rate={rate}, pitch={pitch}) ...", flush=True)
             path = audio_dir / f"scene_{i:02d}.mp3"
             words = asyncio.run(_edge_scene(scene["narration"], voice, rate, pitch, path))
             if not words:
@@ -248,6 +330,15 @@ def probe(cfg, tmp: Path) -> tuple[str, bool, str]:
     text = "Health check."
     t = time.time()
 
+    if engine == "fal_minimax" and os.environ.get("FAL_KEY", "").strip():
+        fal_voice = str(cfg.get("voice.fal_voice", "Deep_Voice_Man") or "Deep_Voice_Man")
+        out = tmp / "probe-minimax.mp3"
+        try:
+            _fal_minimax_scene(text, fal_voice, 1.0, out)
+            return "fal_minimax", True, f"{fal_voice} -> {out.stat().st_size // 1024} KB in {time.time() - t:.1f}s"
+        except Exception as exc:  # noqa: BLE001 - fall through to edge fallback check
+            print(f"    ! fal_minimax probe failed ({exc}); verifying edge fallback", flush=True)
+
     if engine == "piper":
         model = ensure_piper_model(cfg)
         out = tmp / "probe-piper.wav"
@@ -260,7 +351,7 @@ def probe(cfg, tmp: Path) -> tuple[str, bool, str]:
         wav = out.with_suffix(".wav")
         return "kokoro", True, f"{wav.stat().st_size // 1024} KB in {time.time() - t:.1f}s"
 
-    name = cfg.get("voice.name", "en-US-AndrewNeural")
+    name = cfg.get("voice.name", "en-US-AndrewMultilingualNeural")
     rate = cfg.get("voice.rate", "+0%")
     pitch = cfg.get("voice.pitch", "+0Hz")
     out = tmp / "probe-edge.mp3"

@@ -156,7 +156,8 @@ def build(cfg, store: state.Store, topic: dict, keep_work: bool = True) -> dict:
         if ai_provider:
             image, who = prepared_ai[i - 1]
             vid = visuals.render_prepared_image(
-                cfg, image, render_sec, visual_out, i - 1
+                cfg, image, render_sec, visual_out, i - 1,
+                query=str(scene.get("visual_query") or ""),
             )
             store.bump_visual(who)
         else:

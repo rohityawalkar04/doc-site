@@ -210,8 +210,8 @@ def final(video: Path, voice: Path, captions, music: Path | None,
         vchain += f",ass={prefix}filename='{esc}'"
 
     if scrim_idx is not None and total_seconds > 2.0:
-        fade_out_st = max(0.5, total_seconds - 0.75)
-        vchain += f",fade=t=in:st=0:d=0.25,fade=t=out:st={fade_out_st:.2f}:d=0.75"
+        fade_out_st = max(0.5, total_seconds - 0.30)
+        vchain += f",fade=t=in:st=0:d=0.15,fade=t=out:st={fade_out_st:.2f}:d=0.30"
 
     if pngs:
         slide_px = int(cfg.get("captions.slide_px", 22))
