@@ -572,32 +572,30 @@ def _gen_cloudflare(cfg, prompt: str, seed: int, dest: Path, steps: int | None =
 def _trim_letterbox_bars(path: Path) -> None:
     """Crop uniform top/bottom/side border bars (grey, white, or black) up to 12%."""
     try:
-        import numpy as np
-        from PIL import Image
+        from PIL import Image, ImageStat
 
         with Image.open(path) as src:
             rgb = src.convert("RGB")
-            arr = np.asarray(rgb, dtype=np.float32)
-            h, w, _ = arr.shape
+            w, h = rgb.size
             if h < 256 or w < 256:
                 return
             max_y = int(h * 0.12)
             max_x = int(w * 0.10)
 
-            def _is_bar(strip: np.ndarray) -> bool:
-                return float(strip.std()) < 8.5
+            def _is_bar(box: tuple[int, int, int, int]) -> bool:
+                return max(ImageStat.Stat(rgb.crop(box)).stddev) < 8.5
 
             top = 0
-            while top < max_y and _is_bar(arr[top : top + 4, :, :]):
+            while top < max_y and _is_bar((0, top, w, top + 4)):
                 top += 4
             bot = h
-            while (h - bot) < max_y and _is_bar(arr[bot - 4 : bot, :, :]):
+            while (h - bot) < max_y and _is_bar((0, bot - 4, w, bot)):
                 bot -= 4
             left = 0
-            while left < max_x and _is_bar(arr[:, left : left + 4, :]):
+            while left < max_x and _is_bar((left, 0, left + 4, h)):
                 left += 4
             right = w
-            while (w - right) < max_x and _is_bar(arr[:, right - 4 : right, :]):
+            while (w - right) < max_x and _is_bar((right - 4, 0, right, h)):
                 right -= 4
 
             if top > 0 or bot < h or left > 0 or right < w:
