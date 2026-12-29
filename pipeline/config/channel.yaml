@@ -157,7 +157,7 @@ captions:
   outline: "&H000A0A0E"
   outline_width: 8
   shadow: 4
-  y: 1340                   # Shorts safe zone: clear of bottom UI & middle art
+  y: 1460                   # Shorts safe zone: cleanly inside lower dark scrim
   brand_badge: "GITA & GRIT"
   hook_title: true
   slide_px: 22
@@ -169,18 +169,18 @@ visuals:
   animate: true            # 2x-oversampled smooth Ken Burns motion on still scenes
   ai_motion_scenes: [0]    # Scene 1 Hook gets real Hailuo 02 Fast AI motion (~Rs 8.67)
 
-  # V3 Epic Stoic Cinema art direction: photorealistic 35mm golden-hour Indian
-  # epic film stills with real skin, bronze, wood, and volumetric sunlight
+  # V3.1 Epic Stoic Cinema art direction: photorealistic 35mm golden-hour Indian
+  # epic film stills with real wood, stone, bronze, and volumetric sunlight
   # textures - bright, vivid, full-bleed 9:16 with strict iconography guardrails.
   style_prompt: >-
-    photorealistic 35mm IMAX epic Indian historical cinema film still, warm
-    golden-hour volumetric sunlight, crisp natural skin wood bronze and cloth
-    textures, vivid amber and deep bronze atmosphere, subtle floating golden
-    dust motes, shallow cinematic depth of field, centered hero subject with
-    clear facial visibility, rich contrast, full-bleed edge-to-edge vertical
-    9:16 photograph, no white borders, no grey borders, no picture frames, no
-    flat comic ink, no western hats, no cowboy hats, no feathered headdress,
-    no buddha statue, no text, no words, no letters, no watermark, no logos
+    photorealistic 35mm IMAX epic cinematic film still, warm golden-hour
+    volumetric sunlight, crisp natural stone wood bronze and cloth textures,
+    vivid amber and deep bronze atmosphere, subtle floating golden dust motes,
+    shallow cinematic depth of field, rich contrast, clean uncluttered
+    composition, full-bleed edge-to-edge vertical 9:16 photograph, no white
+    borders, no grey borders, no picture frames, no flat comic ink, no western
+    hats, no cowboy hats, no feathered headdress, no buddha statue, no text, no
+    words, no letters, no watermark, no logos
   ai_frame_prompt: >-
     photorealistic 35mm golden-hour ancient Indian epic film still, natural
     cinematic lighting, authentic Vedic Indian attire, full-bleed edge-to-edge,

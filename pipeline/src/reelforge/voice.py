@@ -55,24 +55,37 @@ async def _edge_once(text: str, voice: str, rate: str, pitch: str, out_path: Pat
 
 
 def _even_words(text: str, seconds: float) -> list[dict]:
-    """No boundaries available: distribute words by character length.
+    """No boundaries available: distribute words by character length plus pause weights.
 
     Equal spacing drifts on real speech because "the" and "understanding" are not
-    the same length. Weighting by character count tracks the audio closely enough
-    that caption cards land on the right phrase.
+    the same length and natural narrators (like MiniMax Speech-02-HD) pause
+    briefly after commas and sentences. Adding punctuation pause weights keeps
+    karaoke highlights tightly locked to the spoken voice.
     """
     toks = [t for t in text.split() if t]
     if not toks:
         return []
-    weights = [len(t) + 1 for t in toks]
-    total = float(sum(weights))
+    weights: list[float] = []
+    pause_after: list[float] = []
+    for i, tok in enumerate(toks):
+        base_w = float(len(tok) + 1)
+        is_last = i == len(toks) - 1
+        p_w = 0.0
+        if not is_last:
+            if tok.endswith((".", "!", "?")):
+                p_w = 5.5
+            elif tok.endswith((",", ";", ":")):
+                p_w = 3.0
+        weights.append(base_w)
+        pause_after.append(p_w)
+    total = float(sum(weights) + sum(pause_after))
     usable = seconds * 0.96
     out: list[dict] = []
     t = 0.02
-    for tok, w in zip(toks, weights):
+    for tok, w, pw in zip(toks, weights, pause_after):
         d = usable * w / total
         out.append({"w": tok, "start": round(t, 4), "end": round(t + d, 4)})
-        t += d
+        t += d + (usable * pw / total)
     return out
 
 

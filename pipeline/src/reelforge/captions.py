@@ -35,7 +35,8 @@ HANGING_WORDS = frozenset({
     "every", "all", "some", "any", "each", "no", "not", "never", "without",
     "until", "before", "after", "when", "where", "who", "what", "why", "how",
     "only", "just", "very", "most", "finds", "makes", "takes", "gives",
-    "holds", "keeps", "shows", "leaves", "turns", "built",
+    "holds", "keeps", "shows", "leaves", "turns", "built", "like", "than",
+    "start", "starts", "keep", "feels", "seems", "looking",
 })
 
 
