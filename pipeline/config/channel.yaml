@@ -186,7 +186,9 @@ visuals:
     cinematic lighting, authentic Vedic Indian attire, full-bleed edge-to-edge,
     no borders, no western hats, no text, no logo:
 
-  ai_backend: gemini       # gemini (Nano Banana) -> fal (FLUX) -> cloudflare
+  ai_backend: hybrid       # Scene 1 Replicate google/nano-banana + Scenes 2-8 fal FLUX Schnell (~Rs 16-17 total)
+  hero_image_scenes: [0]   # Scene 1 Hook gets Nano Banana Mahabharata accuracy before Hailuo AI motion
+  replicate_model: google/nano-banana
   gemini_model: gemini-2.5-flash-image
   fal_model: fal-ai/flux/schnell
   fal_steps: 4

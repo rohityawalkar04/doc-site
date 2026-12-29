@@ -143,11 +143,13 @@ class V2CaptionsAndProsodyTests(unittest.TestCase):
         from PIL import Image
         from reelforge import visuals
 
-        cfg = config.Config({"visuals": {"ai_backend": "gemini"}})
-        order = visuals.backend_order(cfg)
-        self.assertEqual(order[0], visuals._gen_gemini)
-        self.assertEqual(order[1], visuals._gen_fal)
-        self.assertEqual(order[2], visuals._gen_cloudflare)
+        cfg = config.Config({"visuals": {"ai_backend": "hybrid", "hero_image_scenes": [0]}})
+        hero_order = visuals.backend_order(cfg, index=0)
+        body_order = visuals.backend_order(cfg, index=2)
+        probe_order = visuals.backend_order(cfg)
+        self.assertEqual(hero_order[0], visuals._gen_replicate)
+        self.assertEqual(body_order[0], visuals._gen_fal)
+        self.assertEqual(probe_order[0], visuals._gen_fal)
 
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "barred.jpg"

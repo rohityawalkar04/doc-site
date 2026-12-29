@@ -181,6 +181,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
           FAL_KEY: ${{ secrets.FAL_KEY }}
         run: |
           # Instagram and Facebook are `enabled: false` in config/channel.yaml, so
@@ -194,6 +195,7 @@ jobs:
             echo "CLOUDFLARE_ACCOUNT_ID=$CLOUDFLARE_ACCOUNT_ID"
             echo "CLOUDFLARE_API_TOKEN=$CLOUDFLARE_API_TOKEN"
             if [ -n "$GEMINI_API_KEY" ]; then echo "GEMINI_API_KEY=$GEMINI_API_KEY"; fi
+            if [ -n "$REPLICATE_API_TOKEN" ]; then echo "REPLICATE_API_TOKEN=$REPLICATE_API_TOKEN"; fi
             if [ -n "$FAL_KEY" ]; then echo "FAL_KEY=$FAL_KEY"; fi
           } > .env
           chmod 600 .env secrets/*
@@ -201,7 +203,7 @@ jobs:
       - name: Build and publish, one at a time
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AI_BACKEND: gemini
+          AI_BACKEND: hybrid
           PYTHONUNBUFFERED: "1"
         run: |
           # Scheduled invocations evaluate the six daily IST slots against the ledger.

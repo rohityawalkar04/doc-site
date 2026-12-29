@@ -285,17 +285,32 @@ def image_path(reel: str, seed: int) -> Path:
     return _ai_cache() / f"{reel}--{seed:08x}.jpg"
 
 
-def backend_order(cfg) -> list:
+def backend_order(cfg, index: int | None = None) -> list:
     """Generation backends to try, in order, for this config.
 
     One definition: `generate_image` walks it, and `probe` reports on it, so a
     health check can never promise a backend the build would not use.
+
+    In `hybrid` mode (default V3.1 Gita & Grit):
+      - Hero scenes listed in `visuals.hero_image_scenes` (default `[0]`, Scene 1
+        Hook) route to Replicate `google/nano-banana` first (~Rs 3.38) for top
+        Mahabharata / Vedic accuracy before Hailuo AI motion.
+      - All remaining scenes (and health probes where `index is None`) route to
+        `fal-ai/flux/schnell` (~Rs 0.26/img) first, keeping total cost ~Rs 16-17.
     """
     backend = str(cfg.get("visuals.ai_backend", "local_sd") or "local_sd").strip().lower()
+    if backend == "hybrid":
+        hero_scenes = cfg.get("visuals.hero_image_scenes")
+        if hero_scenes is None:
+            hero_scenes = [0]
+        if index is not None and index in hero_scenes:
+            return [_gen_replicate, _gen_gemini, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local]
+        return [_gen_fal, _gen_replicate, _gen_gemini, _gen_cloudflare, _gen_pollinations, _gen_local]
     return {
-        "gemini": [_gen_gemini, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
-        "nano_banana": [_gen_gemini, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
-        "fal": [_gen_fal, _gen_gemini, _gen_cloudflare, _gen_pollinations, _gen_local],
+        "replicate": [_gen_replicate, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
+        "gemini": [_gen_gemini, _gen_replicate, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
+        "nano_banana": [_gen_replicate, _gen_gemini, _gen_fal, _gen_cloudflare, _gen_pollinations, _gen_local],
+        "fal": [_gen_fal, _gen_replicate, _gen_gemini, _gen_cloudflare, _gen_pollinations, _gen_local],
         "local_sd": [_gen_local, _gen_cloudflare, _gen_pollinations],
         # Cloudflare is preferred in CI; Pollinations is the hosted fallback
         # when the daily Cloudflare allocation is exhausted or unavailable.
@@ -306,6 +321,7 @@ def backend_order(cfg) -> list:
 
 def _backend_name(gen) -> str:
     return {
+        _gen_replicate: "replicate nano banana",
         _gen_gemini: "gemini nano banana",
         _gen_fal: "fal.ai flux",
         _gen_local: "local diffusion",
@@ -316,6 +332,10 @@ def _backend_name(gen) -> str:
 
 def _backend_hint(gen, cfg) -> str:
     """Why this backend probably refused - the gate's message must be actionable."""
+    if gen is _gen_replicate:
+        if not os.environ.get("REPLICATE_API_TOKEN", "").strip():
+            return "REPLICATE_API_TOKEN not set"
+        return "replicate request refused or credits low (see the lines above)"
     if gen is _gen_gemini:
         if not _gemini_api_key():
             return "GEMINI_API_KEY not set"
@@ -850,6 +870,94 @@ def _animate_scene_hailuo(cfg, image: Path, seconds: float, out: Path, query: st
     return None
 
 
+def _gen_replicate(cfg, prompt: str, seed: int, dest: Path) -> Path | None:
+    """Generate a hero still via Replicate official models (default google/nano-banana)."""
+    import io
+    from PIL import Image
+
+    token = os.environ.get("REPLICATE_API_TOKEN", "").strip()
+    if not token:
+        return None
+
+    w = int(cfg.get("visuals.width", 1080))
+    h = int(cfg.get("visuals.height", 1920))
+    aspect = "9:16" if h > w else "16:9"
+    model = str(cfg.get("visuals.replicate_model", "google/nano-banana") or "google/nano-banana").strip()
+    url = f"https://api.replicate.com/v1/models/{model}/predictions"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+        "Prefer": "wait=60",
+    }
+
+    if "flux-schnell" in model:
+        inp = {
+            "prompt": prompt,
+            "aspect_ratio": aspect,
+            "num_outputs": 1,
+            "num_inference_steps": 4,
+            "output_format": "jpg",
+            "output_quality": 94,
+            "seed": seed & 0x7FFFFFFF,
+        }
+    else:
+        inp = {
+            "prompt": prompt,
+            "aspect_ratio": aspect,
+            "output_format": "jpg",
+        }
+
+    timeout = int(cfg.get("visuals.replicate_timeout", 90))
+    for attempt in range(1, 3):
+        try:
+            r = requests.post(url, headers=headers, json={"input": inp}, timeout=timeout)
+        except requests.RequestException as e:
+            print(f"    ! replicate ({model}) attempt {attempt} network error: {e}")
+            time.sleep(2 * attempt)
+            continue
+
+        if r.status_code == 402:
+            raise AiQuotaExhausted(f"Replicate ({model}) HTTP 402 insufficient credit: {r.text[:160]}")
+        if r.status_code == 429:
+            print(f"    ! replicate ({model}) 429 rate limited; waiting...")
+            time.sleep(5 * attempt)
+            continue
+        if r.status_code not in (200, 201):
+            print(f"    ! replicate ({model}) HTTP {r.status_code}: {r.text[:180]}")
+            time.sleep(2 * attempt)
+            continue
+
+        pred = r.json()
+        status = pred.get("status")
+        poll_url = (pred.get("urls") or {}).get("get")
+        deadline = time.time() + 120
+        while status in ("starting", "processing") and poll_url and time.time() < deadline:
+            time.sleep(2)
+            pr = requests.get(poll_url, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+            if pr.status_code != 200:
+                break
+            pred = pr.json()
+            status = pred.get("status")
+
+        if status != "succeeded":
+            print(f"    ! replicate ({model}) prediction {status}: {str(pred.get('error'))[:160]}")
+            continue
+
+        out_val = pred.get("output")
+        img_url = out_val[0] if isinstance(out_val, list) and out_val else (out_val if isinstance(out_val, str) else None)
+        if not img_url:
+            print(f"    ! replicate ({model}) succeeded with empty output")
+            continue
+
+        raw = requests.get(img_url, timeout=60).content
+        with Image.open(io.BytesIO(raw)) as im:
+            im.convert("RGB").save(dest, format="JPEG", quality=94)
+        _trim_letterbox_bars(dest)
+        print(f"    [replicate] {model} -> {dest.name} ({dest.stat().st_size // 1024} KB)", flush=True)
+        return dest
+    return None
+
+
 def _valid_ai_image(path: Path) -> tuple[bool, str]:
     """Decode and sanity-check an AI image before it can enter the cache or a reel."""
     if not path.is_file() or path.stat().st_size <= 5000:
@@ -883,7 +991,7 @@ def prepare_ai_image(cfg, query: str, index: int, *, reel: str) -> tuple[Path, s
         print(f"    ! invalid cached illustration {dest.name}: {reason}; regenerating")
         dest.unlink(missing_ok=True)
 
-    image = generate_image(cfg, query, seed, dest)
+    image = generate_image(cfg, query, seed, dest, index=index)
     if image is None:
         raise RuntimeError(
             f"no verified AI illustration for scene {index + 1}: {query!r}; "
@@ -914,7 +1022,7 @@ def render_prepared_image(cfg, image: Path, seconds: float, out: Path, index: in
     return from_image(cfg, image, seconds, out, motion)
 
 
-def generate_image(cfg, query: str, seed: int, dest: Path) -> Path | None:
+def generate_image(cfg, query: str, seed: int, dest: Path, *, index: int | None = None) -> Path | None:
     """Generate one illustration into the caller's cache slot for this reel.
 
     `dest` is named by `image_path(reel, image_seed(reel, query, index))`, so an
@@ -932,12 +1040,12 @@ def generate_image(cfg, query: str, seed: int, dest: Path) -> Path | None:
     prompt = build_prompt(cfg, query)
 
     global _AI_QUOTA_EXHAUSTED
-    for gen in backend_order(cfg):
+    for gen in backend_order(cfg, index=index):
         bname = _backend_name(gen)
         if bname in _AI_QUOTA_EXHAUSTED_BACKENDS or (gen is _gen_cloudflare and _AI_QUOTA_EXHAUSTED):
             continue
         try:
-            if gen is _gen_pollinations and cfg.get("visuals.ai_backend") in ("cloudflare", "gemini", "fal"):
+            if gen is _gen_pollinations and cfg.get("visuals.ai_backend") in ("cloudflare", "gemini", "fal", "hybrid", "replicate"):
                 # Anonymous fallback is best-effort; don't let throttling turn
                 # one scene into several minutes of retries.
                 img = gen(cfg, prompt, seed, dest, retries=1, timeout=45)
