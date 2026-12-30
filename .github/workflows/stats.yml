@@ -57,3 +57,11 @@ jobs:
           PYTHONPATH: src
         run: |
           python scripts/yt_stats.py --limit "${{ github.event.inputs.limit || '15' }}"
+          python scripts/yt_stats.py --limit "${{ github.event.inputs.limit || '15' }}" --json > stats.json
+
+      - name: Upload stats artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-stats
+          path: pipeline/stats.json
+          retention-days: 7
