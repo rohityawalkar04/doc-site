@@ -883,10 +883,17 @@
       "published_at_utc": "2027-01-01T16:07:38+00:00",
       "title": "How To Stay Calm When Everything Breaks #Shorts #BhagavadGita",
       "video_id": "RPY9KJe9UmM"
+    },
+    {
+      "topic_id": "gita-abhimanyu-complete-exit",
+      "published_at": "2027-01-02",
+      "published_at_utc": "2027-01-02T16:09:04+00:00",
+      "title": "Why Half-Learned Skills Fail Under Pressure #Shorts #Mahabharata",
+      "video_id": "oz3LHo5TaS8"
     }
   ],
   "last_published": {
-    "reel": "2027-01-01",
+    "reel": "2027-01-02",
     "video": "2026-11-25"
   },
   "schedule_initialized_at": "2026-12-09T00:39:48+05:30"
